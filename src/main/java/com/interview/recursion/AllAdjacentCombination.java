@@ -6,15 +6,15 @@ package com.interview.recursion;
  * 1 2 3 4
  * 12 3 4
  * 1 23 4
- * 1 2 3 34
+ * 1 2 34
  * 12 34
+ * Time complexity O(k^n) upper bound (number of compositions of n into parts of size at most k).
  * @author tusrao
  *
  */
 public class AllAdjacentCombination {
 
-    public void combination(int input[],int result[],int k,int pos,int r){
-        
+    public void combination(int[] input, int[] result, int k, int pos, int r){
         if(pos == input.length){
             for(int i=0; i < r ; i++){
                 System.out.print(result[i] + " ");
@@ -28,7 +28,7 @@ public class AllAdjacentCombination {
         }
     }
     
-    private int formNumber(int input[], int start, int end){
+    private int formNumber(int[] input, int start, int end){
         int num = 0;
         for(int i=start; i <=end; i++){
             num = num*10 + input[i];
@@ -36,10 +36,10 @@ public class AllAdjacentCombination {
         return num;
     }
      
-    public static void main(String args[]){
+    public static void main(String[] args){
         AllAdjacentCombination adc = new AllAdjacentCombination();
-        int input[] = {1,2,3,4,5};
-        int result[] = new int[input.length];
+        int[] input = {1,2,3,4,5};
+        int[] result = new int[input.length];
         adc.combination(input,result,3,0,0);
     }
 }

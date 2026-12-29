@@ -1,7 +1,8 @@
 package com.interview.linklist;
 
 /**
- * Swap two nodes in double link list. If it swaps first node its callers responsibility to fix the head 
+ * Swap two nodes (not just their data) in a double link list. O(1).
+ * If it swaps the first node it is the caller's responsibility to fix the head.
  * Test cases
  * A right neighbor of B
  * B right neighbor of A
@@ -13,6 +14,9 @@ public class SwapTwoNodesInDoubleLL {
     public void swap(Node nodeA, Node nodeB){
         if(nodeA == null || nodeB == null){
             throw new IllegalArgumentException();
+        }
+        if(nodeA == nodeB){
+            return;
         }
         //if B is right neighbor of A
         if(nodeA.next == nodeB){
@@ -70,7 +74,7 @@ public class SwapTwoNodesInDoubleLL {
         }
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         DoubleLinkList dll = new DoubleLinkList();
         Node head = null;
         head = dll.addNode(head,1);
@@ -79,9 +83,10 @@ public class SwapTwoNodesInDoubleLL {
         head = dll.addNode(head,4);
         head = dll.addNode(head,5);
         SwapTwoNodesInDoubleLL snt = new SwapTwoNodesInDoubleLL();
-        Node nodeA = dll.find(head, 3);
-        Node nodeB = dll.find(head, 5);
+        Node nodeA = dll.find(head, 1);
+        Node nodeB = dll.find(head, 3);
         snt.swap(nodeA, nodeB);
+        head = nodeB; // the first node was swapped so the head moves
         dll.printFrontBack(head);
     }
 }

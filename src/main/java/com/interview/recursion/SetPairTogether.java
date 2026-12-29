@@ -10,13 +10,19 @@ import java.util.Map;
  * Given input array with every element in array having its pair element. How many minimum swaps needs to be
  * done so that all pair elements are adjacent to each other.
  *
+ * At each pair position either bring the partner of the first element next to it, or the partner of the
+ * second element next to the second one, and take the cheaper branch. An index map keeps swaps O(1).
+ *
  * Time complexity is O(2^n)
  *
  * http://www.geeksforgeeks.org/minimum-number-of-swaps-required-for-arranging-pairs-adjacent-to-each-other/
  */
 public class SetPairTogether {
 
-    public int findMinimumSwaps(int input[], Map<Integer, Integer> pair) {
+    public int findMinimumSwaps(int[] input, Map<Integer, Integer> pair) {
+        if (input.length % 2 != 0) {
+            throw new IllegalArgumentException("Input must contain pairs");
+        }
         Map<Integer, Integer> index = new HashMap<>();
         for (int i = 0; i < input.length; i++) {
             index.put(input[i], i);
@@ -24,7 +30,7 @@ public class SetPairTogether {
         return findMinimumSwapsUtil(input, pair, index, 0);
     }
 
-    public int findMinimumSwapsUtil(int input[], Map<Integer, Integer> pair, Map<Integer, Integer> index, int current) {
+    public int findMinimumSwapsUtil(int[] input, Map<Integer, Integer> pair, Map<Integer, Integer> index, int current) {
         if (current == input.length) {
             return 0;
         }
@@ -33,7 +39,7 @@ public class SetPairTogether {
         int v2 = input[current + 1];
         int pv2 = pair.get(v1);
 
-        if(pv2 == v2) {
+        if (pv2 == v2) {
             return findMinimumSwapsUtil(input, pair, index, current + 2);
         } else {
             int idx1 = index.get(v1);
@@ -54,25 +60,19 @@ public class SetPairTogether {
         }
     }
 
-    private void swap(Map<Integer, Integer> index, int input[], int i, int j) {
-        index.compute(input[i], (k, v) -> j);
-        index.compute(input[j], (k, v) -> i);
+    private void swap(Map<Integer, Integer> index, int[] input, int i, int j) {
+        index.put(input[i], j);
+        index.put(input[j], i);
 
         int t = input[i];
         input[i] = input[j];
         input[j] = t;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         SetPairTogether spt = new SetPairTogether();
-        int input[] = {3, 5, 6, 4, 1, 2};
-        Map<Integer, Integer> pair = new HashMap<>();
-        pair.put(1, 3);
-        pair.put(3, 1);
-        pair.put(2, 6);
-        pair.put(6, 2);
-        pair.put(4, 5);
-        pair.put(5 ,4);
+        int[] input = {3, 5, 6, 4, 1, 2};
+        Map<Integer, Integer> pair = Map.of(1, 3, 3, 1, 2, 6, 6, 2, 4, 5, 5, 4);
         System.out.println(spt.findMinimumSwaps(input, pair));
     }
 }

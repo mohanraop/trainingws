@@ -1,19 +1,26 @@
 package com.interview.linklist;
 
 /**
+ * Adds two numbers whose digits are stored most-significant-digit first in linked lists, without
+ * reversing the lists. The longer list is aligned with the shorter one, the common part is added
+ * recursively (carry propagates back up the recursion) and then the carry is pushed through the
+ * remaining prefix of the longer list.
+ *
+ * Time complexity O(m + n), space complexity O(m + n) for the result and the recursion stack.
+ *
  * http://www.geeksforgeeks.org/sum-of-two-linked-lists/
- * Test case
- * Either of list is null
+ * Test cases:
+ * Either list is null
  * Size of list1 is greater, equal or smaller than list2
- * Add with carry in main
- * Add with carry in remaining
+ * Carry in the common part, carry in the remaining part, carry out of the most significant digit
  */
 public class AddNumberRepresentedByLinkList {
 
-    private int carry = 0;
-    
-    private Node addWithCarry(Node head1, Node head2){
-        if(head1 == null){
+    private int carry;
+
+    /** Adds two equal length lists. */
+    private Node addWithCarry(Node head1, Node head2) {
+        if (head1 == null) {
             return null;
         }
         Node result = Node.newNode(0);
@@ -23,71 +30,67 @@ public class AddNumberRepresentedByLinkList {
         carry = r / 10;
         return result;
     }
-    
-    private Node addRemaining(Node start, Node stop){
-        if(start != stop){
-            Node result = Node.newNode(0);
-            result.next = addRemaining(start.next , stop);
-            result.data = (start.data + carry)%10;
-            carry = (start.data + carry)/10;
-            return result;
-        }else{
+
+    /** Copies the nodes in [start, stop) adding the pending carry. */
+    private Node addRemaining(Node start, Node stop) {
+        if (start == stop) {
             return null;
         }
+        Node result = Node.newNode(0);
+        result.next = addRemaining(start.next, stop);
+        int r = start.data + carry;
+        result.data = r % 10;
+        carry = r / 10;
+        return result;
     }
-    
-    public Node add(Node head1, Node head2){
-        if(head1 == null || head2 == null){
-            throw new IllegalArgumentException();
+
+    public Node add(Node head1, Node head2) {
+        if (head1 == null) {
+            return head2;
         }
+        if (head2 == null) {
+            return head1;
+        }
+        carry = 0;
         LinkList ll = new LinkList();
         int size1 = ll.size(head1);
         int size2 = ll.size(head2);
-        Node larger = null;
-        Node smaller = null;
-        if(size1 >= size2){
-            larger = head1;
-            smaller = head2;
-        }else{
-            larger = head2;
-            smaller = head1;
-        }
-        int diff = Math.abs(size1 - size2);
+        Node larger = size1 >= size2 ? head1 : head2;
+        Node smaller = size1 >= size2 ? head2 : head1;
         Node largerStart = larger;
-        while(diff > 0){
+        for (int diff = Math.abs(size1 - size2); diff > 0; diff--) {
             largerStart = largerStart.next;
-            diff--;
         }
-        Node result = addWithCarry(largerStart,smaller);
-        Node result1 = addRemaining(larger,largerStart);
-        if(carry != 0){
-            Node top = Node.newNode(carry);
-            result1 = ll.addAtFront(top, result1);
+        Node result = addWithCarry(largerStart, smaller);
+        Node prefix = addRemaining(larger, largerStart);
+        if (carry != 0) {
+            prefix = ll.addAtFront(Node.newNode(carry), prefix);
+            carry = 0;
         }
-        if(result1 != null){
-            Node tail = result1;
-            while(tail.next != null){
-                tail = tail.next;
-            }
-            tail.next = result;
-            return result1;
+        if (prefix == null) {
+            return result;
         }
-        return result;
+        Node tail = prefix;
+        while (tail.next != null) {
+            tail = tail.next;
+        }
+        tail.next = result;
+        return prefix;
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         LinkList ll = new LinkList();
         Node head = null;
         head = ll.addNode(9, head);
         head = ll.addNode(4, head);
-    
+
         Node head1 = null;
-        head1 = ll.addNode(3, head1);
+        head1 = ll.addNode(9, head1);
         head1 = ll.addNode(1, head1);
         head1 = ll.addNode(2, head1);
-    
+
         AddNumberRepresentedByLinkList anr = new AddNumberRepresentedByLinkList();
-        Node result = anr.add(head,head1);
-        ll.printList(result);
+        // 94 + 912 = 1006
+        ll.printList(anr.add(head, head1));
     }
 }

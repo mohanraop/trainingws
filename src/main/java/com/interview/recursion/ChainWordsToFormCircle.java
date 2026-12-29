@@ -5,6 +5,10 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * Checks whether all words can be chained into a circle where the last character of a word equals the
+ * first character of the next one (and the last word links back to the first) using backtracking.
+ * Time complexity O(n!) worst case, space complexity O(n).
+ *
  * http://www.geeksforgeeks.org/given-array-strings-find-strings-can-chained-form-circle/
  * Test cases:
  * Empty input
@@ -14,62 +18,55 @@ import java.util.List;
  */
 public class ChainWordsToFormCircle {
 
-    public List<String> formCircle(String input[]){
-        List<String> result = new ArrayList<String>();
-        //since chain is a circle any point can be the start point of the chain.
-        //We make input[0] as start point
+    public List<String> formCircle(String[] input) {
+        if (input == null || input.length == 0) {
+            return Collections.emptyList();
+        }
+        for (String word : input) {
+            if (word == null || word.isEmpty()) {
+                return Collections.emptyList();
+            }
+        }
+        List<String> result = new ArrayList<>();
+        // since chain is a circle any word can be the start of the chain. We make input[0] the start.
         result.add(input[0]);
-        boolean used[] = new boolean[input.length];
-        boolean r = formCircle(input,result,used,input[0].charAt(0));
-        if(!r){
+        boolean[] used = new boolean[input.length];
+        used[0] = true;
+        if (!formCircle(input, result, used, input[0].charAt(0))) {
             return Collections.emptyList();
         }
         return result;
     }
-    
-    //we keep track of first char of the chain and the end compare that with last char of last element of the chain
-    private boolean formCircle(String input[], List<String> result,boolean used[],char firstChar){
-        if(input.length == result.size()){
-            String str = result.get(result.size()-1);
-            if(firstChar == str.charAt(str.length()-1)){
+
+    // keep track of the first char of the chain and compare it with the last char of the last word at the end
+    private boolean formCircle(String[] input, List<String> result, boolean[] used, char firstChar) {
+        String last = result.getLast();
+        char lastChar = last.charAt(last.length() - 1);
+        if (input.length == result.size()) {
+            return firstChar == lastChar;
+        }
+        for (int i = 1; i < input.length; i++) {
+            if (used[i] || lastChar != input[i].charAt(0)) {
+                continue;
+            }
+            used[i] = true;
+            result.add(input[i]);
+            if (formCircle(input, result, used, firstChar)) {
                 return true;
             }
-            return false;
-        }
-        String str = result.get(result.size()-1);
-        char lastChar = str.charAt(str.length()-1);
-        for(int i=1; i < input.length; i++){
-            if(used[i]){
-                continue;
-         
-            }
-            if(lastChar == input[i].charAt(0)){
-                used[i] = true;
-                result.add(input[i]);
-                boolean r = formCircle(input,result,used,firstChar);
-                if(r){
-                    return true;
-                }
-                used[i] = false;
-                result.remove(result.size()-1);
-            }
-            
+            used[i] = false;
+            result.removeLast();
         }
         return false;
     }
-    
-    public static void main(String args[]){
-        String notChaininput[] = {"geeks","king", "seeks", "sing","gik","kin"};
-        String chainInput[] = {"king","gik","geeks", "seeks", "sing"};
+
+    public static void main(String[] args) {
+        String[] notChainInput = {"geeks", "king", "seeks", "sing", "gik", "kin"};
+        String[] chainInput = {"king", "gik", "geeks", "seeks", "sing"};
         ChainWordsToFormCircle cwt = new ChainWordsToFormCircle();
-        List<String> result = cwt.formCircle(chainInput);
-        if(result.size() == 0){
-            System.out.println("Not able to form a chain");
-        }else{
-            for(String chainNode : result){
-                System.out.print(chainNode + " ");
-            }
+        for (String[] input : List.of(chainInput, notChainInput)) {
+            List<String> result = cwt.formCircle(input);
+            System.out.println(result.isEmpty() ? "Not able to form a chain" : String.join(" ", result));
         }
     }
-
 }

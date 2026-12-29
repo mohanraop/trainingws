@@ -19,47 +19,46 @@ import java.util.List;
  * [2,2,3,3],
  * [2,3,5],
  * [5,5]]
+ *
+ * Backtracking: either take candidates[pos] again or move on to the next candidate. Candidates are sorted so
+ * the search stops as soon as the current candidate is larger than the remaining target.
  * Reference
  * https://leetcode.com/problems/combination-sum/
  */
 public class PrintSumCombination {
 
     public List<List<Integer>> combinationSum(int[] candidates, int target) {
-        if (candidates.length == 0) {
-            return new ArrayList<>();
-        }
         List<List<Integer>> rr = new ArrayList<>();
-        List<Integer> r = new ArrayList<>();
-        Arrays.sort(candidates);
-        combinationSumUtil(candidates, target, r, rr, 0);
+        if (candidates.length == 0) {
+            return rr;
+        }
+        int[] sorted = candidates.clone();
+        Arrays.sort(sorted);
+        if (sorted[0] <= 0) {
+            throw new IllegalArgumentException("Candidates must be positive");
+        }
+        combinationSumUtil(sorted, target, new ArrayList<>(), rr, 0);
         return rr;
     }
 
     private void combinationSumUtil(int[] candidates, int target, List<Integer> r, List<List<Integer>> rr, int pos) {
         if (target == 0) {
-            List<Integer> r1 = new ArrayList<>();
-            r1.addAll(r);
-            rr.add(r1);
+            rr.add(new ArrayList<>(r));
             return;
         }
-
-        if (target < 0) {
-            return;
-        }
-
-        if (pos == candidates.length) {
+        if (pos == candidates.length || candidates[pos] > target) {
             return;
         }
 
         r.add(candidates[pos]);
         combinationSumUtil(candidates, target - candidates[pos], r, rr, pos);
-        r.remove(r.size() - 1);
+        r.removeLast();
 
         combinationSumUtil(candidates, target, r, rr, pos + 1);
     }
 
-    public static void main(String args[]) {
-        int input[] = {2,3,5};
+    public static void main(String[] args) {
+        int[] input = {2,3,5};
         PrintSumCombination psc = new PrintSumCombination();
         List<List<Integer>> result = psc.combinationSum(input, 10);
         result.forEach(r -> {

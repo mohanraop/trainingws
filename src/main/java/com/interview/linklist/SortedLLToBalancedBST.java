@@ -1,6 +1,10 @@
 package com.interview.linklist;
 
 /**
+ * Builds a balanced BST in place from a sorted list ({@code before} = left, {@code next} = right) bottom-up:
+ * build the left subtree from the first size/2 nodes, take the next node as root, then build the right subtree.
+ * Time complexity O(n), space complexity O(log n) for the recursion.
+ *
  * http://www.geeksforgeeks.org/sorted-linked-list-to-balanced-bst/
  * Test cases
  * empty list

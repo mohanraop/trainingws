@@ -12,6 +12,7 @@ package com.interview.recursion;
  * 
  * Idea is to store the index of values in used[] array. So just
  * like regular combination if used is set print it else print *
+ * Time complexity O(2^n * n), space complexity O(n).
  */
 public class CombinationWithStar {
 
@@ -35,7 +36,7 @@ public class CombinationWithStar {
         System.out.println();
     }
      
-    public static void main(String args[]){
+    public static void main(String[] args){
         char input[] = {'a','b','c','d'};
         CombinationWithStar cws = new CombinationWithStar();
         boolean used[] = new boolean[input.length];

@@ -1,6 +1,11 @@
 package com.interview.linklist;
 
 /**
+ * Prints, for every node of the first list, a matching pair from the second and third lists so that the
+ * three values add up to sum. List 2 is sorted ascending and list 3 descending, then a two pointer scan is done.
+ * Note: lists 2 and 3 are re-ordered by the sort.
+ * Time complexity O(n^2) (plus O(n log n) sorting), space complexity O(log n).
+ *
  * http://www.geeksforgeeks.org/find-a-triplet-from-three-linked-lists-with-sum-equal-to-a-given-number/
  * Test case
  * empty list
@@ -21,15 +26,16 @@ public class TripletToSumInLinkList {
         head3 = msll.sort(head3, false);
         
         while(head1 != null){
-            int newSum = sum - head1.data;
+            long newSum = (long) sum - head1.data;
             Node tempHead2 = head2;
             Node tempHead3 = head3;
             while(tempHead2 != null && tempHead3 != null){
-                if(tempHead2.data + tempHead3.data == newSum){
+                long pairSum = (long) tempHead2.data + tempHead3.data;
+                if(pairSum == newSum){
                     System.out.println(head1.data + " " + tempHead2.data + " " + tempHead3.data);
                     break;
                 }
-                else if(tempHead2.data + tempHead3.data < newSum){
+                else if(pairSum < newSum){
                     tempHead2 = tempHead2.next;
                 }else{
                     tempHead3 = tempHead3.next;
@@ -39,7 +45,7 @@ public class TripletToSumInLinkList {
         }
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         LinkList ll = new LinkList();
         Node head = null;
         head = ll.addNode(1, head);

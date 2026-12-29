@@ -1,97 +1,80 @@
 package com.interview.recursion;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedList;
 
+/**
+ * Bracket problems:
+ * - recursive check that a string of '(' and ')' is balanced,
+ * - generate all balanced strings of n pairs of parentheses (backtracking, O(Catalan(n) * n)),
+ * - stack based check for mixed (), [] and {} brackets; other characters are ignored. O(n) time and space.
+ */
 public class Bracketology {
 
-    public boolean matchBracket(char str[],int openCount,int pos){
-        
-        if(str.length == pos){
-            if(openCount == 0){
-                return true;
-            }
-            return false;
+    public boolean matchBracket(char[] str, int openCount, int pos) {
+        if (str.length == pos) {
+            return openCount == 0;
         }
-        
-        if(str[pos] == '('){
+        if (str[pos] == '(') {
             openCount++;
-        }else{
+        } else if (str[pos] == ')') {
             openCount--;
         }
-        if(openCount < 0){
+        if (openCount < 0) {
             return false;
         }
-        
-        return matchBracket(str,openCount,pos+1);
-        
+        return matchBracket(str, openCount, pos + 1);
     }
-    
-    private void printArray(char result[]){
-        for(int i=0; i < result.length; i++){
-            System.out.print(result[i]);
-        }
-        System.out.println();
-    }
-    
-    public void bracketPermutation(char result[],int n, int pos,int openCount,int closeCount){
-        if(pos == 2*n){
-            printArray(result);
+
+    public void bracketPermutation(char[] result, int n, int pos, int openCount, int closeCount) {
+        if (pos == 2 * n) {
+            System.out.println(new String(result));
             return;
         }
-        if(openCount < n){
+        if (openCount < n) {
             result[pos] = '(';
-            bracketPermutation(result, n, pos+1,openCount+1,closeCount);
+            bracketPermutation(result, n, pos + 1, openCount + 1, closeCount);
         }
-        if(closeCount < openCount){
+        if (closeCount < openCount) {
             result[pos] = ')';
-            bracketPermutation(result, n, pos+1, openCount, closeCount+1);
+            bracketPermutation(result, n, pos + 1, openCount, closeCount + 1);
         }
     }
-    
-    public boolean matchBracket(char []brackets){
-        Deque<Character> stack = new LinkedList<Character>();
-        
-        for(Character ch : brackets){
-            char checkChar = getOpeningCharacter(ch);
-            if(checkChar == 0){
-                stack.addFirst(ch);
-            }else{
-                if(stack.size() == 0 || stack.peek() != checkChar){
-                    return false;
-                }else{
-                    stack.pop();
+
+    public boolean matchBracket(char[] brackets) {
+        Deque<Character> stack = new ArrayDeque<>();
+        for (char ch : brackets) {
+            switch (ch) {
+                case '(', '[', '{' -> stack.push(ch);
+                case ')', ']', '}' -> {
+                    if (stack.isEmpty() || stack.pop() != getOpeningCharacter(ch)) {
+                        return false;
+                    }
+                }
+                default -> {
+                    // not a bracket, ignore
                 }
             }
         }
-        if(stack.size() > 0){
-            return false;
-        }
-        return true;
-        
-    }
-    
-    private Character getOpeningCharacter(char ch){
-        switch(ch){
-            case ')' : return '(';
-            case ']' : return '[';
-            case '}' : return '{';
-            default : return 0;
-        }
-        
+        return stack.isEmpty();
     }
 
-    
-    public static void main(String args[]){
-        
-        Bracketology matcher = new Bracketology();
-        //System.out.print(matcher.matchBracket("(())())".toCharArray(), 0, 0));
-        int n=4;
-        char result[] = new char[n*2];
-//      matcher.bracketPermutation(result, n, 0, 0, 0);
-        
-        System.out.println(matcher.matchBracket("[({()}{}[])]".toCharArray()));
+    private char getOpeningCharacter(char ch) {
+        return switch (ch) {
+            case ')' -> '(';
+            case ']' -> '[';
+            case '}' -> '{';
+            default -> throw new IllegalArgumentException("Not a closing bracket: " + ch);
+        };
     }
-    
-    
+
+    public static void main(String[] args) {
+        Bracketology matcher = new Bracketology();
+        System.out.println(matcher.matchBracket("(())())".toCharArray(), 0, 0));
+        int n = 3;
+        matcher.bracketPermutation(new char[n * 2], n, 0, 0, 0);
+        System.out.println(matcher.matchBracket("[({()}{}[])]".toCharArray()));
+        System.out.println(matcher.matchBracket("[(a+b)*c]".toCharArray()));
+        System.out.println(matcher.matchBracket("[(])".toCharArray()));
+    }
 }

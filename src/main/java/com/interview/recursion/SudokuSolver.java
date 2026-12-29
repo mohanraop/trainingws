@@ -6,7 +6,10 @@ import java.util.Arrays;
  * Date 03/24/2016
  * @author mohan rao
  *
- * Write a program to solve a Sudoku puzzle by filling the empty cells.
+ * Write a program to solve a Sudoku puzzle by filling the empty cells ('.').
+ *
+ * Backtracking cell by cell; used digits per row, column and 3x3 box are tracked in boolean tables so each
+ * placement check is O(1). Time complexity O(9^m) for m empty cells, space complexity O(1) besides recursion.
  *
  * https://leetcode.com/problems/sudoku-solver/
  */
@@ -43,9 +46,9 @@ public class SudokuSolver {
             return solveSudokuUtil(input, horizontal, vertical, box, row, col + 1);
         }
 
+        int index = 3*(row/3) + col/3;
         for (int val = 1; val <= 9; val++) {
-            int index = 3*(row/3) + col/3;
-            if (horizontal[row][val - 1] == false && vertical[col][val - 1] == false && box[index][val - 1] == false) {
+            if (!horizontal[row][val - 1] && !vertical[col][val - 1] && !box[index][val - 1]) {
                 horizontal[row][val - 1] = true;
                 vertical[col][val - 1] = true;
                 box[index][val - 1] = true;
@@ -62,15 +65,9 @@ public class SudokuSolver {
         return false;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         SudokuSolver ss = new SudokuSolver();
-        char[][] input = new char[9][9];
-        for (int i = 0; i < input.length; i++) {
-            for (int j = 0; j < input.length; j++) {
-                input[i][j] = '.';
-            }
-        }
-
+        char[][] input = new char[9][];
         input[0] = "..9748...".toCharArray();
         input[1] = "7........".toCharArray();
         input[2] = ".2.1.9...".toCharArray();
@@ -82,9 +79,9 @@ public class SudokuSolver {
         input[8] = "...2759..".toCharArray();
 
         ss.solveSudoku(input);
-        for (int i = 0; i < input.length; i++) {
-            for (int j = 0; j < input.length; j++) {
-                System.out.print(input[i][j] + " ");
+        for (char[] row : input) {
+            for (char cell : row) {
+                System.out.print(cell + " ");
             }
             System.out.println();
         }

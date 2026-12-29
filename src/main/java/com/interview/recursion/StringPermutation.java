@@ -11,22 +11,20 @@ import java.util.TreeMap;
  *
  * Generate all permutations of string in lexicographically sorted order where repetitions of
  * character is possible in string.
+ *
+ * Counting technique: iterate over the distinct characters in sorted order and pick each one while its count
+ * is positive, which produces every distinct permutation exactly once and already in sorted order.
+ * Time complexity O(n! * n) worst case, space complexity O(n).
  */
 public class StringPermutation {
 
-    public List<String> permute(char input[]) {
+    public List<String> permute(char[] input) {
         Map<Character, Integer> countMap = new TreeMap<>();
         for (char ch : input) {
-            countMap.compute(ch, (key, val) -> {
-                if (val == null) {
-                    return 1;
-                } else {
-                    return val + 1;
-                }
-            });
+            countMap.merge(ch, 1, Integer::sum);
         }
-        char str[] = new char[countMap.size()];
-        int count[] = new int[countMap.size()];
+        char[] str = new char[countMap.size()];
+        int[] count = new int[countMap.size()];
         int index = 0;
         for (Map.Entry<Character, Integer> entry : countMap.entrySet()) {
             str[index] = entry.getKey();
@@ -34,12 +32,12 @@ public class StringPermutation {
             index++;
         }
         List<String> resultList = new ArrayList<>();
-        char result[] = new char[input.length];
+        char[] result = new char[input.length];
         permuteUtil(str, count, result, 0, resultList);
         return resultList;
     }
 
-    public void permuteUtil(char str[], int count[], char result[], int level, List<String> resultList) {
+    public void permuteUtil(char[] str, int[] count, char[] result, int level, List<String> resultList) {
         if (level == result.length) {
             resultList.add(new String(result));
             return;
@@ -56,15 +54,8 @@ public class StringPermutation {
         }
     }
 
-    private void printArray(char input[]) {
-        for(char ch : input) {
-            System.out.print(ch);
-        }
-        System.out.println();
-    }
-
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         StringPermutation sp = new StringPermutation();
-        sp.permute("AABC".toCharArray()).forEach(s -> System.out.println(s));
+        sp.permute("AABC".toCharArray()).forEach(System.out::println);
     }
 }

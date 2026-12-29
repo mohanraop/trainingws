@@ -1,6 +1,12 @@
 package com.interview.linklist;
 
 /**
+ * Deletes every node which has a strictly greater value somewhere to its right.
+ *
+ * Technique: reverse the list, walk it once keeping the running maximum and dropping every node smaller
+ * than that maximum, then reverse it back.
+ * Time complexity O(n), space complexity O(1) (no recursion, so long lists cannot overflow the stack).
+ *
  * http://www.geeksforgeeks.org/delete-nodes-which-have-a-greater-value-on-right-side/
  * Test cases
  * Sorted list
@@ -9,36 +15,33 @@ package com.interview.linklist;
  */
 public class DeleteNodeWithGreaterValueOnRight {
 
-    private int maxFound = Integer.MIN_VALUE;
-    
-    public Node deleteNodes(Node head){
-        if(head == null){
+    public Node deleteNodes(Node head) {
+        if (head == null) {
             return null;
         }
-        Node nextNode = deleteNodes(head.next);
-        if(head.data > maxFound){
-            maxFound = head.data;
+        LinkList ll = new LinkList();
+        Node reversed = ll.reverse(head);
+        Node current = reversed;
+        int maxFound = current.data;
+        while (current.next != null) {
+            if (current.next.data < maxFound) {
+                current.next = current.next.next;
+            } else {
+                current = current.next;
+                maxFound = current.data;
+            }
         }
-        if(maxFound > head.data){
-            return nextNode;
-        }
-        head.next = nextNode;
-        return head;
+        return ll.reverse(reversed);
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         DeleteNodeWithGreaterValueOnRight dng = new DeleteNodeWithGreaterValueOnRight();
         LinkList ll = new LinkList();
         Node head = null;
-        head = ll.addNode(12, head);
-        head = ll.addNode(15, head);
-        head = ll.addNode(10, head);
-        head = ll.addNode(11, head);
-        head = ll.addNode(5, head);
-        head = ll.addNode(6, head);
-        head = ll.addNode(2, head);
-        head = ll.addNode(3, head);
+        for (int value : new int[]{12, 15, 10, 11, 5, 6, 2, 3}) {
+            head = ll.addNode(value, head);
+        }
         head = dng.deleteNodes(head);
-        ll.printList(head);
+        ll.printList(head); // 15 11 6 3
     }
 }

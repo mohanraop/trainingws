@@ -7,8 +7,11 @@ package com.interview.linklist;
  * A linked list is given such that each node contains an additional random pointer which could point
  * to any node in the list or null. Return a deep copy of the list.
  *
+ * Technique: interleave a copy after every original node, wire the random pointers of the copies
+ * (copy.random = original.random.next) and finally split the two lists apart.
+ *
  * Time complexity is O(n)
- * Space complexity is O(1)
+ * Space complexity is O(1) besides the copied list
  *
  * https://leetcode.com/problems/copy-list-with-random-pointer/
  */
@@ -17,7 +20,10 @@ public class CopyLinkListWIthArbitPointer {
     static class RandomListNode {
         int label;
         RandomListNode next, random;
-        RandomListNode(int x) { this.label = x; }
+
+        RandomListNode(int x) {
+            this.label = x;
+        }
     }
 
     public RandomListNode copyRandomList(RandomListNode head) {
@@ -36,11 +42,11 @@ public class CopyLinkListWIthArbitPointer {
 
         current = head;
         while (current != null) {
-            RandomListNode next = current.next;
-            if (next.random != null) {
-                next.random = next.random.next;
+            RandomListNode copy = current.next;
+            if (copy.random != null) {
+                copy.random = copy.random.next;
             }
-            current = current.next.next;
+            current = copy.next;
         }
 
         current = head;
@@ -56,8 +62,7 @@ public class CopyLinkListWIthArbitPointer {
         return dummy.next;
     }
 
-    public static void main(String args[]){
-
+    public static void main(String[] args) {
         CopyLinkListWIthArbitPointer cll = new CopyLinkListWIthArbitPointer();
 
         RandomListNode randomListNode = new RandomListNode(-1);
@@ -73,6 +78,9 @@ public class CopyLinkListWIthArbitPointer {
         randomListNode.random = randomListNode1;
         randomListNode2.random = randomListNode3;
         randomListNode1.random = randomListNode;
-        cll.copyRandomList(randomListNode);
+        RandomListNode copy = cll.copyRandomList(randomListNode);
+        for (RandomListNode n = copy; n != null; n = n.next) {
+            System.out.println(n.label + " random=" + (n.random == null ? "null" : n.random.label));
+        }
     }
 }

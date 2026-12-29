@@ -1,11 +1,15 @@
 package com.interview.linklist;
 
-/*
+/**
+ * Given two sorted lists with some common values, builds the path of maximum sum that may switch between
+ * the lists only at common nodes. Between two consecutive common nodes the segment with the larger sum
+ * is kept. Time complexity O(m + n), space complexity O(1) (lists are re-linked in place).
+ *
  * http://www.geeksforgeeks.org/maximum-sum-linked-list-two-sorted-linked-lists-common-nodes/
  * Test cases
  * Test that chains never meet
  * Test that chain meets only once
- * Test that chain meets multipe times
+ * Test that chain meets multiple times
  * Test that one chain ends where it meets chain 2
  */
 public class MergeForLargestSum {
@@ -69,45 +73,24 @@ public class MergeForLargestSum {
             curr2 = curr2.next;
         }
         if(result != null){
-        if(sum1 <= sum2){
-            prev.next = head2.next;
+            prev.next = sum1 <= sum2 ? head2.next : head1.next;
         }else{
-            prev.next = head1.next;
-        }
-        }else{
-            if(sum1 <= sum2){
-                result = head2;
-            }else{
-                result = head1;
-            }
+            result = sum1 <= sum2 ? head2 : head1;
         }
         return result;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         LinkList ll = new LinkList();
         Node head1 = null;
-        head1 = ll.addNode(1, head1);
-        head1 = ll.addNode(3, head1);
-        head1 = ll.addNode(30, head1);
-        head1 = ll.addNode(90, head1);
-        head1 = ll.addNode(120, head1);
-        head1 = ll.addNode(240, head1);
-        head1 = ll.addNode(243, head1);
-        head1 = ll.addNode(251, head1);
-        head1 = ll.addNode(511, head1);
+        for (int value : new int[]{1, 3, 30, 90, 120, 240, 243, 251, 511}) {
+            head1 = ll.addNode(value, head1);
+        }
         Node head2 = null;
-        head2 = ll.addNode(0, head2);
-        head2 = ll.addNode(3, head2);
-        head2 = ll.addNode(12, head2);
-        head2 = ll.addNode(32, head2);
-        head2 = ll.addNode(90, head2);
-        head2 = ll.addNode(125, head2);
-        head2 = ll.addNode(240, head2);
-        head2 = ll.addNode(249, head2);
-        head2 = ll.addNode(251, head2);
-        head2 = ll.addNode(260, head2);
-        
+        for (int value : new int[]{0, 3, 12, 32, 90, 125, 240, 249, 251, 260}) {
+            head2 = ll.addNode(value, head2);
+        }
+
         MergeForLargestSum mls = new MergeForLargestSum();
         Node result = mls.maxChain(head1, head2);
         ll.printList(result);

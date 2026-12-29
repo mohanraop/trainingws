@@ -2,7 +2,6 @@ package com.interview.recursion;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -13,104 +12,108 @@ import java.util.List;
  * any placement of queens which do not attack each other. Other solution is to find all placements of queen
  * on the board.
  *
- * Time complexity O(n*n)
- * Space complexity O(n*n)
+ * Backtracking row by row. Occupied columns and diagonals are tracked in boolean arrays so checking whether
+ * a square is safe is O(1) (diagonal row - col is shifted by n - 1 to be non-negative).
+ *
+ * Time complexity O(n!)
+ * Space complexity O(n)
  */
 public class NQueenProblem {
 
-    class Position {
-        int row, col;
-        Position(int row, int col) {
-            this.row = row;
-            this.col = col;
+    record Position(int row, int col) {
+    }
+
+    /** Columns and diagonals currently under attack. */
+    private static final class Board {
+        final boolean[] cols;
+        final boolean[] diagonals;     // row - col + n - 1
+        final boolean[] antiDiagonals; // row + col
+        final int n;
+
+        Board(int n) {
+            this.n = n;
+            cols = new boolean[n];
+            diagonals = new boolean[2 * n];
+            antiDiagonals = new boolean[2 * n];
+        }
+
+        boolean isSafe(int row, int col) {
+            return !cols[col] && !diagonals[row - col + n - 1] && !antiDiagonals[row + col];
+        }
+
+        void set(int row, int col, boolean value) {
+            cols[col] = value;
+            diagonals[row - col + n - 1] = value;
+            antiDiagonals[row + col] = value;
         }
     }
 
     public Position[] solveNQueenOneSolution(int n) {
         Position[] positions = new Position[n];
-        boolean hasSolution = solveNQueenOneSolutionUtil(n, 0, positions);
-        if (hasSolution) {
-            return positions;
-        } else {
-            return new Position[0];
-        }
+        boolean hasSolution = solveNQueenOneSolutionUtil(n, 0, positions, new Board(n));
+        return hasSolution ? positions : new Position[0];
     }
 
-    private boolean solveNQueenOneSolutionUtil(int n, int row, Position[] positions) {
+    private boolean solveNQueenOneSolutionUtil(int n, int row, Position[] positions, Board board) {
         if (n == row) {
             return true;
         }
-        int col;
-        for (col = 0; col < n; col++) {
-            boolean foundSafe = true;
-
-            //check if this row and col is not under attack from any previous queen.
-            for (int queen = 0; queen < row; queen++) {
-                if (positions[queen].col == col || positions[queen].row - positions[queen].col == row - col ||
-                        positions[queen].row + positions[queen].col == row + col) {
-                    foundSafe = false;
-                    break;
-                }
-            }
-            if (foundSafe) {
+        for (int col = 0; col < n; col++) {
+            if (board.isSafe(row, col)) {
+                board.set(row, col, true);
                 positions[row] = new Position(row, col);
-                if (solveNQueenOneSolutionUtil(n, row + 1, positions)) {
+                if (solveNQueenOneSolutionUtil(n, row + 1, positions, board)) {
                     return true;
                 }
+                board.set(row, col, false);
             }
         }
         return false;
     }
 
     /*
-     *Solution for https://leetcode.com/problems/n-queens/
+     * Solution for https://leetcode.com/problems/n-queens/
      */
     public List<List<String>> solveNQueens(int n) {
         List<List<String>> result = new ArrayList<>();
-        Position[] positions = new Position[n];
-        solve(0, positions, result, n);
+        solve(0, new Position[n], result, n, new Board(n));
         return result;
     }
 
     public void solve(int current, Position[] positions, List<List<String>> result, int n) {
-        if (n == current) {
-            StringBuffer buff = new StringBuffer();
-            List<String> oneResult = new ArrayList<>();
-            for (Position p : positions) {
-                for (int i = 0; i < n; i++) {
-                    if (p.col == i) {
-                        buff.append("Q");
-                    } else {
-                        buff.append(".");
-                    }
-                }
-                oneResult.add(buff.toString());
-                buff = new StringBuffer();
+        Board board = new Board(n);
+        for (int row = 0; row < current; row++) {
+            board.set(positions[row].row(), positions[row].col(), true);
+        }
+        solve(current, positions, result, n, board);
+    }
 
+    private void solve(int current, Position[] positions, List<List<String>> result, int n, Board board) {
+        if (n == current) {
+            List<String> oneResult = new ArrayList<>(n);
+            char[] line = new char[n];
+            for (Position p : positions) {
+                Arrays.fill(line, '.');
+                line[p.col()] = 'Q';
+                oneResult.add(new String(line));
             }
             result.add(oneResult);
             return;
         }
-
-        for (int i = 0; i < n; i++) {
-            boolean foundSafe = true;
-            for (int j = 0; j < current; j++) {
-                if (positions[j].col == i || positions[j].col - positions[j].row == i - current || positions[j].row + positions[j].col == i + current) {
-                    foundSafe = false;
-                    break;
-                }
-            }
-            if (foundSafe) {
-                positions[current] = new Position(current, i);
-                solve(current + 1, positions, result, n);
+        for (int col = 0; col < n; col++) {
+            if (board.isSafe(current, col)) {
+                board.set(current, col, true);
+                positions[current] = new Position(current, col);
+                solve(current + 1, positions, result, n, board);
+                board.set(current, col, false);
             }
         }
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         NQueenProblem s = new NQueenProblem();
         Position[] positions = s.solveNQueenOneSolution(6);
-        Arrays.stream(positions).forEach(position -> System.out.println(position.row + " " + position.col));
+        Arrays.stream(positions).forEach(position -> System.out.println(position.row() + " " + position.col()));
+        System.out.println("Solutions for 8 queens: " + s.solveNQueens(8).size());
     }
 }
-

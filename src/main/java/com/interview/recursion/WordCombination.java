@@ -1,6 +1,5 @@
 package com.interview.recursion;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,9 +10,11 @@ import java.util.List;
  * input -> {"Hello", "World"} , {"Game"}, {"Go","Home"}
  * output ->
  * Hello Game Go
- * Hellow Game Home
+ * Hello Game Home
  * World Game Go
  * World Game Home
+ *
+ * Time complexity O(product of list sizes * number of lists), space complexity O(number of lists).
  */
 public class WordCombination {
 
@@ -39,23 +40,11 @@ public class WordCombination {
         }
     }
 
-    public static void main(String args[]){
-        List<String> l1 = new ArrayList<>();
-        l1.add("quick");
-        l1.add("slow");
-
-        List<String> l2 = new ArrayList<>();
-        l2.add("brown");
-        l2.add("red");
-
-        List<String> l3 = new ArrayList<>();
-        l3.add("fox");
-        l3.add("dog");
-
-        List<List<String>> input = new ArrayList<>();
-        input.add(l1);
-        input.add(l2);
-        input.add(l3);
+    public static void main(String[] args){
+        List<List<String>> input = List.of(
+                List.of("quick", "slow"),
+                List.of("brown", "red"),
+                List.of("fox", "dog"));
 
         WordCombination wc = new WordCombination();
         wc.printCombinations(input);

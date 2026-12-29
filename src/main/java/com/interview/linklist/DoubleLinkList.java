@@ -1,72 +1,82 @@
 package com.interview.linklist;
 
+/**
+ * Basic doubly linked list helpers ({@code before} is the previous pointer).
+ */
 public class DoubleLinkList {
 
-    public Node addNode(Node head,int data){
-        if(head == null){
-            head = Node.newNode(data);
-            return head;
-        }
+    /**
+     * Appends at the tail. O(n).
+     */
+    public Node addNode(Node head, int data) {
         Node newNode = Node.newNode(data);
+        if (head == null) {
+            return newNode;
+        }
         Node current = head;
-        while(current.next != null){
+        while (current.next != null) {
             current = current.next;
         }
         current.next = newNode;
         newNode.before = current;
         return head;
     }
-    
-    public Node addAtFront(Node head, int data){
+
+    /**
+     * Prepends and returns the new head. O(1).
+     */
+    public Node addAtFront(Node head, int data) {
         Node newNode = Node.newNode(data);
-        if(head == null){
+        if (head == null) {
             return newNode;
         }
         newNode.next = head;
         head.before = newNode;
         return newNode;
     }
-    
-    public void print(Node head){
-        while(head != null){
+
+    public void print(Node head) {
+        while (head != null) {
             System.out.print(head.data + " ");
             head = head.next;
         }
+        System.out.println();
     }
-    
 
-    public void printFrontBack(Node head){
+    /**
+     * Prints the list forwards and then backwards, which verifies both sets of links.
+     */
+    public void printFrontBack(Node head) {
         Node prev = null;
-        while(head != null){
+        while (head != null) {
             System.out.print(head.data + " ");
             prev = head;
             head = head.next;
         }
         System.out.println();
-        while(prev != null){
+        while (prev != null) {
             System.out.print(prev.data + " ");
             prev = prev.before;
         }
+        System.out.println();
     }
-    
-    public Node find(Node head, int data){
-        while(head != null){
-            if(head.data == data){
+
+    public Node find(Node head, int data) {
+        while (head != null) {
+            if (head.data == data) {
                 return head;
             }
             head = head.next;
         }
         return null;
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         DoubleLinkList dll = new DoubleLinkList();
         Node head = null;
-        head = dll.addNode(head,1);
-        head = dll.addNode(head,2);
-        head = dll.addNode(head,3);
-        head = dll.addNode(head,4);
-        head = dll.addNode(head,5);
-        dll.print(head);
+        for (int i = 1; i <= 5; i++) {
+            head = dll.addNode(head, i);
+        }
+        dll.printFrontBack(head);
     }
 }

@@ -1,51 +1,64 @@
 package com.interview.recursion;
 
+import java.util.Arrays;
+
 /**
- *http://www.careercup.com/question?id=5762415492857856 
+ * Given a string of 'x' (operand) and '*' (binary operator), find the minimum number of edits (delete a
+ * character, or change x to * or * to x) needed to make it a valid reverse polish notation expression,
+ * i.e. one which leaves exactly one operand on the stack.
+ *
+ * Recursion over (position, operands currently on the stack), memoized.
+ * Time complexity O(n^2), space complexity O(n^2).
+ *
+ * http://www.careercup.com/question?id=5762415492857856
  */
 public class MinimumEditForReversePolishNotation {
 
-    public int minimum(char input[]){
-        return minimum(input,0,0);
-    }
-    
-    private int minimum(char input[],int pos,int countXs){
-        if(pos == input.length){
-            //we should be always be left with 1 x otherwise notation is incomplete
-            if(countXs > 1){
-                return Integer.MAX_VALUE;
-            }
-            return 0;
+    private static final int INF = Integer.MAX_VALUE;
+
+    public int minimum(char[] input) {
+        int[][] memo = new int[input.length + 1][input.length + 2];
+        for (int[] row : memo) {
+            Arrays.fill(row, -1);
         }
-        //if input is x we can have x as it is or delete it or convert it to *.
-        //So basically we try all those options below
-        //If input is * we can take 2 xs and conver it to one x. If we dont have
-        //2xs then we can either delete this * or convert it to x.
-        //Remember adding anything does not make any sense since deleting things
-        //can achieve same things unless cost of adding is different from deleting
-        if(input[pos] == 'x'){
-            int v1 = minimum(input,pos+1,countXs+1);
-            int v2 = Integer.MAX_VALUE;
-            if(countXs > 1){
-                v2 = minimum(input,pos+1,countXs-1);
-                v2 =( v2 != Integer.MAX_VALUE ? v2 + 1 : Integer.MAX_VALUE);
-            }
-            int v3 = minimum(input,pos+1,countXs);
-            v3 =( v3 != Integer.MAX_VALUE ? v3 + 1 : Integer.MAX_VALUE);
-            return Math.min(Math.min(v1,v2),v3);
-        }else{
-            if(countXs >= 2){
-                return minimum(input,pos+1,countXs-1);
-            }else{
-                int v1 = minimum(input,pos+1,countXs);
-                v1 = (v1 != Integer.MAX_VALUE ? v1 + 1 : Integer.MAX_VALUE);
-                int v2 = minimum(input,pos+1,countXs+1);
-                v2 =( v2 != Integer.MAX_VALUE ? v2 + 1 : Integer.MAX_VALUE);
-                return Math.min(v1, v2);
-            }
-        }
+        return minimum(input, 0, 0, memo);
     }
-    public static void main(String args[]){
+
+    private int minimum(char[] input, int pos, int countXs, int[][] memo) {
+        if (pos == input.length) {
+            // we should always be left with 1 x otherwise notation is incomplete
+            return countXs > 1 ? INF : 0;
+        }
+        if (memo[pos][countXs] != -1) {
+            return memo[pos][countXs];
+        }
+        int result;
+        // If input is x we can keep it, delete it or convert it to *. So we try all those options below.
+        // If input is * we can take 2 xs and convert them to one x. If we don't have
+        // 2 xs then we can either delete this * or convert it to x.
+        // Adding anything does not make sense since deleting achieves the same thing
+        // unless the cost of adding is different from deleting.
+        if (input[pos] == 'x') {
+            int keep = minimum(input, pos + 1, countXs + 1, memo);
+            int toStar = countXs > 1 ? plusOne(minimum(input, pos + 1, countXs - 1, memo)) : INF;
+            int delete = plusOne(minimum(input, pos + 1, countXs, memo));
+            result = Math.min(Math.min(keep, toStar), delete);
+        } else if (countXs >= 2) {
+            result = minimum(input, pos + 1, countXs - 1, memo);
+        } else {
+            int delete = plusOne(minimum(input, pos + 1, countXs, memo));
+            int toX = plusOne(minimum(input, pos + 1, countXs + 1, memo));
+            result = Math.min(delete, toX);
+        }
+        memo[pos][countXs] = result;
+        return result;
+    }
+
+    private static int plusOne(int value) {
+        return value == INF ? INF : value + 1;
+    }
+
+    public static void main(String[] args) {
         MinimumEditForReversePolishNotation mef = new MinimumEditForReversePolishNotation();
         System.out.println(mef.minimum("xxxx*x*x*".toCharArray()));
     }

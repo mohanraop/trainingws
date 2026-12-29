@@ -1,24 +1,31 @@
 package com.interview.linklist;
 
 /**
+ * Quick sort on a singly linked list using the first node as pivot: nodes are partitioned into a
+ * "smaller" and a "larger or equal" list, both are sorted recursively and then concatenated around the pivot.
+ *
+ * Time complexity O(n log n) on average, O(n^2) worst case (already sorted input or many equal values).
+ * Space complexity O(log n) average / O(n) worst case for the recursion.
+ *
  * http://www.geeksforgeeks.org/quicksort-on-singly-linked-list/
  * Test cases
  * 0 1 or more nodes
  * sorted reverse sorted nodes
  */
-
-//keep head and tail of each result since caller function needs it to 
-//set complete linklist. If we do not keep tail in each recursion we will
-//have to traverse to tail of left side which can be costly operation
-class HeadTail{
-  Node head;
-  Node tail;
-}
-
 public class QuickSortSingleLinkList {
 
-    public Node quickSort(Node head){
-        if(head == null || head.next == null){
+    /**
+     * Head and tail of a sorted sub list. Returning the tail from each recursion avoids walking to the
+     * tail of the left side in every call.
+     */
+    private record HeadTail(Node head, Node tail) {
+    }
+
+    /**
+     * Simple version which walks to the tail of the left partition in every recursion.
+     */
+    public Node quickSort(Node head) {
+        if (head == null || head.next == null) {
             return head;
         }
         Node smaller = null;
@@ -27,102 +34,76 @@ public class QuickSortSingleLinkList {
         Node temp = head.next;
         pivot.next = null;
         LinkList ll = new LinkList();
-        while(temp != null){
+        while (temp != null) {
             Node next = temp.next;
-            temp.next = null;
-            if(temp.data < pivot.data){
+            if (temp.data < pivot.data) {
                 smaller = ll.addAtFront(temp, smaller);
-            }else{
+            } else {
                 larger = ll.addAtFront(temp, larger);
             }
             temp = next;
         }
-        
+
         smaller = quickSort(smaller);
-        larger = quickSort(larger);
-        
-        Node tail1 = smaller;
-        
-        //this is costly operation which can be prevented by keeping tail.
-        while(tail1 != null && tail1.next != null){
-            tail1 = tail1.next;
-        }
-        
-        if(smaller != null){
-            tail1.next = pivot;
-            pivot.next = larger;
-            return smaller;
-        }else{
-            pivot.next = larger;
+        pivot.next = quickSort(larger);
+        if (smaller == null) {
             return pivot;
         }
+        // this walk is the costly part which quickSortFaster avoids by keeping the tail.
+        Node tail = smaller;
+        while (tail.next != null) {
+            tail = tail.next;
+        }
+        tail.next = pivot;
+        return smaller;
     }
-    
-    public Node quickSortFaster(Node head){
-        HeadTail result = quickSortUtil(head);
-        return result.head;
+
+    public Node quickSortFaster(Node head) {
+        return quickSortUtil(head).head();
     }
-  
-    /**
-     * This version keeps tail of each recursion which helps us avoid going to tail in each recursion.
-     * @param head
-     * @return
-     */
-    private HeadTail quickSortUtil(Node head){
-        if(head == null || head.next == null){
-            HeadTail headTail = new HeadTail();
-            headTail.head = head;
-            headTail.tail = head;
-            return headTail;
+
+    private HeadTail quickSortUtil(Node head) {
+        if (head == null || head.next == null) {
+            return new HeadTail(head, head);
         }
         LinkList ll = new LinkList();
         Node leftHead = null;
         Node rightHead = null;
-        
+
         Node curr = head.next;
         head.next = null;
-        Node next = null;
-        while(curr != null){
-            next = curr.next;
-            curr.next = null;
-            if(curr.data < head.data){
+        while (curr != null) {
+            Node next = curr.next;
+            if (curr.data < head.data) {
                 leftHead = ll.addAtFront(curr, leftHead);
-            }else{
+            } else {
                 rightHead = ll.addAtFront(curr, rightHead);
             }
             curr = next;
         }
         HeadTail leftSide = quickSortUtil(leftHead);
         HeadTail rightSide = quickSortUtil(rightHead);
-        head.next= rightSide.head;
-        HeadTail result = new HeadTail();
-        result.head = head;
-        result.tail = head;
-        if(leftSide.tail != null){
-            leftSide.tail.next = head;
-            result.head = leftSide.head;
+
+        Node resultHead = head;
+        Node resultTail = head;
+        if (leftSide.tail() != null) {
+            leftSide.tail().next = head;
+            resultHead = leftSide.head();
         }
-        if(rightSide.head != null){
-            head.next = rightSide.head;
-            result.tail = rightSide.tail;
+        if (rightSide.head() != null) {
+            head.next = rightSide.head();
+            resultTail = rightSide.tail();
         }
-        return result;
+        return new HeadTail(resultHead, resultTail);
     }
 
-    
-    public static void main(String args[]){
+    public static void main(String[] args) {
         QuickSortSingleLinkList qss = new QuickSortSingleLinkList();
         LinkList ll = new LinkList();
         Node head = null;
-        head = ll.addNode(11, head);
-        head = ll.addNode(2, head);
-        head = ll.addNode(-1, head);
-        head = ll.addNode(50, head);
-        head = ll.addNode(13, head);
-        head = ll.addNode(-5, head);
-        head = ll.addNode(10, head);
-        head = ll.addNode(8, head);
-    
+        for (int value : new int[]{11, 2, -1, 50, 13, -5, 10, 8}) {
+            head = ll.addNode(value, head);
+        }
         head = qss.quickSortFaster(head);
         ll.printList(head);
     }

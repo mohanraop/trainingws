@@ -1,18 +1,15 @@
 package com.interview.recursion;
 
+/**
+ * Prints every interleaving of two strings, i.e. every merge which keeps the relative order of the
+ * characters of each string.
+ * Time complexity O(C(m + n, m) * (m + n)), space complexity O(m + n).
+ */
 public class StringInterleaving {
 
-    private void printArray(char[] str){
-        for(int i=0; i < str.length; i++){
-            System.out.print(str[i]);
-        }
-        System.out.println();
-    }
-    
-    public void interleaving(char[] str1,char[] str2,int len1,int len2,int current, char []result){
-        
+    public void interleaving(char[] str1, char[] str2, int len1, int len2, int current, char[] result){
         if(current == result.length){
-            printArray(result);
+            System.out.println(new String(result));
             return;
         }
 
@@ -26,7 +23,7 @@ public class StringInterleaving {
         }
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         
         StringInterleaving si = new StringInterleaving();
         String str1 ="AB";

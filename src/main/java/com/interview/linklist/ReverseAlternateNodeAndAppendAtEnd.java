@@ -1,38 +1,40 @@
 package com.interview.linklist;
 
 /**
+ * Removes every alternate node (2nd, 4th, ...), reverses those removed nodes and appends them at the end,
+ * e.g. 1 2 3 4 5 6 becomes 1 3 5 6 4 2.
+ * Time complexity O(n), space complexity O(1).
+ *
  * http://www.geeksforgeeks.org/given-linked-list-reverse-alternate-nodes-append-end/
  * Test case
- * Even and odd number of nodes
+ * Empty list, even and odd number of nodes
  */
 public class ReverseAlternateNodeAndAppendAtEnd {
 
-    public void act(Node head){
-        
-        Node result = null;
+    public void act(Node head) {
+        if (head == null) {
+            return;
+        }
+        Node removed = null;
         LinkList ll = new LinkList();
-        while(head != null && head.next != null){
+        while (head.next != null) {
             Node temp = head.next;
-            head.next = head.next.next;
-            temp.next = null;
-            result = ll.addAtFront(temp,result);
-            if(head.next == null){
+            head.next = temp.next;
+            removed = ll.addAtFront(temp, removed);
+            if (head.next == null) {
                 break;
             }
             head = head.next;
         }
-        head.next = result;
+        head.next = removed;
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         LinkList ll = new LinkList();
         Node head = null;
-        head = ll.addNode(1, head);
-        head = ll.addNode(2, head);
-        head = ll.addNode(3, head);
-        head = ll.addNode(4, head);
-        head = ll.addNode(5, head);
-        head = ll.addNode(6, head);
+        for (int i = 1; i <= 6; i++) {
+            head = ll.addNode(i, head);
+        }
         ReverseAlternateNodeAndAppendAtEnd ran = new ReverseAlternateNodeAndAppendAtEnd();
         ran.act(head);
         ll.printList(head);
