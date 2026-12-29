@@ -4,13 +4,16 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 /**
- http://www.geeksforgeeks.org/suffix-array-set-1-introduction/
+ * Suffix array by sorting suffix start indices with a character-by-character comparator
+ * (O(n^2 log n) worst case), then substring search by binary search over the sorted suffixes
+ * (O(m log n) for a pattern of length m).
+ * http://www.geeksforgeeks.org/suffix-array-set-1-introduction/
  */
 public class SuffixArray {
 
     public static class SuffixSort implements Comparator<Integer>{
         
-        private char str[] = null;
+        private final char[] str;
         
         public SuffixSort(char str[]){
             this.str = str;
@@ -64,7 +67,7 @@ public class SuffixArray {
         int low =0;
         int high = suffix.length-1;
         while(low <= high){
-            int mid = (low + high)/2;
+            int mid = (low + high) >>> 1;
             int result = stringCompare(str, subString, suffix[mid]);
             if(result == 0){
                 return suffix[mid];
@@ -78,7 +81,7 @@ public class SuffixArray {
         return -1;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         SuffixArray suffix = new SuffixArray();
         String str = "missisippi";
         Integer result[] = suffix.createSuffixArray(str.toCharArray());

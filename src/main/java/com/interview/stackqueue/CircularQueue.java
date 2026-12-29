@@ -1,79 +1,71 @@
 package com.interview.stackqueue;
 
+import java.util.NoSuchElementException;
+
+/**
+ * Fixed capacity FIFO queue on a circular array: head is the index of the first element and count the number
+ * of elements, so the next free slot is (head + count) % capacity. All operations are O(1).
+ */
 public class CircularQueue<T> {
 
-    private int QUEUE_LENGTH;
-    private T data[] = null;
-    public CircularQueue(int size){
-        this.QUEUE_LENGTH = size;
-        data = (T [])new Object[QUEUE_LENGTH];
-    }
-    private int top=-1;
-    private int end = -1;
-    public void offer(T t){
-        if(top == -1){
-            data[0] = t;
-            top =0;
-            end = 0;
-        }else if(top == (end + 1) % QUEUE_LENGTH){
-            throw new IllegalArgumentException();
-        }else{
-            end = (end + 1) % QUEUE_LENGTH;
-            data[end] = t;
+    private final Object[] data;
+    private int head = 0;
+    private int count = 0;
+
+    public CircularQueue(int size) {
+        if (size <= 0) {
+            throw new IllegalArgumentException("size must be positive: " + size);
         }
+        data = new Object[size];
     }
-    
-    public T top(){
-        if(top == -1){
-            throw new IllegalArgumentException();
-        }else{
-            return data[top];
+
+    /** @throws IllegalStateException if the queue is full */
+    public void offer(T t) {
+        if (isFull()) {
+            throw new IllegalStateException("Queue is full");
         }
+        data[(head + count) % data.length] = t;
+        count++;
     }
-    
-    public T poll(){
-        if(top == -1){
-            throw new IllegalArgumentException();
-        }else if(top == end){
-            T t =  data[top];
-            top = -1;
-            end = -1;
-            return t;
+
+    /** @throws NoSuchElementException if the queue is empty */
+    @SuppressWarnings("unchecked")
+    public T top() {
+        if (isEmpty()) {
+            throw new NoSuchElementException("Queue is empty");
         }
-        else{
-            T t =  data[top];
-            top = (top +1)% QUEUE_LENGTH;
-            return t;
-        }
-        
+        return (T) data[head];
     }
-    public boolean isEmpty(){
-        if(top == -1){
-            return true;
-        }
-        return false;
+
+    /** @throws NoSuchElementException if the queue is empty */
+    public T poll() {
+        T t = top();
+        data[head] = null; // let the element be garbage collected
+        head = (head + 1) % data.length;
+        count--;
+        return t;
     }
-    
-    public boolean isFull(){
-        if(top == (end + 1)% QUEUE_LENGTH){
-            return true;
-        }
-        return false;
+
+    public boolean isEmpty() {
+        return count == 0;
     }
-    
-    public static void main(String args[]){
-        CircularQueue<Integer> circularQueue = new CircularQueue<Integer>(5);
+
+    public boolean isFull() {
+        return count == data.length;
+    }
+
+    public static void main(String[] args) {
+        CircularQueue<Integer> circularQueue = new CircularQueue<>(5);
         circularQueue.offer(1);
         circularQueue.offer(2);
         circularQueue.offer(3);
         System.out.println(circularQueue.poll());
         circularQueue.offer(4);
         circularQueue.offer(5);
-        System.out.print(circularQueue.isFull());
+        System.out.println(circularQueue.isFull());
         circularQueue.offer(6);
-        System.out.print(circularQueue.isFull());
-    
-        while(!circularQueue.isEmpty()){
+        System.out.println(circularQueue.isFull());
+        while (!circularQueue.isEmpty()) {
             System.out.println(circularQueue.poll());
         }
     }

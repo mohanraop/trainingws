@@ -5,36 +5,29 @@ package com.interview.binarysearch;
  * Date 01/17/2107
  * A peak element is an element that is greater than its neighbors. Find index of peak element in the array.
  *
+ * Binary search: if nums[mid] < nums[mid + 1] there is a peak to the right of mid, otherwise there is one at
+ * mid or to its left (assuming the ends are bordered by -infinity).
+ *
  * Space complexity is O(1)
- * Time complexity is O(n)
+ * Time complexity is O(log n)
  *
  * https://leetcode.com/problems/find-peak-element/
  */
 public class PeakElement {
 
     public int findPeakElement(int[] nums) {
+        // no Integer.MIN_VALUE sentinels, so arrays containing MIN_VALUE are handled too
         int low = 0;
         int high = nums.length - 1;
-        int middle = 0;
-        while (low <= high) {
-            middle = (low + high)/2;
-            int before = Integer.MIN_VALUE;
-            if (middle > 0) {
-                before = nums[middle - 1];
-            }
-            int after = Integer.MIN_VALUE;
-            if (middle < nums.length - 1) {
-                after = nums[middle + 1];
-            }
-            if (nums[middle] > before && nums[middle] > after) {
-                return middle;
-            } else if (before > after) {
-                high = middle - 1;
-            } else {
+        while (low < high) {
+            int middle = (low + high) >>> 1;
+            if (nums[middle] < nums[middle + 1]) {
                 low = middle + 1;
+            } else {
+                high = middle;
             }
         }
-        return middle;
+        return low;
     }
 
     public static void main(String args[]){

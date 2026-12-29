@@ -1,8 +1,7 @@
 package com.interview.stackqueue;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedList;
-import java.util.StringTokenizer;
 
 /**
  * Date 04/18/2016
@@ -13,6 +12,8 @@ import java.util.StringTokenizer;
  * path = "/home/", => "/home"
  * path = "/a/./b/../../c/", => "/c"
  *
+ * Use a deque as a stack of directory names: ".." pops, "." and empty parts are skipped.
+ *
  * Space complexity O(n)
  * Time complexity O(n)
  *
@@ -21,31 +22,24 @@ import java.util.StringTokenizer;
 public class SimplyPath {
 
     public String simplifyPath(String path) {
-        Deque<String> stack = new LinkedList<>();
-        StringTokenizer token = new StringTokenizer(path, "/");
-        while (token.hasMoreTokens()) {
-            String tok = token.nextToken();
-            if (tok.equals(".")) {
+        Deque<String> stack = new ArrayDeque<>();
+        for (String part : path.split("/")) {
+            if (part.isEmpty() || part.equals(".")) {
                 continue;
-            } else if (tok.equals("..")) {
-                stack.pollFirst();
+            }
+            if (part.equals("..")) {
+                stack.pollLast();
             } else {
-                stack.offerFirst(tok);
+                stack.offerLast(part);
             }
         }
-        StringBuffer buff = new StringBuffer();
-        if (stack.isEmpty()) {
-            buff.append("/");
-        }
-        while(!stack.isEmpty()) {
-            buff.append("/").append(stack.pollLast());
-        }
-        return buff.toString();
+        return "/" + String.join("/", stack);
     }
-    
-    public static void main(String args[]){
-        String absCurrentFolder = "/home/tusrao";
+
+    public static void main(String[] args) {
         SimplyPath mfc = new SimplyPath();
-        System.out.println(mfc.simplifyPath(absCurrentFolder));
+        System.out.println(mfc.simplifyPath("/home/tusrao"));
+        System.out.println(mfc.simplifyPath("/a/./b/../../c/"));
+        System.out.println(mfc.simplifyPath("/../"));
     }
 }

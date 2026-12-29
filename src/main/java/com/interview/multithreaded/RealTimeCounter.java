@@ -1,11 +1,11 @@
 package com.interview.multithreaded;
 
-import java.util.Random;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLongArray;
 
 /**
@@ -22,13 +22,14 @@ import java.util.concurrent.atomic.AtomicLongArray;
  * Since we are using circular queue last second information may not be very accurate.
  * 
  * Solution:
- * Keep atomiclong of 300 in array. PositionUpdater updates position every second.
+ * Keep a circular array of 300 AtomicLongs, one per second. PositionUpdater advances the position every
+ * second and clears the slot it moves to. addEvent is O(1), getTotalEvents is O(300).
  * @Threadsafe
  */
 public class RealTimeCounter {
 
     private final static int GRANULARITY = 300;
-    private AtomicLongArray counter = new AtomicLongArray(GRANULARITY);
+    private final AtomicLongArray counter = new AtomicLongArray(GRANULARITY);
     private volatile int pos = 0;
     
     private RealTimeCounter(){
@@ -50,7 +51,7 @@ public class RealTimeCounter {
     }
     
     public long getTotalEvents(){
-        int total = 0;
+        long total = 0;
         for(int i=0; i < GRANULARITY; i++){
             total += counter.get(i);
         }
@@ -61,37 +62,34 @@ public class RealTimeCounter {
         counter.getAndIncrement(pos);
     }
     
+    /** Called only by the single timer thread, so the read-modify-write of {@code pos} is not racy. */
     void incrementPosition(){
-        //first reset the value to 0 at next counter location.
-        counter.set((pos + 1)%GRANULARITY, 0);
-        pos = (pos + 1)%GRANULARITY;
+        int next = (pos + 1) % GRANULARITY;
+        //first reset the value to 0 at next counter location, then publish the new position.
+        counter.set(next, 0);
+        pos = next;
     }
     
-    public static void main(String args[]){
-        ExecutorService executor = Executors.newFixedThreadPool(10);
-        RealTimeCounter realTimeCounter = new RealTimeCounter();
-        final Random random = new Random();
-        final int TOTAL_EVENTS = 10000;
-        CountDownLatch countDownLatch = new CountDownLatch(TOTAL_EVENTS);
-        for(int i=0; i < TOTAL_EVENTS; i++){
-            executor.execute(() -> {
-                realTimeCounter.addEvent();
-                try {
-                    Thread.sleep(random.nextInt(10));
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-                countDownLatch.countDown();
+    public static void main(String[] args) throws InterruptedException {
+        RealTimeCounter realTimeCounter = getInstance();
+        final int totalEvents = 10000;
+        CountDownLatch countDownLatch = new CountDownLatch(totalEvents);
+        try (ExecutorService executor = Executors.newFixedThreadPool(10)) {
+            for (int i = 0; i < totalEvents; i++) {
+                executor.execute(() -> {
+                    realTimeCounter.addEvent();
+                    try {
+                        Thread.sleep(ThreadLocalRandom.current().nextInt(10));
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    } finally {
+                        countDownLatch.countDown();
+                    }
+                });
             }
-            );
-        }
-        try{
             countDownLatch.await();
-        }catch(Exception e){
-            
         }
         System.out.println(realTimeCounter.getTotalEvents());
-        executor.shutdownNow();
     }
 }
 
@@ -105,7 +103,8 @@ class PositionUpdater extends TimerTask{
     }
     
     public void start(){
-        timer.schedule(this, DELAY);
+        // fixed-rate so the position keeps advancing every second (schedule(task, delay) would run it only once)
+        timer.scheduleAtFixedRate(this, DELAY, DELAY);
     }
     @Override
     public void run() {

@@ -1,22 +1,26 @@
- package com.interview.multithreaded;
+package com.interview.multithreaded;
 
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
-
 
 /**
  * Date 06/25/2015
  * @author tusrao
- * 
- * Write a program to implement bounded blocking queue. This is similar to consumer producer problem
- * Properties of queue
- * 1) If queue is empty poll will wait with timeout till item is available
- * 2) If queue is full offer will wait with timeout till space is available
+ *
+ * Bounded blocking queue backed by a circular array, guarded by one {@link ReentrantLock}
+ * with two conditions (classic producer/consumer).
+ * <ol>
+ *   <li>If the queue is empty, {@code poll} waits (up to the timeout) until an item is available.</li>
+ *   <li>If the queue is full, {@code offer} waits (up to the timeout) until space is available.</li>
+ * </ol>
+ * Both operations are O(1).
  */
 public class BoundedBlockingQueue<T> {
 
@@ -24,163 +28,148 @@ public class BoundedBlockingQueue<T> {
     private int takeIndex;
     private int putIndex;
     private int count;
-    
-    private final ReentrantLock lock;
-    private final Condition notEmpty;
-    private final Condition notFull;
-    
+
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition notEmpty = lock.newCondition();
+    private final Condition notFull = lock.newCondition();
+
     /**
-     * @param size - Define the size of bounded blocking queue.
+     * @param size capacity of the queue, must be positive
      */
-    public BoundedBlockingQueue(int size){
+    public BoundedBlockingQueue(int size) {
+        if (size <= 0) {
+            throw new IllegalArgumentException("size must be positive: " + size);
+        }
         items = new Object[size];
-        lock = new ReentrantLock();
-        notEmpty = lock.newCondition();
-        notFull = lock.newCondition();
     }
-    
+
     /**
-     * Poll an item from queue. If queue is empty wait with timeout till item is available
-     * @return Optional<T> depending on if item was polled or queue was empty
+     * Polls an item from the queue, waiting up to the timeout if the queue is empty.
+     * @return the item, or {@link Optional#empty()} if the timeout elapsed first
      */
-    public Optional<T> poll(long timeout, TimeUnit timeUnit) throws InterruptedException{
-        long left = timeUnit.toNanos(timeout);
-        //acquire the lock on the lock object
+    public Optional<T> poll(long timeout, TimeUnit timeUnit) throws InterruptedException {
+        long nanosLeft = timeUnit.toNanos(timeout);
         lock.lockInterruptibly();
-        T t;
-        try{
-            //if count is 0 means there is no item to poll. Keep trying to poll
-            //till either item is available or left gets 0 or less which means its
-            //time to time out.
-            while(count == 0){
-                if(left <= 0){
+        try {
+            // Loop guards against spurious wake-ups and against another consumer taking the item first.
+            while (count == 0) {
+                if (nanosLeft <= 0) {
                     return Optional.empty();
                 }
-                //if queue is empty wait fir signal from notEmpty condition
-                left = notEmpty.awaitNanos(timeUnit.toNanos(left));
+                nanosLeft = notEmpty.awaitNanos(nanosLeft);
             }
-            //dequeu the item.
-            t = dequeue();
-            //signal notFull since queue is not full anymore
+            T t = dequeue();
             notFull.signal();
+            return Optional.of(t);
         } finally {
-            //unlock the lock object
             lock.unlock();
         }
-        return Optional.of(t);
     }
-    
+
     /**
-     * Offer item to queue. If queue is full wait with timeout till space is available.
-     * @param t - item to offer
-     * @param timeout - time out time
-     * @param timeUnit - time out unit
-     * @return - returns true if item was offered in queue successfully else false.
-     * @throws InterruptedException
+     * Offers an item to the queue, waiting up to the timeout if the queue is full.
+     * @return true if the item was added, false if the timeout elapsed first
      */
-    public boolean offer(T t, long timeout, TimeUnit timeUnit) throws InterruptedException{
-        if(t == null) { 
-            throw new IllegalArgumentException();
+    public boolean offer(T t, long timeout, TimeUnit timeUnit) throws InterruptedException {
+        if (t == null) {
+            throw new IllegalArgumentException("null items are not allowed");
         }
-   
-        long left = timeUnit.toNanos(timeout);
-        
-        //acquire lock on lock object
+        long nanosLeft = timeUnit.toNanos(timeout);
         lock.lockInterruptibly();
-        try{
-            //keep trying if you do not have space available in queue or time out is reached.
-            while(count == items.length){
-                if(left <= 0){
+        try {
+            while (count == items.length) {
+                if (nanosLeft <= 0) {
                     return false;
                 }
-                left = notFull.awaitNanos(timeUnit.toNanos(left));
+                nanosLeft = notFull.awaitNanos(nanosLeft);
             }
-            //enqueue the item into the queue 
             enqueue(t);
-            //signal notEmpty condition since queue is not empty anymore
             notEmpty.signal();
+            return true;
         } finally {
-            //release the lock.
             lock.unlock();
         }
-        return true;
     }
-    
-    private void enqueue(T t){
+
+    private void enqueue(T t) {
         items[putIndex] = t;
-        if(++putIndex == items.length) {
+        if (++putIndex == items.length) {
             putIndex = 0;
         }
         count++;
     }
-    
+
     @SuppressWarnings("unchecked")
     private T dequeue() {
-        T t = (T)items[takeIndex];
+        T t = (T) items[takeIndex];
         items[takeIndex] = null;
-        if(++takeIndex == items.length) { 
+        if (++takeIndex == items.length) {
             takeIndex = 0;
         }
         count--;
         return t;
     }
-    
-    public static void main(String args[]) throws Exception{
+
+    public static void main(String[] args) throws Exception {
         verifyQueueWorks();
     }
-    
-    public static void verifyQueueWorks() throws Exception{
+
+    /**
+     * 10 producers offer every value in [0, TOTAL) once, 10 consumers poll them; every value must be
+     * seen exactly once.
+     */
+    public static void verifyQueueWorks() throws Exception {
+        final int total = 10_000;
         BoundedBlockingQueue<Integer> queue = new BoundedBlockingQueue<>(30);
-        ExecutorService writeExecutors = Executors.newFixedThreadPool(10);
-        int TOTAL = 10000;
-        AtomicInteger result[] = new AtomicInteger[TOTAL];
-        AtomicInteger test = new AtomicInteger(0);
-        for(int i = 0; i < TOTAL; i++) { 
-            writeExecutors.execute(() -> {
-                try {
-                    int val = test.getAndIncrement();
-                    result[val] = new AtomicInteger(1);
-                    while(true){
-                        if(queue.offer(val, (long)(Math.random()*100 + 1), TimeUnit.MILLISECONDS)){
-                            break;
+        AtomicIntegerArray seen = new AtomicIntegerArray(total);
+        CountDownLatch consumed = new CountDownLatch(total);
+
+        try (ExecutorService writers = Executors.newFixedThreadPool(10);
+             ExecutorService readers = Executors.newFixedThreadPool(10)) {
+            try {
+                for (int i = 0; i < total; i++) {
+                    int val = i;
+                    writers.execute(() -> {
+                        try {
+                            while (!queue.offer(val, ThreadLocalRandom.current().nextInt(1, 101), TimeUnit.MILLISECONDS)) {
+                                // retry until there is room
+                            }
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
-                    }
-                } catch (InterruptedException e) {
-                    System.out.println("Shutting down read thread");
+                    });
                 }
-            });
-        }
-        
-        ExecutorService readExecutors = Executors.newFixedThreadPool(10);
-        for(int i = 0; i < TOTAL; i++) { 
-            readExecutors.execute(() -> {
-                try {
-                    while(true){
-                        Optional<Integer> r = queue.poll((long)(Math.random()*1000 + 1), TimeUnit.MILLISECONDS);
-                        if(r.isPresent()) {
-                            result[r.get()].incrementAndGet();
+                for (int i = 0; i < 10; i++) {
+                    readers.execute(() -> {
+                        try {
+                            while (!Thread.currentThread().isInterrupted()) {
+                                queue.poll(ThreadLocalRandom.current().nextInt(1, 1001), TimeUnit.MILLISECONDS)
+                                        .ifPresent(v -> {
+                                            seen.incrementAndGet(v);
+                                            consumed.countDown();
+                                        });
+                            }
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
-                    }
-                } catch (InterruptedException e) {
-                    System.out.println("Shutting down read thread");
+                    });
                 }
-            });
-        }
-        
-        //you can replace this with countdown latch. But I do not feel like writing all that code.
-        Thread.sleep(10000);
-        System.out.println("Validating result after reasonable wait");
-        
-        //if queue worked as expected all integers in result array should have value 2.
-        for(int i=0; i < result.length; i++){
-            if(result[i].get() != 2){
-                throw new RuntimeException(String.valueOf(i));
+
+                if (!consumed.await(30, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Timed out; still waiting for " + consumed.getCount() + " items");
+                }
+            } finally {
+                // consumers loop until interrupted; stop both pools so close() does not wait forever
+                readers.shutdownNow();
+                writers.shutdownNow();
             }
         }
-        
-        System.out.println("Shutting down executors");
-        //force shutdown on read/write executor
-        readExecutors.shutdownNow();
-        writeExecutors.shutdownNow();
+
+        for (int i = 0; i < total; i++) {
+            if (seen.get(i) != 1) {
+                throw new IllegalStateException("Value " + i + " seen " + seen.get(i) + " times");
+            }
+        }
+        System.out.println("All " + total + " items were transferred exactly once");
     }
 }

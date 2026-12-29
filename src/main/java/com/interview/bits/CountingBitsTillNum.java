@@ -14,22 +14,13 @@ package com.interview.bits;
  */
 public class CountingBitsTillNum {
     public int[] countBits(int num) {
-        if (num == 0) {
-            return new int[1];
+        if (num < 0) {
+            throw new IllegalArgumentException("num must be non negative: " + num);
         }
         int[] count = new int[num + 1];
-        count[0] = 0;
-        int n = 1;
-        int start = n;
-        while (start <= num) {
-            start = n;
-            count[start++] = 1;
-            int end = n<<1;
-            while (start < end && start <= num) {
-                count[start] = 1 + count[start - n];
-                start++;
-            }
-            n = n<<1;
+        // i has the bits of i/2 plus its own lowest bit
+        for (int i = 1; i <= num; i++) {
+            count[i] = count[i >> 1] + (i & 1);
         }
         return count;
     }

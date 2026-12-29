@@ -7,20 +7,17 @@ import java.util.Map;
  * Date 04/25/2016
  * @author mohan rao
  *
- * Insert/delete/search into trie data structure
+ * Insert/delete/search into trie data structure.
+ * Each operation is O(length of the word).
  *
  * Reference
  * https://en.wikipedia.org/wiki/Trie
  */
 public class Trie {
 
-    private class TrieNode {
-        Map<Character, TrieNode> children;
+    private static class TrieNode {
+        final Map<Character, TrieNode> children = new HashMap<>();
         boolean endOfWord;
-        public TrieNode() {
-            children = new HashMap<>();
-            endOfWord = false;
-        }
     }
 
     private final TrieNode root;
@@ -35,12 +32,7 @@ public class Trie {
         TrieNode current = root;
         for (int i = 0; i < word.length(); i++) {
             char ch = word.charAt(i);
-            TrieNode node = current.children.get(ch);
-            if (node == null) {
-                node = new TrieNode();
-                current.children.put(ch, node);
-            }
-            current = node;
+            current = current.children.computeIfAbsent(ch, c -> new TrieNode());
         }
         //mark the current nodes endOfWord as true
         current.endOfWord = true;
@@ -61,13 +53,8 @@ public class Trie {
             return;
         }
         char ch = word.charAt(index);
-        TrieNode node = current.children.get(ch);
-
         //if node does not exists in map then create one and put it into map
-        if (node == null) {
-            node = new TrieNode();
-            current.children.put(ch, node);
-        }
+        TrieNode node = current.children.computeIfAbsent(ch, c -> new TrieNode());
         insertRecursive(node, word, index + 1);
     }
 
@@ -127,7 +114,7 @@ public class Trie {
             }
             current.endOfWord = false;
             //if current has no other mapping then return true
-            return current.children.size() == 0;
+            return current.children.isEmpty();
         }
         char ch = word.charAt(index);
         TrieNode node = current.children.get(ch);
@@ -139,8 +126,9 @@ public class Trie {
         //if true is returned then delete the mapping of character and trienode reference from map.
         if (shouldDeleteCurrentNode) {
             current.children.remove(ch);
-            //return true if no mappings are left in the map.
-            return current.children.size() == 0;
+            //return true if no mappings are left in the map and this node does not end another word
+            //(e.g. deleting "abc" must keep "ab").
+            return current.children.isEmpty() && !current.endOfWord;
         }
         return false;
     }

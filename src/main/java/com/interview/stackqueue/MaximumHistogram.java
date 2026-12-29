@@ -1,7 +1,7 @@
 package com.interview.stackqueue;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedList;
 
 /**
  * 12/23/2014
@@ -38,7 +38,7 @@ import java.util.LinkedList;
 public class MaximumHistogram {
 
     public int maxHistogram(int input[]){
-        Deque<Integer> stack = new LinkedList<Integer>();
+        Deque<Integer> stack = new ArrayDeque<>();
         int maxArea = 0;
         int area = 0;
         int i;
@@ -78,18 +78,16 @@ public class MaximumHistogram {
             else{
                 area = input[top] * (i - stack.peekFirst() - 1);
             }
-        if(area > maxArea){
+            if(area > maxArea){
                 maxArea = area;
             }
         }
         return maxArea;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         MaximumHistogram mh = new MaximumHistogram();
-        int input[] = {2,2,2,6,1,5,4,2,2,2,2};
-        int maxArea = mh.maxHistogram(input);
-        //System.out.println(maxArea);
-        assert maxArea == 12;
+        int[] input = {2,2,2,6,1,5,4,2,2,2,2};
+        System.out.println(mh.maxHistogram(input)); // 12
     }
 }

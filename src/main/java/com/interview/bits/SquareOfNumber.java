@@ -32,6 +32,8 @@ public class SquareOfNumber {
     }
     
     public int fastSquare(int n){
+        // (-n)^2 == n^2; the recursion below only works for a non negative multiplier
+        n = Math.abs(n);
         return fastSquareRec(n, n);
     }
     /**
@@ -54,11 +56,12 @@ public class SquareOfNumber {
         return (n<<count) + fastSquareRec(n, leftToMultiply- k);
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         SquareOfNumber sn = new SquareOfNumber();
         System.out.println(sn.square(9) + " " + sn.fastSquare(9));
         System.out.println(sn.square(27) + " " + sn.fastSquare(27));
         System.out.println(sn.square(18) + " " + sn.fastSquare(18));
         System.out.println(sn.square(199) + " " + sn.fastSquare(199));
+        System.out.println(sn.square(-7) + " " + sn.fastSquare(-7));
     }
 }

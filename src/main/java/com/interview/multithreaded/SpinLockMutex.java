@@ -1,19 +1,18 @@
 package com.interview.multithreaded;
 
 /**
- * Design a mutex using 2 variable method assuming operation ice happens atomically
+ * Design a mutex using 2 variable method assuming operation ice happens atomically.
+ * ice ("interlocked compare-exchange") is simulated with a synchronized method; acquireLock spins on it.
  */
 class Mutex {
 
-    int val = 0;
+    private int val = 0;
 
     /**
      * Val is stored somewhere. If oldVal is same as val
      * then you change val to newVal and return oldVal
      * Otherwise you do nothing but return val
-     * @param oldValue
-     * @param newValue
-     * @return
+     * @return the value of val before the call
      */
     private synchronized int ice(int oldValue, int newValue) {
         if (oldValue == val) {
@@ -25,7 +24,9 @@ class Mutex {
     }
 
     void acquireLock() {
-        while (ice(0, 1) != 0);
+        while (ice(0, 1) != 0) {
+            Thread.onSpinWait();
+        }
     }
 
     void releaseLock() {
@@ -34,9 +35,12 @@ class Mutex {
 
 }
 
+/**
+ * Demo: two threads append to a non-thread-safe StringBuilder; the spin-lock Mutex is what makes it safe.
+ */
 public class SpinLockMutex {
 
-    StringBuffer buff = new StringBuffer();
+    private final StringBuilder buff = new StringBuilder();
 
     // some method needs mutex protection
     public void changeBuffer(String str) {
@@ -47,7 +51,7 @@ public class SpinLockMutex {
         return buff.toString();
     }
 
-    public static void main(String args[]) throws Exception{
+    public static void main(String[] args) throws InterruptedException {
         SpinLockMutex slm = new SpinLockMutex();
         Mutex m = new Mutex();
         Thread t1 = new Thread(() -> {
@@ -68,12 +72,8 @@ public class SpinLockMutex {
 
         t1.start();
         t2.start();
-        try {
-            t1.join();
-            t2.join();
-        } catch (InterruptedException e) {
-            throw e;
-        }
+        t1.join();
+        t2.join();
         System.out.println(slm.getBuffer());
     }
 

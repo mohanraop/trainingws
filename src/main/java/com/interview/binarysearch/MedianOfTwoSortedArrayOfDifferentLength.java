@@ -22,13 +22,16 @@ public class MedianOfTwoSortedArrayOfDifferentLength {
         if (input1.length > input2.length) {
             return findMedianSortedArrays(input2, input1);
         }
+        if (input2.length == 0) {
+            throw new IllegalArgumentException("both arrays are empty");
+        }
         int x = input1.length;
         int y = input2.length;
 
         int low = 0;
         int high = x;
         while (low <= high) {
-            int partitionX = (low + high)/2;
+            int partitionX = (low + high) >>> 1;
             int partitionY = (x + y + 1)/2 - partitionX;
 
             //if partitionX is 0 it means nothing is there on left side. Use -INF for maxLeftX
@@ -61,9 +64,8 @@ public class MedianOfTwoSortedArrayOfDifferentLength {
 
     public static void main(String[] args) {
         int[] x = {1, 3, 8, 9, 15};
-        int[] y = {7, 11, 19, 21, 18, 25};
-
+        int[] y = {7, 11, 18, 19, 21, 25};
         MedianOfTwoSortedArrayOfDifferentLength mm = new MedianOfTwoSortedArrayOfDifferentLength();
-        mm.findMedianSortedArrays(x, y);
+        System.out.println(mm.findMedianSortedArrays(x, y)); // 11.0
     }
 }

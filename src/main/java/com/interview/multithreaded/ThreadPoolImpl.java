@@ -1,6 +1,6 @@
 package com.interview.multithreaded;
 
-import java.util.LinkedList;
+import java.util.ArrayDeque;
 import java.util.Queue;
 
 class ThreadPool {
@@ -18,130 +18,101 @@ class ThreadPool {
  * runs a specified number of threads.
  * You can also update maxSize in between which will change number of threads executing
  * http://tutorials.jenkov.com/java-concurrency/thread-pools.html
+ *
+ * Solution: all state (waiting queue, running count, max size) is guarded by one monitor. Work is dispatched
+ * on events only: when a task is submitted, when the max size changes and when a running task finishes.
+ * No dispatcher thread busy-waits for a free slot.
  */
 public class ThreadPoolImpl {
 
-    private int maxSize = 0;
-    ThreadPool threadPool;
+    private final ThreadPool threadPool;
+    private final Object monitor = new Object();
+    private final Queue<Runnable> waitingTasks = new ArrayDeque<>();
+    private int maxSize;
+    private int currentSize = 0;
 
     public ThreadPoolImpl(int size, ThreadPool threadPool) {
+        if (size < 0) {
+            throw new IllegalArgumentException("size must not be negative: " + size);
+        }
         maxSize = size;
         this.threadPool = threadPool;
     }
-    
-    public void setMax(int size){
-        System.out.print("Setting max size " + size);
-        if(maxSize == 0){
-            maxSize = size;
-            execute();
-        }else{
-            maxSize = size;
+
+    /**
+     * Changes the number of tasks allowed to run at once. Lowering it does not stop running tasks;
+     * 0 pauses dispatching until it is raised again.
+     */
+    public void setMax(int size) {
+        if (size < 0) {
+            throw new IllegalArgumentException("size must not be negative: " + size);
         }
-    }
-
-    private int currentSize = 0;
-    private Queue<Runnable> waitingThreads = new LinkedList<Runnable>();
-    private boolean isExecuting = false;
-    private Object monitor = new Object();
-
-    public void run(Runnable thread) {
+        System.out.println("Setting max size " + size);
         synchronized (monitor) {
-            waitingThreads.offer(thread);
-            execute();
+            maxSize = size;
+            dispatch();
         }
     }
 
-    private void execute() {
-        if (!isExecuting) {
-            isExecuting = true;
-            ExecutingRunnable runnable = new ExecutingRunnable();
-            threadPool.run(runnable);
+    /** Non-blocking: queues the task and starts it right away if a slot is free. */
+    public void run(Runnable task) {
+        synchronized (monitor) {
+            waitingTasks.offer(task);
+            dispatch();
         }
     }
 
-    class ExecutingRunnable implements Runnable {
-        @Override
-        public void run() {
-            while (true) {
-                synchronized(monitor){
-                    if(maxSize ==0){
-                        isExecuting = false;
-                        break;
+    /** Must be called while holding the monitor. */
+    private void dispatch() {
+        while (currentSize < maxSize && !waitingTasks.isEmpty()) {
+            Runnable task = waitingTasks.poll();
+            currentSize++;
+            threadPool.run(() -> {
+                try {
+                    task.run();
+                } finally {
+                    synchronized (monitor) {
+                        currentSize--;
+                        dispatch();
                     }
                 }
-                while (waitingThreads.size() > 0) {
-                    synchronized(monitor){
-                        if(maxSize ==0){
-                            isExecuting = false;
-                            break;
-                        }
-                    }
-                    if (currentSize < maxSize) {
-                        currentSize++;
-                        Runnable run = waitingThreads.poll();
-                        RunnableThreads r = new RunnableThreads(run);
-                        threadPool.run(r);
-                    }
-                }
-                synchronized (monitor) {
-                    if (waitingThreads.size() == 0) {
-                        isExecuting = false;
-                        break;
-                    }
-                }
-//              System.out.println("Looping");
-            }
-        }
-
-    }
-
-    class RunnableThreads implements Runnable {
-        private Runnable r;
-
-        RunnableThreads(Runnable r) {
-            this.r = r;
-        }
-
-        @Override
-        public void run() {
-            r.run();
-            currentSize--;
+            });
         }
     }
-    
-    public static void main(String args[]) throws InterruptedException{
+
+    public static void main(String[] args) throws InterruptedException {
         ThreadPool threadPool = new ThreadPool();
         ThreadPoolImpl impl = new ThreadPoolImpl(4, threadPool);
         int i;
-        for(i=0; i < 10; i++){
-            MyRunnable runnable = new MyRunnable(i);
-            impl.run(runnable);
+        for (i = 0; i < 10; i++) {
+            impl.run(new MyRunnable(i));
         }
         Thread.sleep(5000);
         impl.setMax(0);
         Thread.sleep(10000);
         impl.setMax(6);
-        for(;i < 15;i++){
-            MyRunnable runnable = new MyRunnable(i);
-            impl.run(runnable);
+        for (; i < 15; i++) {
+            impl.run(new MyRunnable(i));
         }
     }
 }
 
-class MyRunnable implements Runnable{
-    int index = 0;
-    MyRunnable(int index){
-        this.index =index;
+class MyRunnable implements Runnable {
+    private final int index;
+
+    MyRunnable(int index) {
+        this.index = index;
     }
+
     @Override
     public void run() {
         System.out.println("Start of index " + index);
         try {
             Thread.sleep(3000);
         } catch (InterruptedException e) {
-            System.out.println("Exception " + index + " " + e);
+            Thread.currentThread().interrupt();
+            System.out.println("Interrupted " + index);
         }
         System.out.println("End of index " + index);
     }
-    
 }

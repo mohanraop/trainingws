@@ -1,52 +1,43 @@
 package com.interview.multiarray;
 
+/**
+ * Cross multiply the rows of a jagged string matrix: every combination that takes one string from each row,
+ * in row order. Row i of the result holds all combinations that start with str[0][i].
+ * Backtracking over the rows; O(product of row lengths) combinations.
+ */
 public class MatrixCalculation {
 
-    private int r = 0;
-    
-    public String[][] crossMultiply(String[][] str){
-        
+    public String[][] crossMultiply(String[][] str) {
         int cols = 1;
-        for(int i=1; i < str.length; i++){
-            cols = cols*str[i].length;
+        for (int i = 1; i < str.length; i++) {
+            cols *= str[i].length;
         }
         String[][] result = new String[str[0].length][cols];
-        for(int i=0; i < str[0].length ; i++){
-            StringBuffer buffer = new StringBuffer();
-            r=0;
-            buffer.append(str[0][i]);
-            recur(buffer,result,str,1,i);
+        for (int i = 0; i < str[0].length; i++) {
+            StringBuilder buffer = new StringBuilder(str[0][i]);
+            recur(buffer, result[i], str, 1, new int[1]);
         }
-        
         return result;
-        
     }
-    
-    private void recur(StringBuffer buffer,String[][] result,String[][] str,int currentRow,int mainCol){
-        
-        if(currentRow == str.length){
-            result[mainCol][r++] = buffer.toString(); 
+
+    private void recur(StringBuilder buffer, String[] resultRow, String[][] str, int currentRow, int[] next) {
+        if (currentRow == str.length) {
+            resultRow[next[0]++] = buffer.toString();
             return;
         }
-        
-        for(int i=0; i < str[currentRow].length; i++){
-            StringBuffer tempBuffer = new StringBuffer(buffer);
-            buffer.append(str[currentRow][i]);
-            recur(buffer,result,str,currentRow+1,mainCol);
-            buffer = tempBuffer;
+        int length = buffer.length();
+        for (String s : str[currentRow]) {
+            buffer.append(s);
+            recur(buffer, resultRow, str, currentRow + 1, next);
+            buffer.setLength(length);
         }
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         MatrixCalculation mc = new MatrixCalculation();
-        String[][] str = {{"abc","def","gh"},{"l","m"},{"p","q","r"},{"x","y"}};
-        String[][] result = mc.crossMultiply(str);
-        for(int i=0; i < result.length; i++){
-            for(int j=0; j < result[i].length; j++){
-                System.out.print(result[i][j] + " ");
-            }
-            System.out.println();
+        String[][] str = {{"abc", "def", "gh"}, {"l", "m"}, {"p", "q", "r"}, {"x", "y"}};
+        for (String[] row : mc.crossMultiply(str)) {
+            System.out.println(String.join(" ", row));
         }
-        
     }
 }

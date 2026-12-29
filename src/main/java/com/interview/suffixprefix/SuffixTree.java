@@ -1,13 +1,14 @@
 package com.interview.suffixprefix;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
 /**
  * Date 06/01/2015
  * @author tusrao
  * 
  * Construct suffix tree using Ukkonen's algorithm
+ * O(n) time for a fixed alphabet; every node has a 256 entry child array, so input characters must be
+ * below 256 and must not contain the terminator '$'.
  * 
  * Solution
  * Rule 1: For phase i+1 if S[j..i] ends at last character of leaf edge then add S[i+1] at 
@@ -72,7 +73,7 @@ import java.util.List;
  */
 public class SuffixTree {
 
-    public static void main(String args[]){
+    public static void main(String[] args){
         SuffixTree st = new SuffixTree("mississippi".toCharArray());
         st.build();
         st.dfsTraversal();
@@ -83,14 +84,17 @@ public class SuffixTree {
     private Active active;
     private int remainingSuffixCount;
     private End end;
-    private char input[];
-    private static char UNIQUE_CHAR = '$';
+    private final char[] input;
+    private static final char UNIQUE_CHAR = '$';
     
     public SuffixTree(char input[]){
-        this.input = new char[input.length+1];
-        for(int i=0; i < input.length; i++){
-            this.input[i] = input[i];
+        for(char ch : input){
+            // children are indexed by character, and '$' is reserved as the unique terminator
+            if(ch >= SuffixNode.TOTAL || ch == UNIQUE_CHAR){
+                throw new IllegalArgumentException("Unsupported character in input: " + ch);
+            }
         }
+        this.input = Arrays.copyOf(input, input.length + 1);
         this.input[input.length] = UNIQUE_CHAR;
     }
     
@@ -105,7 +109,7 @@ public class SuffixTree {
         }
 
         if (remainingSuffixCount != 0) {
-            System.out.print("Something wrong happened");
+            throw new IllegalStateException("Suffix tree construction left " + remainingSuffixCount + " suffixes unadded");
         }
         //finally walk the tree again and set up the index.
         setIndexUsingDfs(root, 0, input.length);
@@ -124,8 +128,9 @@ public class SuffixTree {
             if(active.activeLength == 0){
                 //if current character from root is not null then increase active length by 1 
                 //and break out of while loop. This is rule 3 extension and trick 2 (show stopper)
-                if(selectNode(i) != null){
-                    active.activeEdge = selectNode(i).start;
+                SuffixNode existing = selectNode(i);
+                if(existing != null){
+                    active.activeEdge = existing.start;
                     active.activeLength++;
                     break;
                 } //create a new leaf node with current character from leaf. This is rule 2 extension.
@@ -288,40 +293,26 @@ public class SuffixTree {
      * Do a DFS traversal of the tree.
      */
     public void dfsTraversal(){
-        List<Character> result = new ArrayList<>();
+        StringBuilder result = new StringBuilder();
         for(SuffixNode node : root.child){
             dfsTraversal(node, result);
         }
     }
     
-    private void dfsTraversal(SuffixNode root, List<Character> result){
+    private void dfsTraversal(SuffixNode root, StringBuilder result){
         if(root == null){
             return;
         }
+        int length = result.length();
+        result.append(input, root.start, root.end.end - root.start + 1);
         if(root.index != -1){
-            for(int i=root.start; i <= root.end.end; i++){
-                result.add(input[i]);
+            System.out.println(result + " " + root.index);
+        }else{
+            for(SuffixNode node : root.child){
+                dfsTraversal(node, result);
             }
-            result.stream().forEach(System.out::print);
-            System.out.println(" " + root.index);
-            for(int i=root.start; i <= root.end.end; i++){
-                result.remove(result.size()-1);
-            }
-            return;
         }
-        
-        for(int i=root.start; i <= root.end.end; i++){
-            result.add(input[i]);
-        }
-        
-        for(SuffixNode node : root.child){
-            dfsTraversal(node, result);
-        }
-        
-        for(int i=root.start; i <= root.end.end; i++){
-            result.remove(result.size()-1);
-        }
-       
+        result.setLength(length);
     }
     
     /**
@@ -379,7 +370,7 @@ class SuffixNode{
     private SuffixNode(){
     }
     
-    private static final int TOTAL = 256;
+    static final int TOTAL = 256;
     SuffixNode[] child = new SuffixNode[TOTAL];
     
     int start;
@@ -397,7 +388,7 @@ class SuffixNode{
 
     @Override
     public String toString() {
-        StringBuffer buffer = new StringBuffer();
+        StringBuilder buffer = new StringBuilder();
         int i=0;
         for(SuffixNode node : child){
             if(node != null){

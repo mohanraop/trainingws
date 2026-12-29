@@ -1,6 +1,9 @@
 package com.interview.bits;
 
 /**
+ * Count set bits in an int three ways:
+ * Brian Kernighan's loop (O(number of set bits)), an 8-bit lookup table (4 lookups) and
+ * the SWAR parallel bit count (O(1), no loop).
  * http://www.geeksforgeeks.org/count-set-bits-in-an-integer/
  */
 public class CountBits {
@@ -10,14 +13,15 @@ public class CountBits {
     }
     public int countBits(int num){
         int count=0;
-        while(num > 0){
+        // != 0, not > 0, so negative numbers (sign bit set) are counted too
+        while(num != 0){
             num &= num-1;
             count++;
         }
         return count;
     }
     
-    private int count[] = new int[256];
+    private final int[] count = new int[256];
     
     void preCalculate(){
         for(int i=0; i < 256; i++){
@@ -50,10 +54,10 @@ public class CountBits {
         return (x * 0x01010101) >> 24;
     }
 
-    public static void main(String args[]){
+    public static void main(String[] args){
         CountBits cb = new CountBits();
-        System.out.println(cb.countBits(3636363));
-        System.out.println(cb.countBitsFaster(3636363));
-        System.out.println(cb.countBitsEvenFaster(3636363));
+        for (int n : new int[]{3636363, -1}) {
+            System.out.println(cb.countBits(n) + " " + cb.countBitsFaster(n) + " " + cb.countBitsEvenFaster(n));
+        }
     }
 }

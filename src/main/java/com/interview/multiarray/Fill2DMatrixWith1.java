@@ -1,11 +1,16 @@
 package com.interview.multiarray;
 
 /**
+ * If a cell is 1, set its whole row and column to 1. Mark rows and columns in a first pass, fill in a second.
+ * O(rows * cols) time, O(rows + cols) space.
  * http://www.geeksforgeeks.org/a-boolean-matrix-question/
  */
 public class Fill2DMatrixWith1 {
 
 	public void fill(int input[][]){
+		if(input.length == 0){
+			return;
+		}
 		boolean row[] = new boolean[input.length];
 		boolean col[] = new boolean[input[0].length];
 		for(int i=0; i < input.length; i++){

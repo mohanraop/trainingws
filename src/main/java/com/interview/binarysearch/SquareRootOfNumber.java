@@ -1,13 +1,18 @@
 package com.interview.binarysearch;
 
 /**
- *
+ * Integer square root (floor) by binary search over [1, x]; mid > x / mid avoids overflowing mid * mid.
+ * O(log x).
  * https://leetcode.com/problems/sqrtx/
  */
 public class SquareRootOfNumber {
     public int mySqrt(int x) {
-        if (x == 0)
+        if (x < 0) {
+            throw new IllegalArgumentException("x must be non negative: " + x);
+        }
+        if (x == 0) {
             return 0;
+        }
         int left = 1, right = x;
         while (true) {
             int mid = left + (right - left)/2;

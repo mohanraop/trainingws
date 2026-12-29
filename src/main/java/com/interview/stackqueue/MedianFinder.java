@@ -7,24 +7,21 @@ import java.util.PriorityQueue;
  * Date 03/03/2016
  * @author mohan rao
  *
- * Find median in stream of numbers
- * 
+ * Find median in stream of numbers.
+ * maxPq (a max-heap) holds the smaller half and minPq (a min-heap) the larger half; maxPq has the same
+ * size as minPq or one more. addNum is O(log n), findMedian O(1).
+ *
  * https://leetcode.com/problems/find-median-from-data-stream/
  */
 public class MedianFinder {
 
-    PriorityQueue<Integer> minPq = new PriorityQueue<>();
-    PriorityQueue<Integer> maxPq = new PriorityQueue<>();
-
-    public MedianFinder() {
-        minPq = new PriorityQueue<>();
-        maxPq = new PriorityQueue<>(20, Collections.reverseOrder());
-    }
+    private final PriorityQueue<Integer> minPq = new PriorityQueue<>();
+    private final PriorityQueue<Integer> maxPq = new PriorityQueue<>(Collections.reverseOrder());
 
     // Adds a number into the data structure.
     public void addNum(int num) {
-        if (maxPq.size() == 0) {
-            maxPq.add(num);
+        if (maxPq.isEmpty()) {
+            maxPq.offer(num);
             return;
         }
         if (maxPq.size() == minPq.size()) {
@@ -35,41 +32,31 @@ public class MedianFinder {
                 maxPq.offer(num);
             }
         } else {
-            int toBeOffered = 0;
             if (num >= maxPq.peek()) {
-                toBeOffered = num;
+                minPq.offer(num);
             } else {
-                toBeOffered = maxPq.poll();
+                minPq.offer(maxPq.poll());
                 maxPq.offer(num);
             }
-            minPq.offer(toBeOffered);
         }
     }
+
     // Returns the median of current data stream
     public double findMedian() {
-        if (minPq.size() == maxPq.size()) {
-            return ((double)minPq.peek() + (double)maxPq.peek())/2;
-        } else {
-            return maxPq.peek();
+        if (maxPq.isEmpty()) {
+            throw new IllegalStateException("No numbers added yet");
         }
+        if (minPq.size() == maxPq.size()) {
+            return ((double) minPq.peek() + maxPq.peek()) / 2;
+        }
+        return maxPq.peek();
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         MedianFinder mf = new MedianFinder();
-        mf.addNum(4);
-        System.out.println(mf.findMedian());
-        mf.addNum(8);
-        System.out.println(mf.findMedian());
-        mf.addNum(2);
-        System.out.println(mf.findMedian());
-        mf.addNum(11);
-        System.out.println(mf.findMedian());
-        mf.addNum(13);
-        System.out.println(mf.findMedian());
-        mf.addNum(14);
-        System.out.println(mf.findMedian());
-        mf.addNum(-1);
-        System.out.println(mf.findMedian());
-
+        for (int num : new int[]{4, 8, 2, 11, 13, 14, -1}) {
+            mf.addNum(num);
+            System.out.println(mf.findMedian());
+        }
     }
 }

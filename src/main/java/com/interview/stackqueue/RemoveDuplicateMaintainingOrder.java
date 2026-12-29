@@ -1,6 +1,11 @@
 package com.interview.stackqueue;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Date 02/29/2016
@@ -9,48 +14,42 @@ import java.util.*;
  * Given a string remove duplicates from the string maintaining order
  * and getting lexicographically smallest string.
  *
+ * Monotonic stack: pop a larger character from the stack if it occurs again later, then push the current one.
+ * O(n) time, O(distinct characters) space.
+ *
  * Reference:
  * https://leetcode.com/problems/remove-duplicate-letters/
  */
 public class RemoveDuplicateMaintainingOrder {
-    public String removeDuplicateLetters(String s) {
-        Deque<Character> stack = new LinkedList<>();
-        Map<Character, Integer> count = new HashMap<>();
-        for (int i = 0; i < s.length(); i++) {
-            count.compute(s.charAt(i), (key, val) -> {
-                if (val == null) {
-                    return 1;
-                } else {
-                    return val + 1;
-                }
-            });
-        }
 
-        Set<Character> visited = new HashSet<>();
+    public String removeDuplicateLetters(String s) {
+        Map<Character, Integer> remaining = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            remaining.merge(s.charAt(i), 1, Integer::sum);
+        }
+        Deque<Character> stack = new ArrayDeque<>();
+        Set<Character> inStack = new HashSet<>();
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);
-            count.put(ch, count.get(ch) - 1);
-            if (visited.contains(ch)) {
+            remaining.merge(ch, -1, Integer::sum);
+            if (inStack.contains(ch)) {
                 continue;
             }
-            while (!stack.isEmpty() && stack.peekFirst() > ch && count.get(stack.peekFirst()) > 0) {
-                visited.remove(stack.peekFirst());
-                stack.pollFirst();
+            while (!stack.isEmpty() && stack.peekFirst() > ch && remaining.get(stack.peekFirst()) > 0) {
+                inStack.remove(stack.pollFirst());
             }
-
             stack.offerFirst(ch);
-            visited.add(ch);
+            inStack.add(ch);
         }
-
-        StringBuffer buff = new StringBuffer();
+        StringBuilder sb = new StringBuilder(stack.size());
         while (!stack.isEmpty()) {
-            buff.append(stack.pollLast());
+            sb.append(stack.pollLast());
         }
-        return buff.toString();
+        return sb.toString();
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         RemoveDuplicateMaintainingOrder rm = new RemoveDuplicateMaintainingOrder();
-        System.out.println(rm.removeDuplicateLetters("cbacdcbc"));
+        System.out.println(rm.removeDuplicateLetters("cbacdcbc")); // acdb
     }
 }

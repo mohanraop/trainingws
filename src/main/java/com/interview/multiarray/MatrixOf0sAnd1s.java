@@ -7,6 +7,9 @@ package com.interview.multiarray;
 public class MatrixOf0sAnd1s {
 
 	public char[][] create(int n,int m){
+		if(n < 0 || m < 0){
+			throw new IllegalArgumentException("n and m must be non negative");
+		}
 		char[][] matrix = new char[n][m];
 		
 		int r = 0;
@@ -15,7 +18,7 @@ public class MatrixOf0sAnd1s {
 		//high is min of n and m. If high is odd then high is ceiling of high/2
 		//else high is high/2. e.g high is 5 then high becomes 3 if high is 4
 		//high becomes 2
-		high = (int)Math.ceil(high*1.0/2);
+		high = (high + 1) / 2;
 		while(r < high){
 			
 			for(int i=r; i < m-r ; i++){
@@ -34,11 +37,7 @@ public class MatrixOf0sAnd1s {
 				matrix[i][r] = ch;
 			}
 			
-			if(ch =='X'){
-				ch = 'O';
-			}else{
-				ch = 'X';
-			}
+			ch = ch == 'X' ? 'O' : 'X';
 			r++;
 		}
 		return matrix;

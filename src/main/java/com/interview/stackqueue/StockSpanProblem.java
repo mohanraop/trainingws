@@ -14,16 +14,22 @@ import java.util.Deque;
  *
  * Solution 1:
  * We see that S[i] on day i can be easily computed if we know the closest day preceding i, such that the price is greater than on that day than the price on day i. If such a day exists, let’s call it h(i), otherwise, we define h(i) = -1.
- * The span is now computed as S[i] = i – h(i). See the following diagram.
+ * The span is now computed as S[i] = i – h(i).
+ * A stack of indices with strictly decreasing prices gives h(i): pop every day whose price is <= today's.
+ * Each index is pushed and popped at most once, so O(n) time and O(n) space.
  */
 public class StockSpanProblem {
     public static int[] stockSpan(int[] prices){
         Deque<Integer> stack = new ArrayDeque<>();
         int[] stockSpan = new int[prices.length];
+        if (prices.length == 0) {
+            return stockSpan;
+        }
         stockSpan[0] = 1;
         stack.offerFirst(0);
         for (int i = 1; i < prices.length ; i++) {
-            while (!stack.isEmpty() && prices[stack.peekFirst()] < prices[i]) {
+            // <= : days with an equal price are part of the span too
+            while (!stack.isEmpty() && prices[stack.peekFirst()] <= prices[i]) {
                 stack.pollFirst();
             }
             if (stack.isEmpty()) {
@@ -37,8 +43,7 @@ public class StockSpanProblem {
     }
 
     public static void main(String[] args) {
-        int[] prices = {100, 80, 60, 70, 60, 75, 85};
-        int[] result = stockSpan(prices);
-        System.out.print(Arrays.toString(result));
+        System.out.println(Arrays.toString(stockSpan(new int[]{100, 80, 60, 70, 60, 75, 85}))); // [1, 1, 1, 2, 1, 4, 6]
+        System.out.println(Arrays.toString(stockSpan(new int[]{10, 10, 10})));                  // [1, 2, 3]
     }
 }

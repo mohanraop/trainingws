@@ -10,83 +10,56 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Date 03/05/2015
  * @author tusrao
- * 
- * Write a program to count words. This program should be threadsafe.
- * Implement two apis 
+ *
+ * Thread-safe word counter with two apis
  * 1) void addWord(String word) -> increment count of this word
  * 2) long getCount(String word) -> get count of this word
- * 
+ *
  * Solution
- * Keep a concurrent map. Key to this map should be word while value should be AtomicLong to update it
- * in threadsafe way
- * 
+ * Keep a concurrent map from word to AtomicLong. {@code computeIfAbsent} creates the counter atomically
+ * the first time a word is seen; afterwards the counter is incremented lock-free.
+ *
  * Test cases
  * One word updated by many threads
  * Many words updated by many threads
  *
- *@Threadsafe
+ * @ThreadSafe
  */
 public class CountingWord {
 
-    private ConcurrentMap<String, AtomicLong> map = new ConcurrentHashMap<>();
-   
-    public void addWord(String word){
-        AtomicLong l = map.get(word);
-        if(l == null){
-            l = new AtomicLong(1);
-            l = map.putIfAbsent(word, l);
-            if(l != null){
-                l.incrementAndGet();
-            }
-        }else{
-            l.incrementAndGet();
-        }
+    private final ConcurrentMap<String, AtomicLong> map = new ConcurrentHashMap<>();
+
+    public void addWord(String word) {
+        map.computeIfAbsent(word, w -> new AtomicLong()).incrementAndGet();
     }
-    
-    public long getCount(String word){
-        AtomicLong l = map.get(word);
-        if(l != null){
-            return l.longValue();
-        }
-        return 0;
+
+    public long getCount(String word) {
+        AtomicLong count = map.get(word);
+        return count == null ? 0 : count.get();
     }
-    
-    public static void main(String args[]) throws InterruptedException{
-        ExecutorService executor1 = Executors.newFixedThreadPool(20);
-        ExecutorService executor2 = Executors.newFixedThreadPool(20);
-        ExecutorService executor3 = Executors.newFixedThreadPool(20);
-     
-        int total = 100000;
-        CountDownLatch countDownLatch = new CountDownLatch(3*total);
+
+    public static void main(String[] args) throws InterruptedException {
+        final int total = 100_000;
+        String[] words = {"word1", "word2", "word3"};
+        CountDownLatch done = new CountDownLatch(words.length * total);
         CountingWord cw = new CountingWord();
-        for(int i= 0; i < total; i++){
-            executor1.execute(() -> cw.addWord("word1"));
-            countDownLatch.countDown();
+
+        try (ExecutorService executor = Executors.newFixedThreadPool(20)) {
+            for (String word : words) {
+                for (int i = 0; i < total; i++) {
+                    executor.execute(() -> {
+                        cw.addWord(word);
+                        // count down only after the work is done, otherwise await() proves nothing
+                        done.countDown();
+                    });
+                }
+            }
+            done.await();
         }
-        for(int i= 0; i < total; i++){
-            executor2.execute(() -> cw.addWord("word2"));
-            countDownLatch.countDown();
+
+        for (String word : words) {
+            long count = cw.getCount(word);
+            System.out.println(word + " -> " + count + (count == total ? " (ok)" : " (WRONG, expected " + total + ")"));
         }
-        for(int i= 0; i < total; i++){
-            executor3.execute(() -> cw.addWord("word3"));
-            countDownLatch.countDown();
-        }
-        
-        try {
-            countDownLatch.await();
-        } catch (InterruptedException e) {
-            throw e;
-        }
-        executor1.shutdownNow();
-        executor2.shutdownNow();
-        executor3.shutdownNow();
-        
-        long count1 = cw.getCount("word1");
-        long count2 = cw.getCount("word2");
-        long count3 = cw.getCount("word3");
-        assert count1 == total;
-        assert count2 == total;
-        assert count3 == total;
-        
     }
 }

@@ -28,7 +28,7 @@ public class SpiralPrinting {
 
     public List<Integer> spiralOrder(int[][] matrix) {
         if (matrix == null || matrix.length == 0 || matrix[0].length == 0) {
-            return Collections.EMPTY_LIST;
+            return Collections.emptyList();
         }
 
         List<Integer> result = new ArrayList<>();
@@ -65,7 +65,7 @@ public class SpiralPrinting {
         return result;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         SpiralPrinting sp = new SpiralPrinting();
         int[][] matrix = {{1, 2, 3}, {4, 5, 6}};
         List<Integer> result = sp.spiralOrder(matrix);
