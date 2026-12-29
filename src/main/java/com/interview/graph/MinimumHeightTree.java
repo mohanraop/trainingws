@@ -1,12 +1,16 @@
 package com.interview.graph;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Date 03/08/2016
  * @author mohan rao
  *
  * Given a graph representing a tree. Find all minimum height trees.
+ * Repeatedly trim the current leaves; the last one or two remaining vertices are the roots.
  *
  * Time complexity O(n)
  * Space complexity O(n)
@@ -16,7 +20,7 @@ import java.util.*;
 public class MinimumHeightTree {
     public List<Integer> findMinHeightTrees(int n, int[][] edges) {
         if (n == 1) {
-            return Collections.singletonList(0);
+            return List.of(0);
         }
         List<Set<Integer>> adj = new ArrayList<>();
         for (int i = 0; i < n; i++) {
@@ -50,10 +54,9 @@ public class MinimumHeightTree {
         return leaves;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         MinimumHeightTree mht = new MinimumHeightTree();
-        int input[][] = {{1,0},{1,2},{1,3}};
-        List<Integer> result = mht.findMinHeightTrees(4, input);
-        result.forEach(r -> System.out.print(r + " "));
+        int[][] input = {{1,0},{1,2},{1,3}};
+        System.out.println(mht.findMinHeightTrees(4, input));
     }
 }

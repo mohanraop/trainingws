@@ -4,6 +4,12 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
+ * Print every simple path from a source to a destination vertex using backtracking DFS.
+ * The current path is kept in a LinkedHashSet: O(1) "already on path" checks plus insertion order for printing.
+ *
+ * Time complexity - O(V!) worst case (number of simple paths)
+ * Space complexity - O(V)
+ *
  * http://www.careercup.com/question?id=5922416572235776
  * Test case
  * Source or destination vertex does not exist in the graph
@@ -12,7 +18,11 @@ import java.util.Set;
 public class PrintAllPathFromSourceToDestination {
 
     public void printPath(Graph<Integer> graph,Vertex<Integer> start, Vertex<Integer> destination){
-        Set<Vertex<Integer>> visited = new LinkedHashSet<Vertex<Integer>>();
+        if(start == null || destination == null){
+            System.out.println("Source or destination vertex does not exist");
+            return;
+        }
+        Set<Vertex<Integer>> visited = new LinkedHashSet<>();
         printPath(visited,destination,start);
     }
     
@@ -22,9 +32,9 @@ public class PrintAllPathFromSourceToDestination {
         }
         if(destination.equals(current)){
             for(Vertex<Integer> v : visited){
-                System.out.print(v.id + " ");
+                System.out.print(v.getId() + " ");
             }
-            System.out.println(destination.id);
+            System.out.println(destination.getId());
             return;
         }
         
@@ -35,8 +45,8 @@ public class PrintAllPathFromSourceToDestination {
         visited.remove(current);
     }
     
-    public static void main(String args[]){
-        Graph<Integer> graph = new Graph<Integer>(false);
+    public static void main(String[] args){
+        Graph<Integer> graph = new Graph<>(false);
         graph.addEdge(1, 2);
         graph.addEdge(1, 3);
         graph.addEdge(2, 4);

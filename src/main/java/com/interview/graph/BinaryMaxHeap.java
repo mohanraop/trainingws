@@ -2,98 +2,106 @@ package com.interview.graph;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 
+/**
+ * Array-backed binary max-heap of (weight, data) pairs.
+ * add and extractMax are O(log n), max is O(1).
+ */
 public class BinaryMaxHeap<T> {
 
-    private List<Node> allNodes = new ArrayList<Node>();
+    private final List<Node> allNodes = new ArrayList<>();
 
     class Node {
-        int weight;
-        T data;
-    }
+        final int weight;
+        final T data;
 
-    public void add(int weight,T data) {
-
-        Node node = new Node();
-        node.weight = weight;
-        node.data = data;
-        allNodes.add(node);
-        int size = allNodes.size();
-        int current = size - 1;
-        int parentIndex = (current - 1) / 2;
-
-        while (parentIndex >= 0) {
-            Node parentNode = allNodes.get(parentIndex);
-            Node currentNode = allNodes.get(current);
-            if (parentNode.weight < currentNode.weight) {
-                swap(parentNode,currentNode);
-                current = parentIndex;
-                parentIndex = (parentIndex - 1) / 2;
-            } else {
-                break;
-            }
+        Node(int weight, T data) {
+            this.weight = weight;
+            this.data = data;
         }
-
     }
 
-    private void swap(Node node1,Node node2){
-        int weight = node1.weight;
-        T data = node1.data;
-        
-        node1.data = node2.data;
-        node1.weight = node2.weight;
-        
-        node2.data = data;
-        node2.weight = weight;
-    }
-    
-    public T max(){
-        return allNodes.get(0).data;
-    }
-    
-    public boolean empty(){
-        return allNodes.size() == 0;
-    }
-    
-    
-    public T extractMap(){
-        int size = allNodes.size() -1;
-        T max = allNodes.get(0).data;
-        int lastNodeWeight = allNodes.get(size).weight;
-        allNodes.get(0).weight = lastNodeWeight;
-        allNodes.get(0).data = allNodes.get(size).data;
-        allNodes.remove(size);
-        
-        int currentIndex = 0;
-        size--;
-        while(true){
-            int left = 2*currentIndex + 1;
-            int right = 2*currentIndex + 2;
-            if(left > size){
+    public void add(int weight, T data) {
+        allNodes.add(new Node(weight, data));
+        int current = allNodes.size() - 1;
+        while (current > 0) {
+            int parent = (current - 1) / 2;
+            if (allNodes.get(parent).weight >= allNodes.get(current).weight) {
                 break;
             }
-            if(right > size){
-                right = left;
-            }
-            int largerIndex = allNodes.get(left).weight >= allNodes.get(right).weight ? left : right;
-            if(allNodes.get(currentIndex).weight < allNodes.get(largerIndex).weight){
-                swap(allNodes.get(currentIndex),allNodes.get(largerIndex));
-                currentIndex = largerIndex;
-            }else{
+            swap(parent, current);
+            current = parent;
+        }
+    }
+
+    private void swap(int i, int j) {
+        Node tmp = allNodes.get(i);
+        allNodes.set(i, allNodes.get(j));
+        allNodes.set(j, tmp);
+    }
+
+    public T max() {
+        ensureNotEmpty();
+        return allNodes.getFirst().data;
+    }
+
+    public boolean empty() {
+        return allNodes.isEmpty();
+    }
+
+    /**
+     * Removes and returns the data with the largest weight.
+     */
+    public T extractMax() {
+        ensureNotEmpty();
+        T max = allNodes.getFirst().data;
+        Node last = allNodes.removeLast();
+        if (allNodes.isEmpty()) {
+            return max;
+        }
+        allNodes.set(0, last);
+
+        int size = allNodes.size();
+        int current = 0;
+        while (true) {
+            int left = 2 * current + 1;
+            int right = left + 1;
+            if (left >= size) {
                 break;
             }
+            int larger = (right < size && allNodes.get(right).weight > allNodes.get(left).weight) ? right : left;
+            if (allNodes.get(current).weight >= allNodes.get(larger).weight) {
+                break;
+            }
+            swap(current, larger);
+            current = larger;
         }
         return max;
     }
-    
-    public void printHeap(){
-        for(Node n : allNodes){
+
+    /**
+     * @deprecated misspelled name kept for compatibility; use {@link #extractMax()}.
+     */
+    @Deprecated
+    public T extractMap() {
+        return extractMax();
+    }
+
+    private void ensureNotEmpty() {
+        if (allNodes.isEmpty()) {
+            throw new NoSuchElementException("Heap is empty");
+        }
+    }
+
+    public void printHeap() {
+        for (Node n : allNodes) {
             System.out.println(n.weight + " " + n.data);
         }
     }
-    
-    public static void main(String args[]){
-        BinaryMaxHeap<String> heap = new BinaryMaxHeap<String>();
+
+    public static void main(String[] args) {
+        BinaryMaxHeap<String> heap = new BinaryMaxHeap<>();
         heap.add(3, "mohan");
         heap.add(4, "Ani");
         heap.add(8, "Vijay");
@@ -101,5 +109,9 @@ public class BinaryMaxHeap<T> {
         heap.add(5, "rao");
         heap.add(6, "NTF");
         heap.printHeap();
+        while (!heap.empty()) {
+            System.out.print(heap.extractMax() + " ");
+        }
+        System.out.println();
     }
 }

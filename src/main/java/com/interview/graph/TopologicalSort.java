@@ -1,9 +1,9 @@
 package com.interview.graph;
 
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Deque;
 import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Date 08/20/2014
@@ -14,7 +14,7 @@ import java.util.ArrayDeque;
  * Do DFS by keeping visited. Put the vertex which are completely explored into a stack.
  * Pop from stack to get sorted order.
  *
- * Space and time complexity is O(n).
+ * Time complexity is O(V + E), space complexity is O(V).
  */
 public class TopologicalSort<T> {
 
@@ -25,10 +25,9 @@ public class TopologicalSort<T> {
         Deque<Vertex<T>> stack = new ArrayDeque<>();
         Set<Vertex<T>> visited = new HashSet<>();
         for (Vertex<T> vertex : graph.getAllVertex()) {
-            if (visited.contains(vertex)) {
-                continue;
+            if (!visited.contains(vertex)) {
+                topSortUtil(vertex, stack, visited);
             }
-            topSortUtil(vertex,stack,visited);
         }
         return stack;
     }
@@ -37,15 +36,14 @@ public class TopologicalSort<T> {
             Set<Vertex<T>> visited) {
         visited.add(vertex);
         for(Vertex<T> childVertex : vertex.getAdjacentVertexes()){
-            if(visited.contains(childVertex)){
-                continue;
+            if(!visited.contains(childVertex)){
+                topSortUtil(childVertex, stack, visited);
             }
-            topSortUtil(childVertex,stack,visited);
         }
         stack.offerFirst(vertex);
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(1, 3);
         graph.addEdge(1, 2);
@@ -55,7 +53,7 @@ public class TopologicalSort<T> {
         graph.addEdge(3, 8);
         graph.addEdge(8, 11);
         
-        TopologicalSort<Integer> sort = new TopologicalSort<Integer>();
+        TopologicalSort<Integer> sort = new TopologicalSort<>();
         Deque<Vertex<Integer>> result = sort.topSort(graph);
         while(!result.isEmpty()){
             System.out.println(result.poll());

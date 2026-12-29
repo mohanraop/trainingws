@@ -1,8 +1,8 @@
 package com.interview.graph;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -14,24 +14,26 @@ import java.util.List;
  * Given the total number of courses and a list of prerequisite pairs, return the ordering of courses you should take to finish all courses.
  * There may be multiple correct orders, you just need to return one of them. If it is impossible to finish all courses, return an empty array.
  *
- * Time complexity O(n)
- * Space complexity O(n)
+ * Uses DFS based topological sort; a back edge (vertex still on the DFS path) means a cycle.
+ *
+ * Time complexity O(V + E)
+ * Space complexity O(V + E)
  *
  * https://leetcode.com/problems/course-schedule-ii/
  */
 public class CourseSchedule {
     public int[] findOrder(int numCourses, int[][] prerequisites) {
         boolean[] used = new boolean[numCourses];
-        Neighbors[] graph = new Neighbors[numCourses];
-
-        for (int i = 0; i < graph.length; i++) {
-            graph[i] = new Neighbors();
+        List<List<Integer>> graph = new ArrayList<>(numCourses);
+        for (int i = 0; i < numCourses; i++) {
+            graph.add(new ArrayList<>());
         }
 
+        //edge prerequisite -> course
         for (int[] tuple : prerequisites) {
-            graph[tuple[1]].neighbor.add(tuple[0]);
+            graph.get(tuple[1]).add(tuple[0]);
         }
-        Deque<Integer> stack = new LinkedList<>();
+        Deque<Integer> stack = new ArrayDeque<>();
         boolean[] dfs = new boolean[numCourses];
 
         for (int i = 0; i < numCourses; i++) {
@@ -49,11 +51,10 @@ public class CourseSchedule {
         return output;
     }
 
-    class Neighbors {
-        List<Integer> neighbor = new ArrayList<>();
-    }
-
-    private boolean topSort(int course, Neighbors[] graph, boolean[] used, Deque<Integer> stack, boolean[] dfs) {
+    /**
+     * @return true if a cycle is found
+     */
+    private boolean topSort(int course, List<List<Integer>> graph, boolean[] used, Deque<Integer> stack, boolean[] dfs) {
         if (used[course]) {
             return false;
         }
@@ -61,7 +62,7 @@ public class CourseSchedule {
             return true;
         }
         dfs[course] = true;
-        for (int adj : graph[course].neighbor) {
+        for (int adj : graph.get(course)) {
             if (topSort(adj, graph, used, stack, dfs)) {
                 return true;
             }

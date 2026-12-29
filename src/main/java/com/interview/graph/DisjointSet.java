@@ -21,7 +21,7 @@ import java.util.Map;
  */
 public class DisjointSet {
 
-    private Map<Long, Node> map = new HashMap<>();
+    private final Map<Long, Node> map = new HashMap<>();
 
     class Node {
         long data;
@@ -47,14 +47,11 @@ public class DisjointSet {
      * @return true if data1 and data2 are in different set before union else false.
      */
     public boolean union(long data1, long data2) {
-        Node node1 = map.get(data1);
-        Node node2 = map.get(data2);
-
-        Node parent1 = findSet(node1);
-        Node parent2 = findSet(node2);
+        Node parent1 = findSet(nodeFor(data1));
+        Node parent2 = findSet(nodeFor(data2));
 
         //if they are part of same set do nothing
-        if (parent1.data == parent2.data) {
+        if (parent1 == parent2) {
             return false;
         }
 
@@ -73,7 +70,15 @@ public class DisjointSet {
      * Finds the representative of this set
      */
     public long findSet(long data) {
-        return findSet(map.get(data)).data;
+        return findSet(nodeFor(data)).data;
+    }
+
+    private Node nodeFor(long data) {
+        Node node = map.get(data);
+        if (node == null) {
+            throw new IllegalArgumentException("makeSet was never called for " + data);
+        }
+        return node;
     }
 
     /**
@@ -81,15 +86,13 @@ public class DisjointSet {
      * compression as well.
      */
     private Node findSet(Node node) {
-        Node parent = node.parent;
-        if (parent == node) {
-            return parent;
+        if (node.parent != node) {
+            node.parent = findSet(node.parent);
         }
-        node.parent = findSet(node.parent);
         return node.parent;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         DisjointSet ds = new DisjointSet();
         ds.makeSet(1);
         ds.makeSet(2);

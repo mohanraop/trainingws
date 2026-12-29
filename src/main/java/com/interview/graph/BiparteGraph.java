@@ -1,105 +1,76 @@
 package com.interview.graph;
 
-import java.util.HashSet;
-import java.util.LinkedList;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Queue;
-import java.util.Set;
 
 /**
- http://www.geeksforgeeks.org/bipartite-graph/
- Includes both DFS and BFS method
+ * Check whether an undirected graph is bipartite by 2-coloring it.
+ * Includes both a BFS and a DFS version; every connected component is checked.
+ *
+ * Time complexity - O(V + E)
+ * Space complexity - O(V)
+ *
+ * http://www.geeksforgeeks.org/bipartite-graph/
  */
 public class BiparteGraph {
-    
+
     public boolean isBiparte(Graph<Integer> graph){
-        
-        Set<Vertex<Integer>> redSet = new HashSet<Vertex<Integer>>();
-        Set<Vertex<Integer>> blueSet = new HashSet<Vertex<Integer>>();
-        
-        Queue<Vertex<Integer>> queue = new LinkedList<Vertex<Integer>>();
-        
-        for(Vertex<Integer> vertex : graph.getAllVertex()){
-            if(!redSet.contains(vertex) && !blueSet.contains(vertex)){
-                queue.add(vertex);
-                redSet.add(vertex);
-                while(!queue.isEmpty()){
-                    vertex = queue.poll();
-                    for(Vertex<Integer> v : vertex.getAdjacentVertexes()){
-                        if(redSet.contains(vertex)){
-                            if(redSet.contains(v)){
-                                return false;
-                            }if(blueSet.contains(v)){
-                                continue;
-                            }
-                            blueSet.add(v);
-                        }
-                        else if(blueSet.contains(vertex)){
-                            if(blueSet.contains(v)){
-                                return false;
-                            }if(redSet.contains(v)){
-                                continue;
-                            }
-                            redSet.add(v);
-                        }
-                        queue.add(v);
+        //color of each visited vertex: true = red, false = blue
+        Map<Vertex<Integer>, Boolean> color = new HashMap<>();
+        Queue<Vertex<Integer>> queue = new ArrayDeque<>();
+
+        for(Vertex<Integer> start : graph.getAllVertex()){
+            if(color.containsKey(start)){
+                continue;
+            }
+            color.put(start, true);
+            queue.add(start);
+            while(!queue.isEmpty()){
+                Vertex<Integer> vertex = queue.poll();
+                boolean vertexColor = color.get(vertex);
+                for(Vertex<Integer> adj : vertex.getAdjacentVertexes()){
+                    Boolean adjColor = color.get(adj);
+                    if(adjColor == null){
+                        color.put(adj, !vertexColor);
+                        queue.add(adj);
+                    } else if(adjColor == vertexColor){
+                        return false;
                     }
                 }
             }
         }
-        System.out.println(redSet);
-        System.out.println(blueSet);
         return true;
     }
 
     public boolean isBiparteDFS(Graph<Integer> graph){
-        Set<Vertex<Integer>> redSet = new HashSet<Vertex<Integer>>();
-        Set<Vertex<Integer>> blueSet = new HashSet<Vertex<Integer>>();
+        Map<Vertex<Integer>, Boolean> color = new HashMap<>();
         for(Vertex<Integer> vertex : graph.getAllVertex()){
-            if(redSet.contains(vertex) || blueSet.contains(vertex)){
-                continue;
-            }
-            boolean flag = isBiparteDFS(vertex, redSet, blueSet, true);
-            if(!flag){
+            if(!color.containsKey(vertex) && !isBiparteDFS(vertex, color, true)){
                 return false;
             }
         }
         return true;
     }
-    
-    private boolean isBiparteDFS(Vertex<Integer> vertex, Set<Vertex<Integer>> redSet, Set<Vertex<Integer>> blueSet,boolean wasRed){
-    
-        if(wasRed){
-            if(redSet.contains(vertex)){
-                return false;
-            }
-            else if(blueSet.contains(vertex)){
-                return true;
-            }
-            blueSet.add(vertex);
-        }
 
-        else if(!wasRed){
-            if(blueSet.contains(vertex)){
-                return false;
-            }
-            if(redSet.contains(vertex)){
-                return true;
-            }
-            redSet.add(vertex);
+    private boolean isBiparteDFS(Vertex<Integer> vertex, Map<Vertex<Integer>, Boolean> color, boolean isRed){
+        Boolean existing = color.get(vertex);
+        if(existing != null){
+            //already colored: fine only if it has the color we wanted to give it
+            return existing == isRed;
         }
-        
+        color.put(vertex, isRed);
         for(Vertex<Integer> adj : vertex.getAdjacentVertexes()){
-            boolean flag = isBiparteDFS(adj, redSet, blueSet, !wasRed);
-            if(!flag){
+            if(!isBiparteDFS(adj, color, !isRed)){
                 return false;
             }
         }
         return true;
-        
     }
-    
-    public static void main(String argsp[]){
-        Graph<Integer> graph = new Graph<Integer>(false);
+
+    public static void main(String[] args){
+        Graph<Integer> graph = new Graph<>(false);
         graph.addEdge(1, 2);
         graph.addEdge(2, 5);
         graph.addEdge(1, 3);
@@ -109,7 +80,8 @@ public class BiparteGraph {
         graph.addEdge(7, 9);
         graph.addEdge(7, 8);
         BiparteGraph bi = new BiparteGraph();
-        boolean result = bi.isBiparteDFS(graph);
-        System.out.print(result);
+        System.out.println(bi.isBiparteDFS(graph) + " " + bi.isBiparte(graph));
+        graph.addEdge(1, 6);
+        System.out.println(bi.isBiparteDFS(graph) + " " + bi.isBiparte(graph));
     }
 }

@@ -1,6 +1,13 @@
 package com.interview.graph;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Date 08/16/2015
@@ -37,7 +44,7 @@ public class TarjanStronglyConnectedComponent {
         onStack = new HashSet<>();
 
         //stack of visited vertices
-        stack = new LinkedList<>();
+        stack = new ArrayDeque<>();
 
         //tells if vertex has ever been visited or not. This is for DFS purpose.
         visited = new HashSet<>();
@@ -65,39 +72,37 @@ public class TarjanStronglyConnectedComponent {
         stack.addFirst(vertex);
         onStack.add(vertex);
 
-        for (Vertex child : vertex.getAdjacentVertexes()) {
+        for (Vertex<Integer> child : vertex.getAdjacentVertexes()) {
             //if child is not visited then visit it and see if it has link back to vertex's ancestor. In that case update
             //low time to ancestor's visit time
             if (!visited.contains(child)) {
                 sccUtil(child);
                 //sets lowTime[vertex] = min(lowTime[vertex], lowTime[child]);
-                lowTime.compute(vertex, (v, low) ->
-                    Math.min(low, lowTime.get(child))
-                );
+                lowTime.merge(vertex, lowTime.get(child), Math::min);
             } //if child is on stack then see if it was visited before vertex's low time. If yes then update vertex's low time to that.
             else if (onStack.contains(child)) {
                 //sets lowTime[vertex] = min(lowTime[vertex], visitedTime[child]);
-                lowTime.compute(vertex, (v, low) -> Math.min(low, visitedTime.get(child))
-                );
+                lowTime.merge(vertex, visitedTime.get(child), Math::min);
             }
         }
 
         //if vertex low time is same as visited time then this is start vertex for strongly connected component.
         //keep popping vertices out of stack still you find current vertex. They are all part of one strongly
         //connected component.
-        if (visitedTime.get(vertex) == lowTime.get(vertex)) {
-            Set<Vertex<Integer>> stronglyConnectedComponenet = new HashSet<>();
-            Vertex v;
+        //compare as ints: == on two Integer objects is only reliable for values in the -128..127 cache
+        if (visitedTime.get(vertex).intValue() == lowTime.get(vertex).intValue()) {
+            Set<Vertex<Integer>> stronglyConnectedComponent = new HashSet<>();
+            Vertex<Integer> v;
             do {
                 v = stack.pollFirst();
                 onStack.remove(v);
-                stronglyConnectedComponenet.add(v);
+                stronglyConnectedComponent.add(v);
             } while (!vertex.equals(v));
-            result.add(stronglyConnectedComponenet);
+            result.add(stronglyConnectedComponent);
         }
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(1,2);
         graph.addEdge(2,3);

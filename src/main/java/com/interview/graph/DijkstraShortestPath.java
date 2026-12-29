@@ -11,6 +11,7 @@ import java.util.Map;
  *
  * Space complexity - O(E + V)
  * Time complexity - O(ElogV)
+ * Requires non-negative edge weights. Unreachable vertices get distance Integer.MAX_VALUE.
  *
  * References
  * https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm
@@ -51,6 +52,11 @@ public class DijkstraShortestPath {
             //update shortest distance of current vertex from source vertex
             distance.put(current, heapNode.weight);
 
+            //vertices still at infinity (Integer.MAX_VALUE) are unreachable; relaxing from them would overflow
+            if(heapNode.weight == Integer.MAX_VALUE){
+                continue;
+            }
+
             //iterate through all edges of current vertex
             for(Edge<Integer> edge : current.getEdges()){
 
@@ -64,7 +70,7 @@ public class DijkstraShortestPath {
 
                 //add distance of current vertex to edge weight to get distance of adjacent vertex from source vertex
                 //when it goes through current vertex
-                int newDistance = distance.get(current) + edge.getWeight();
+                int newDistance = heapNode.weight + edge.getWeight();
 
                 //see if this above calculated distance is less than current distance stored for adjacent vertex from source vertex
                 if(minHeap.getWeight(adjacent) > newDistance) {
@@ -80,22 +86,8 @@ public class DijkstraShortestPath {
         return e.getVertex1().equals(v) ? e.getVertex2() : e.getVertex1();
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         Graph<Integer> graph = new Graph<>(false);
-        /*graph.addEdge(0, 1, 4);
-        graph.addEdge(1, 2, 8);
-        graph.addEdge(2, 3, 7);
-        graph.addEdge(3, 4, 9);
-        graph.addEdge(4, 5, 10);
-        graph.addEdge(2, 5, 4);
-        graph.addEdge(1, 7, 11);
-        graph.addEdge(0, 7, 8);
-        graph.addEdge(2, 8, 2);
-        graph.addEdge(3, 5, 14);
-        graph.addEdge(5, 6, 2);
-        graph.addEdge(6, 8, 6);
-        graph.addEdge(6, 7, 1);
-        graph.addEdge(7, 8, 7);*/
 
         graph.addEdge(1, 2, 5);
         graph.addEdge(2, 3, 2);

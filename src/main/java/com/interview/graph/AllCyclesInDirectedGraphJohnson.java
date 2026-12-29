@@ -1,6 +1,15 @@
 package com.interview.graph;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.StringJoiner;
 
 /**
  * Date 11/16/2015
@@ -17,10 +26,10 @@ import java.util.*;
  * https://github.com/jgrapht/jgrapht/blob/master/jgrapht-core/src/main/java/org/jgrapht/alg/cycle/JohnsonSimpleCycles.java
  */
 public class AllCyclesInDirectedGraphJohnson {
-    Set<Vertex<Integer>> blockedSet;
-    Map<Vertex<Integer>, Set<Vertex<Integer>>> blockedMap;
-    Deque<Vertex<Integer>> stack;
-    List<List<Vertex<Integer>>> allCycles;
+    private Set<Vertex<Integer>> blockedSet;
+    private Map<Vertex<Integer>, Set<Vertex<Integer>>> blockedMap;
+    private Deque<Vertex<Integer>> stack;
+    private List<List<Vertex<Integer>>> allCycles;
 
     /**
      * Main function to find all cycles
@@ -29,11 +38,12 @@ public class AllCyclesInDirectedGraphJohnson {
 
         blockedSet = new HashSet<>();
         blockedMap = new HashMap<>();
-        stack = new LinkedList<>();
+        stack = new ArrayDeque<>();
         allCycles = new ArrayList<>();
-        long startIndex = 1;
+        long startIndex = Long.MIN_VALUE;
         TarjanStronglyConnectedComponent tarjan = new TarjanStronglyConnectedComponent();
-        while(startIndex <= graph.getAllVertex().size()) {
+        //loop ends once the subgraph of vertices with id >= startIndex has no SCC with a cycle
+        while(true) {
             Graph<Integer> subGraph = createSubGraph(startIndex, graph);
             List<Set<Vertex<Integer>>> sccs = tarjan.scc(subGraph);
             //this creates graph consisting of strongly connected components only and then returns the
@@ -54,7 +64,7 @@ public class AllCyclesInDirectedGraphJohnson {
     }
 
    private Optional<Vertex<Integer>> leastIndexSCC(List<Set<Vertex<Integer>>> sccs, Graph<Integer> subGraph) {
-        long min = Integer.MAX_VALUE;
+        long min = Long.MAX_VALUE;
         Vertex<Integer> minVertex = null;
         Set<Vertex<Integer>> minScc = null;
         for(Set<Vertex<Integer>> scc : sccs) {
@@ -84,13 +94,13 @@ public class AllCyclesInDirectedGraphJohnson {
 
     private void unblock(Vertex<Integer> u) {
         blockedSet.remove(u);
-        if(blockedMap.get(u) != null) {
-            blockedMap.get(u).forEach( v -> {
+        Set<Vertex<Integer>> dependents = blockedMap.remove(u);
+        if(dependents != null) {
+            for(Vertex<Integer> v : dependents) {
                 if(blockedSet.contains(v)) {
                     unblock(v);
                 }
-            });
-            blockedMap.remove(u);
+            }
         }
     }
 
@@ -106,18 +116,14 @@ public class AllCyclesInDirectedGraphJohnson {
             //if neighbor is same as start vertex means cycle is found.
             //Store contents of stack in final result.
             if (neighbor == startVertex) {
-                List<Vertex<Integer>> cycle = new ArrayList<>();
-                stack.push(startVertex);
-                cycle.addAll(stack);
-                Collections.reverse(cycle);
-                stack.pop();
+                //stack holds the current path in reverse order; reverse it and close the cycle
+                List<Vertex<Integer>> cycle = new ArrayList<>(stack.reversed());
+                cycle.add(startVertex);
                 allCycles.add(cycle);
                 foundCycle = true;
             } //explore this neighbor only if it is not in blockedSet.
             else if (!blockedSet.contains(neighbor)) {
-                boolean gotCycle =
-                        findCyclesInSCG(startVertex, neighbor);
-                foundCycle = foundCycle || gotCycle;
+                foundCycle = findCyclesInSCG(startVertex, neighbor) || foundCycle;
             }
         }
         //if cycle is found with current vertex then recursively unblock vertex and all vertices which are dependent on this vertex.
@@ -129,8 +135,7 @@ public class AllCyclesInDirectedGraphJohnson {
             //vertex to their blockedMap. If any of those neighbors ever get unblocked then unblock current vertex as well.
             for (Edge<Integer> e : currentVertex.getEdges()) {
                 Vertex<Integer> w = e.getVertex2();
-                Set<Vertex<Integer>> bSet = getBSet(w);
-                bSet.add(currentVertex);
+                getBSet(w).add(currentVertex);
             }
         }
         //remove vertex from the stack.
@@ -139,11 +144,10 @@ public class AllCyclesInDirectedGraphJohnson {
     }
 
     private Set<Vertex<Integer>> getBSet(Vertex<Integer> v) {
-        return blockedMap.computeIfAbsent(v, (key) ->
-            new HashSet<>() );
+        return blockedMap.computeIfAbsent(v, key -> new HashSet<>());
     }
 
-    private Graph createSubGraph(long startVertex, Graph<Integer> graph) {
+    private Graph<Integer> createSubGraph(long startVertex, Graph<Integer> graph) {
         Graph<Integer> subGraph = new Graph<>(true);
         for(Edge<Integer> edge : graph.getAllEdges()) {
             if(edge.getVertex1().getId() >= startVertex && edge.getVertex2().getId() >= startVertex) {
@@ -153,7 +157,7 @@ public class AllCyclesInDirectedGraphJohnson {
         return subGraph;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         AllCyclesInDirectedGraphJohnson johnson = new AllCyclesInDirectedGraphJohnson();
         Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(1, 2);

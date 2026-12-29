@@ -1,6 +1,11 @@
 package com.interview.graph;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Find all simple cycles in a directed graph using Tarjan's algorithm.
@@ -24,8 +29,8 @@ public class AllCyclesInDirectedGraphTarjan {
 
     private void reset() {
         visited = new HashSet<>();
-        pointStack = new LinkedList<>();
-        markedStack = new LinkedList<>();
+        pointStack = new ArrayDeque<>();
+        markedStack = new ArrayDeque<>();
         markedSet = new HashSet<>();
     }
 
@@ -42,7 +47,7 @@ public class AllCyclesInDirectedGraphTarjan {
         return result;
     }
 
-    private boolean findAllSimpleCycles(Vertex start, Vertex<Integer> current,List<List<Vertex<Integer>>> result) {
+    private boolean findAllSimpleCycles(Vertex<Integer> start, Vertex<Integer> current, List<List<Vertex<Integer>>> result) {
         boolean hasCycle = false;
         pointStack.offerFirst(current);
         markedSet.add(current);
@@ -53,13 +58,9 @@ public class AllCyclesInDirectedGraphTarjan {
                 continue;
             } else if (w.equals(start)) {
                 hasCycle = true;
-                pointStack.offerFirst(w);
-                List<Vertex<Integer>> cycle = new ArrayList<>();
-                Iterator<Vertex<Integer>> itr = pointStack.descendingIterator();
-                while(itr.hasNext()) {
-                    cycle.add(itr.next());
-                }
-                pointStack.pollFirst();
+                //pointStack holds the path in reverse order; reverse it and close the cycle
+                List<Vertex<Integer>> cycle = new ArrayList<>(pointStack.reversed());
+                cycle.add(w);
                 result.add(cycle);
             } else if (!markedSet.contains(w)) {
                 hasCycle = findAllSimpleCycles(start, w, result) || hasCycle;
@@ -77,7 +78,7 @@ public class AllCyclesInDirectedGraphTarjan {
         return hasCycle;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(0, 1);
         graph.addEdge(1, 4);

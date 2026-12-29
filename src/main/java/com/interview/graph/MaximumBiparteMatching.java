@@ -1,6 +1,5 @@
 package com.interview.graph;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -8,35 +7,38 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * Maximum bipartite matching of candidates to jobs using augmenting paths (Kuhn's algorithm / DFS):
+ * a candidate takes a free job, or takes a job whose current holder can be re-matched elsewhere.
+ *
+ * Time complexity - O(V * E)
+ * Space complexity - O(V)
+ *
  * http://www.geeksforgeeks.org/maximum-bipartite-matching/
  */
 public class MaximumBiparteMatching {
 
     public int findMaxMatching(Map<Integer,List<Integer>> jobApplications, List<Integer> allJobs){
         
-        Map<Integer,Integer> match = new HashMap<Integer,Integer>();
+        //job -> candidate currently holding it
+        Map<Integer,Integer> match = new HashMap<>();
         int maxMatch = 0;
         for(Integer candidate : jobApplications.keySet()){
-            Set<Integer> jobsSeen = new HashSet<Integer>();
-            maxMatch += matchJobs(candidate, jobApplications, match, jobsSeen) ==true ? 1 : 0;
+            if(matchJobs(candidate, jobApplications, match, new HashSet<>())){
+                maxMatch++;
+            }
         }
         return maxMatch;
     }
     
     private boolean matchJobs(Integer candidate, Map<Integer,List<Integer>> jobApplications,Map<Integer,Integer> match,Set<Integer> jobsSeen){
     
-        for(int job : jobApplications.get(candidate)){
-            if(jobsSeen.contains(job)){
+        for(int job : jobApplications.getOrDefault(candidate, List.of())){
+            //Set.add returns false if this job was already tried in the current augmenting search
+            if(!jobsSeen.add(job)){
                 continue;
             }
-            jobsSeen.add(job);
-            
-            if(match.get(job) == null){
-                match.put(job, candidate);
-                return true;
-            }
-            boolean flag = matchJobs(match.get(job),jobApplications,match,jobsSeen);
-            if(flag){
+            Integer holder = match.get(job);
+            if(holder == null || matchJobs(holder, jobApplications, match, jobsSeen)){
                 match.put(job, candidate);
                 return true;
             }
@@ -44,36 +46,14 @@ public class MaximumBiparteMatching {
         return false;
     }
     
-    public static void main(String args[]){
-        List<Integer> app0 = new ArrayList<Integer>();
-        app0.add(10);
-        app0.add(11);
-        app0.add(13);
-        
-        List<Integer> app1 = new ArrayList<Integer>();
-        app1.add(10);
-        
-        List<Integer> app2 = new ArrayList<Integer>();
-        app2.add(12);
-
-        List<Integer> app3 = new ArrayList<Integer>();
-        app3.add(12);
-        app3.add(10);
-        app3.add(11);
-        
-        Map<Integer,List<Integer>> jobApplications = new HashMap<Integer,List<Integer>>();
-        jobApplications.put(0, app0);
-        jobApplications.put(1, app1);
-        jobApplications.put(2, app2);
-        jobApplications.put(3, app3);
+    public static void main(String[] args){
+        Map<Integer,List<Integer>> jobApplications = new HashMap<>();
+        jobApplications.put(0, List.of(10, 11, 13));
+        jobApplications.put(1, List.of(10));
+        jobApplications.put(2, List.of(12));
+        jobApplications.put(3, List.of(12, 10, 11));
         MaximumBiparteMatching mbm = new MaximumBiparteMatching();
-        List<Integer> allJobs = new ArrayList<Integer>();
-        allJobs.add(10);
-        allJobs.add(11);
-        allJobs.add(12);
-        allJobs.add(13);
-        System.out.print(mbm.findMaxMatching(jobApplications, allJobs));
-        
+        List<Integer> allJobs = List.of(10, 11, 12, 13);
+        System.out.println(mbm.findMaxMatching(jobApplications, allJobs));
     }
-    
 }

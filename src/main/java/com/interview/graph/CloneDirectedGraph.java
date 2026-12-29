@@ -4,7 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Given a directed graph clone it in O(n) time where n is total number of edges
+ * Given a directed graph clone it in O(V + E) time.
+ * Vertex ids, vertex data and edge weights are preserved.
  * Test cases
  * Graph is directed/non directed
  * Graph has 0 edges
@@ -22,12 +23,20 @@ public class CloneDirectedGraph<T> {
         if(!graph.isDirected){
             throw new IllegalArgumentException("Cloning non directed graph");
         }
-        if(graph.getAllVertex().size() == 0){
-            throw new IllegalArgumentException("No vertex in the graph");
-        }
-        Map<Vertex<T>,Vertex<T>> cloneMap = new HashMap<Vertex<T>,Vertex<T>>();
+        //first create a copy of every vertex
+        Map<Vertex<T>, Vertex<T>> cloneMap = new HashMap<>();
         for(Vertex<T> vertex : graph.getAllVertex()){
-            clone(vertex,cloneMap);
+            Vertex<T> cloneVertex = new Vertex<>(vertex.getId());
+            cloneVertex.setData(vertex.getData());
+            cloneMap.put(vertex, cloneVertex);
+        }
+        //then copy every outgoing edge between the cloned vertices
+        for(Vertex<T> vertex : graph.getAllVertex()){
+            Vertex<T> cloneVertex = cloneMap.get(vertex);
+            for(Edge<T> edge : vertex.getEdges()){
+                Vertex<T> adjClone = cloneMap.get(edge.getVertex2());
+                cloneVertex.addAdjacentVertex(new Edge<>(cloneVertex, adjClone, true, edge.getWeight()), adjClone);
+            }
         }
         Graph<T> clonedGraph = new Graph<>(true);
         for(Vertex<T> vertex : cloneMap.values()){
@@ -35,41 +44,9 @@ public class CloneDirectedGraph<T> {
         }
         return clonedGraph;
     }
-    
-    private void clone(Vertex<T> origVertex,Map<Vertex<T>,Vertex<T>> cloneMap){
-        Vertex<T> cloneVertex = null;
-        if(cloneMap.containsKey(origVertex)){
-            cloneVertex = cloneMap.get(origVertex);
-        }else{
-            cloneVertex = new Vertex<T>(origVertex.getId()*10);
-            cloneMap.put(origVertex, cloneVertex);
-        }
-        for(Edge<T> edge : origVertex.getEdges()){
-            if(edge.getVertex1().equals(origVertex)){
-                Vertex<T> adjVertex = edge.getVertex2();
-                updateMap(cloneMap,cloneVertex,adjVertex,edge);
-            }else{
-                Vertex<T> adjVertex = edge.getVertex1();
-                updateMap(cloneMap,cloneVertex,adjVertex,edge);
-            }
-        }
-    }
-    
-    private void updateMap(Map<Vertex<T>,Vertex<T>> cloneMap, Vertex<T> cloneVertex, Vertex<T> adjVertex, Edge<T> edge){
-        if(cloneMap.containsKey(adjVertex)){
-            Vertex<T> adjVertexClone = cloneMap.get(adjVertex);
-            Edge<T> newEdge = new Edge<T>(cloneVertex, adjVertexClone, edge.isDirected(), edge.getWeight());
-            cloneVertex.addAdjacentVertex(newEdge, adjVertexClone);
-        }else{
-            Vertex<T> adjVertexClone = new Vertex<T>(adjVertex.getId());
-            cloneMap.put(adjVertex, adjVertexClone);
-            Edge<T> newEdge = new Edge<T>(cloneVertex, adjVertexClone, edge.isDirected(), edge.getWeight());
-            cloneVertex.addAdjacentVertex(newEdge, adjVertexClone);
-        }
-    }
-    
-    public static void main(String args[]){
-        Graph<Integer> graph = new Graph<Integer>(true);
+
+    public static void main(String[] args){
+        Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(0, 3);
         graph.addEdge(0, 2);
         graph.addEdge(0, 4);
@@ -78,9 +55,9 @@ public class CloneDirectedGraph<T> {
         graph.addEdge(4, 3);
         graph.addEdge(4, 1);
         graph.addEdge(1, 2);
-        
+
         CloneDirectedGraph<Integer> cg = new CloneDirectedGraph<>();
         Graph<Integer> clonedGraph = cg.clone(graph);
         System.out.println(clonedGraph);
-   }
+    }
 }

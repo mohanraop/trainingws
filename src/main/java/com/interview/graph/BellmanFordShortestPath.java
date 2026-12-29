@@ -23,9 +23,9 @@ public class BellmanFordShortestPath {
 
     //some random big number is treated as infinity. I m not taking INTEGER_MAX as infinity because
     //doing any addition on that causes integer overflow
-    private static int INFINITY = 10000000;
+    private static final int INFINITY = 10000000;
 
-    class NegativeWeightCycleException extends RuntimeException {
+    static class NegativeWeightCycleException extends RuntimeException {
     }
     
     public Map<Vertex<Integer>, Integer> getShortestPath(Graph<Integer> graph,
@@ -53,7 +53,7 @@ public class BellmanFordShortestPath {
                 //relax the edge
                 //if we get better distance to v via u then use this distance
                 //and set u as parent of v.
-                if (distance.get(u) + edge.getWeight() < distance.get(v)) {
+                if (distance.get(u) != INFINITY && distance.get(u) + edge.getWeight() < distance.get(v)) {
                     distance.put(v, distance.get(u) + edge.getWeight());
                     parent.put(v, u);
                 }
@@ -66,16 +66,16 @@ public class BellmanFordShortestPath {
         for (Edge<Integer> edge : graph.getAllEdges()) {
             Vertex<Integer> u = edge.getVertex1();
             Vertex<Integer> v = edge.getVertex2();
-            if (distance.get(u) + edge.getWeight() < distance.get(v)) {
+            if (distance.get(u) != INFINITY && distance.get(u) + edge.getWeight() < distance.get(v)) {
                 throw new NegativeWeightCycleException();
             }
         }
         return distance;
     }
 
-    public static void main(String args[]){
+    public static void main(String[] args){
         
-        Graph<Integer> graph = new Graph<>(false);
+        Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(0, 3, 8);
         graph.addEdge(0, 1, 4);
         graph.addEdge(0, 2, 5);
@@ -85,7 +85,7 @@ public class BellmanFordShortestPath {
         graph.addEdge(4, 3, 1);
 
         BellmanFordShortestPath shortestPath = new BellmanFordShortestPath();
-        Vertex<Integer> startVertex = graph.getAllVertex().iterator().next();
+        Vertex<Integer> startVertex = graph.getVertex(0);
         Map<Vertex<Integer>,Integer> distance = shortestPath.getShortestPath(graph, startVertex);
         System.out.println(distance);
     }

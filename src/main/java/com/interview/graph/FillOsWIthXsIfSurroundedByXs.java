@@ -7,6 +7,9 @@ package com.interview.graph;
  * Given a 2D board containing 'X' and 'O', capture all regions surrounded by 'X'.
  * A region is captured by flipping all 'O's into 'X's in that surrounded region.
  *
+ * DFS from every border 'O' marks the cells that escape (temporarily as '1'); every other 'O' is captured.
+ * Time and space complexity - O(R * C)
+ *
  * Reference
  * https://leetcode.com/problems/surrounded-regions/
  */
@@ -48,6 +51,7 @@ public class FillOsWIthXsIfSurroundedByXs {
         }
 
         board[i][j] = '1';
+        //border cells get their own dfs call from solve(), so recursion only needs to visit inner cells
         if (i < board.length - 2) {
             dfs(board, i + 1, j);
         }
@@ -62,13 +66,16 @@ public class FillOsWIthXsIfSurroundedByXs {
         }
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         FillOsWIthXsIfSurroundedByXs fo = new FillOsWIthXsIfSurroundedByXs();
-        char board[][] = {{'X','X','X','X'},
+        char[][] board = {{'X','X','X','X'},
                           {'X','X','O','X'},
                           {'X','O','X','X'},
                           {'X','X','O','X'}};
-        
+
         fo.solve(board);
+        for (char[] row : board) {
+            System.out.println(new String(row));
+        }
     }
 }

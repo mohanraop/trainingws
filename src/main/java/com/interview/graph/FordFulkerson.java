@@ -1,6 +1,11 @@
 package com.interview.graph;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
 
 /**
  * Date 04/14/2014
@@ -21,14 +26,12 @@ import java.util.*;
  */
 public class FordFulkerson {
 
-    public int maxFlow(int capacity[][], int source, int sink){
+    public int maxFlow(int[][] capacity, int source, int sink){
 
-        //declare and initialize residual capacity as total avaiable capacity initially.
-        int residualCapacity[][] = new int[capacity.length][capacity[0].length];
+        //declare and initialize residual capacity as total available capacity initially.
+        int[][] residualCapacity = new int[capacity.length][];
         for (int i = 0; i < capacity.length; i++) {
-            for (int j = 0; j < capacity[0].length; j++) {
-                residualCapacity[i][j] = capacity[i][j];
-            }
+            residualCapacity[i] = capacity[i].clone();
         }
 
         //this is parent map for storing BFS parent
@@ -41,22 +44,19 @@ public class FordFulkerson {
         int maxFlow = 0;
 
         //see if augmented path can be found from source to sink.
-        while(BFS(residualCapacity, parent, source, sink)){
+        while(bfs(residualCapacity, parent, source, sink)){
             List<Integer> augmentedPath = new ArrayList<>();
             int flow = Integer.MAX_VALUE;
             //find minimum residual capacity in augmented path
-            //also add vertices to augmented path list
+            //also add vertices to augmented path list (built from sink back to source)
             int v = sink;
             while(v != source){
-                augmentedPath.add(v);
+                augmentedPath.addFirst(v);
                 int u = parent.get(v);
-                if (flow > residualCapacity[u][v]) {
-                    flow = residualCapacity[u][v];
-                }
+                flow = Math.min(flow, residualCapacity[u][v]);
                 v = u;
             }
-            augmentedPath.add(source);
-            Collections.reverse(augmentedPath);
+            augmentedPath.addFirst(source);
             augmentedPaths.add(augmentedPath);
 
             //add min capacity to max flow
@@ -90,39 +90,37 @@ public class FordFulkerson {
     /**
      * Breadth first search to find augmented path
      */
-    private boolean BFS(int[][] residualCapacity, Map<Integer,Integer> parent,
+    private boolean bfs(int[][] residualCapacity, Map<Integer,Integer> parent,
             int source, int sink){
-        Set<Integer> visited = new HashSet<>();
-        Queue<Integer> queue = new LinkedList<>();
+        boolean[] visited = new boolean[residualCapacity.length];
+        Queue<Integer> queue = new ArrayDeque<>();
         queue.add(source);
-        visited.add(source);
-        boolean foundAugmentedPath = false;
+        visited[source] = true;
         //see if we can find augmented path from source to sink
         while(!queue.isEmpty()){
             int u = queue.poll();
             for(int v = 0; v < residualCapacity.length; v++){
                 //explore the vertex only if it is not visited and its residual capacity is
                 //greater than 0
-                if(!visited.contains(v) &&  residualCapacity[u][v] > 0){
+                if(!visited[v] && residualCapacity[u][v] > 0){
                     //add in parent map saying v got explored by u
                     parent.put(v, u);
                     //add v to visited
-                    visited.add(v);
+                    visited[v] = true;
                     //add v to queue for BFS
                     queue.add(v);
                     //if sink is found then augmented path is found
-                    if ( v == sink) {
-                        foundAugmentedPath = true;
-                        break;
+                    if (v == sink) {
+                        return true;
                     }
                 }
             }
         }
-        //returns if augmented path is found from source to sink or not
-        return foundAugmentedPath;
+        //no augmented path from source to sink
+        return false;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         FordFulkerson ff = new FordFulkerson();
         int[][] capacity = {{0, 3, 0, 3, 0, 0, 0},
                             {0, 0, 4, 0, 0, 0, 0},

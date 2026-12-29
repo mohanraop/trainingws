@@ -4,20 +4,22 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * Detect a cycle in a directed graph using DFS with white (unvisited), gray (on current DFS path)
+ * and black (fully explored) sets. Reaching a gray vertex means a back edge, i.e. a cycle.
+ *
+ * Time complexity - O(V + E)
+ * Space complexity - O(V)
+ *
  * http://www.geeksforgeeks.org/detect-cycle-in-a-graph/
  */
 public class CycleInDirectedGraph {
 
     public boolean hasCycle(Graph<Integer> graph) {
-        Set<Vertex<Integer>> whiteSet = new HashSet<>();
+        Set<Vertex<Integer>> whiteSet = new HashSet<>(graph.getAllVertex());
         Set<Vertex<Integer>> graySet = new HashSet<>();
         Set<Vertex<Integer>> blackSet = new HashSet<>();
 
-        for (Vertex<Integer> vertex : graph.getAllVertex()) {
-            whiteSet.add(vertex);
-        }
-
-        while (whiteSet.size() > 0) {
+        while (!whiteSet.isEmpty()) {
             Vertex<Integer> current = whiteSet.iterator().next();
             if(dfs(current, whiteSet, graySet, blackSet)) {
                 return true;
@@ -54,7 +56,7 @@ public class CycleInDirectedGraph {
         destinationSet.add(vertex);
     }
 
-    public static void main(String args[]){
+    public static void main(String[] args){
         Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(1, 2);
         graph.addEdge(1, 3);

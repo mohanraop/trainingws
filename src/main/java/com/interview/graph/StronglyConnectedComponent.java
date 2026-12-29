@@ -38,10 +38,9 @@ public class StronglyConnectedComponent {
 
         //populate stack with vertices with vertex finishing last at the top.
         for (Vertex<Integer> vertex : graph.getAllVertex()) {
-            if (visited.contains(vertex)) {
-                continue;
+            if (!visited.contains(vertex)) {
+                DFSUtil(vertex, visited, stack);
             }
-            DFSUtil(vertex, visited, stack);
         }
 
         //reverse the graph.
@@ -64,6 +63,10 @@ public class StronglyConnectedComponent {
 
     private Graph<Integer> reverseGraph(Graph<Integer> graph) {
         Graph<Integer> reverseGraph = new Graph<>(true);
+        //copy every vertex first so vertices without edges are part of the reversed graph too
+        for (Vertex<Integer> vertex : graph.getAllVertex()) {
+            reverseGraph.addSingleVertex(vertex.getId());
+        }
         for (Edge<Integer> edge : graph.getAllEdges()) {
             reverseGraph.addEdge(edge.getVertex2().getId(), edge.getVertex1()
                     .getId(), edge.getWeight());
@@ -95,7 +98,7 @@ public class StronglyConnectedComponent {
         }
     }
 
-    public static void main(String args[]){
+    public static void main(String[] args){
         Graph<Integer> graph = new Graph<>(true);
         graph.addEdge(0, 1);
         graph.addEdge(1, 2);

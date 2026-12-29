@@ -1,9 +1,7 @@
 package com.interview.graph;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.Map;
 
 /**
  * Date 11/02/2015
@@ -19,16 +17,22 @@ import java.util.Map;
  */
 public class FloydWarshallAllPairShortestPath {
 
-    class NegativeWeightCycleException extends RuntimeException {
-
+    static class NegativeWeightCycleException extends RuntimeException {
     }
 
     private static final int INF = 1000000;
 
     public int[][] allPairShortestPath(int[][] distanceMatrix) {
-        
-        int distance[][] = new int[distanceMatrix.length][distanceMatrix.length];
-        int path[][] = new int[distanceMatrix.length][distanceMatrix.length];
+        return allPairShortestPath(distanceMatrix, new int[distanceMatrix.length][distanceMatrix.length]);
+    }
+
+    /**
+     * Same as {@link #allPairShortestPath(int[][])} but also fills {@code path}, where path[i][j] is the
+     * vertex just before j on the shortest path from i to j (-1 if none). Use with {@link #printPath}.
+     */
+    public int[][] allPairShortestPath(int[][] distanceMatrix, int[][] path) {
+
+        int[][] distance = new int[distanceMatrix.length][distanceMatrix.length];
 
         for (int i=0; i < distanceMatrix.length; i++) {
             for (int j=0; j< distanceMatrix[i].length; j++){
@@ -64,7 +68,6 @@ public class FloydWarshallAllPairShortestPath {
             }
         }
 
-        printPath(path, 3, 2);
         return distance;
     }
 
@@ -74,11 +77,12 @@ public class FloydWarshallAllPairShortestPath {
         }
 
         System.out.println("Actual path - between " + start + " " + end);
-        Deque<Integer> stack = new LinkedList<>();
+        Deque<Integer> stack = new ArrayDeque<>();
         stack.addFirst(end);
         while (true) {
             end = path[start][end];
             if(end == -1) {
+                System.out.println("No path");
                 return;
             }
             stack.addFirst(end);
@@ -94,7 +98,7 @@ public class FloydWarshallAllPairShortestPath {
         System.out.println();
     }
 
-    public static void main(String args[]){
+    public static void main(String[] args){
         int[][] graph = {
                 {0,   3,   6,   15},
                 {INF, 0,  -2,   INF},
@@ -103,13 +107,15 @@ public class FloydWarshallAllPairShortestPath {
         };
 
         FloydWarshallAllPairShortestPath shortestPath = new FloydWarshallAllPairShortestPath();
-        int[][] distance = shortestPath.allPairShortestPath(graph);
+        int[][] path = new int[graph.length][graph.length];
+        int[][] distance = shortestPath.allPairShortestPath(graph, path);
+        shortestPath.printPath(path, 3, 2);
         System.out.println("Minimum Distance matrix");
-        for(int i=0; i < distance.length; i++){
-            for(int j=0; j < distance.length; j++){
-                System.out.print(distance[i][j] + " ");
+        for(int[] row : distance){
+            for(int d : row){
+                System.out.print(d + " ");
             }
-            System.out.println("");
+            System.out.println();
         }
     }
 }

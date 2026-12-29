@@ -1,8 +1,15 @@
 package com.interview.graph;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
+/**
+ * Check whether an undirected graph has an Eulerian circuit (all non-zero degree vertices connected and
+ * every degree even) or an Eulerian path (exactly two vertices of odd degree).
+ *
+ * Time complexity - O(V + E)
+ * Space complexity - O(V)
+ */
 public class EulerianPathAndCircuit<T> {
 
     public enum Eulerian{
@@ -26,11 +33,11 @@ public class EulerianPathAndCircuit<T> {
             return true;
         }
         
-        Map<Vertex<T>,Boolean> visited = new HashMap<Vertex<T>, Boolean>();
-        DFS(startVertex,visited);
-        
+        Set<Vertex<T>> visited = new HashSet<>();
+        dfs(startVertex, visited);
+
         for(Vertex<T> testVertex : graph.getAllVertex()){
-            if(testVertex.getDegree()!= 0 && !visited.containsKey(testVertex)){
+            if(testVertex.getDegree()!= 0 && !visited.contains(testVertex)){
                 return false;
             }
         }
@@ -38,11 +45,11 @@ public class EulerianPathAndCircuit<T> {
         
     }
     
-    private void DFS(Vertex<T> startVertex, Map<Vertex<T>, Boolean> visited){
-        visited.put(startVertex, true);
+    private void dfs(Vertex<T> startVertex, Set<Vertex<T>> visited){
+        visited.add(startVertex);
         for(Vertex<T> child : startVertex.getAdjacentVertexes()){
-            if(!visited.containsKey(child)){
-                DFS(child,visited);
+            if(!visited.contains(child)){
+                dfs(child, visited);
             }
         }
     }
@@ -55,7 +62,7 @@ public class EulerianPathAndCircuit<T> {
 
         int odd = 0;
         for(Vertex<T> vertex : graph.getAllVertex()){
-            if(vertex.getDegree()!=0 && vertex.getDegree() % 2 != 0){
+            if(vertex.getDegree() % 2 != 0){
                 odd++;
             }
         }
@@ -68,9 +75,9 @@ public class EulerianPathAndCircuit<T> {
     }
     
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         
-        Graph<Integer> graph = new Graph<Integer>(false);
+        Graph<Integer> graph = new Graph<>(false);
         graph.addSingleVertex(1);
         graph.addSingleVertex(2);
         graph.addSingleVertex(3);
@@ -78,8 +85,8 @@ public class EulerianPathAndCircuit<T> {
         graph.addEdge(6, 4);
         graph.addEdge(5,6);
         
-        EulerianPathAndCircuit<Integer> eulerian = new EulerianPathAndCircuit<Integer>();
+        EulerianPathAndCircuit<Integer> eulerian = new EulerianPathAndCircuit<>();
         Eulerian result = eulerian.isEulerian(graph);
-        System.out.print(result);
+        System.out.println(result);
     }
 }

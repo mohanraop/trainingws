@@ -1,5 +1,6 @@
 package com.interview.graph;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,8 +12,8 @@ import java.util.Map;
  * Given some queries, return the answers. If the answer does not exist, return -1.0.
  *
  * Solution
- * Do Flyod warshall algorithm initialized as values between equations. Do Flyod Warshall to create
- * all possible paths b/w two strings.
+ * Initialize a ratio matrix from the equations (NaN = unknown), then run Floyd Warshall
+ * (intermediate vertex k in the outermost loop) to derive the ratio between every connected pair.
  *
  * Time complexity O(n * n * n) + O(m)
  * where n is total number of strings in equations and m is total number of queries
@@ -22,27 +23,20 @@ import java.util.Map;
  */
 public class EvaluateDivison {
     public double[] calcEquation(String[][] equations, double[] values, String[][] queries) {
-        if (equations.length == 0) {
-            return new double[0];
-        }
         Map<String, Integer> index = new HashMap<>();
         int count = 0;
-        for (int i = 0; i < equations.length; i++) {
-            String first = equations[i][0];
-            String second = equations[i][1];
-            if (!index.containsKey(first)) {
-                index.put(first, count++);
-            }
-            if (!index.containsKey(second)) {
-                index.put(second, count++);
+        for (String[] equation : equations) {
+            for (String variable : equation) {
+                if (!index.containsKey(variable)) {
+                    index.put(variable, count++);
+                }
             }
         }
 
-        double graph[][] = new double[count][count];
-        for (int i = 0; i < graph.length; i++) {
-            for (int j = 0; j < graph[i].length; j++) {
-                graph[i][j] = -1;
-            }
+        //NaN marks an unknown ratio (-1 cannot be used as a sentinel since it is a valid ratio)
+        double[][] graph = new double[count][count];
+        for (double[] row : graph) {
+            Arrays.fill(row, Double.NaN);
         }
 
         for (int i = 0; i < equations.length; i++) {
@@ -55,16 +49,17 @@ public class EvaluateDivison {
             graph[i2][i1] = 1/values[i];
         }
 
-        for (int i = 0 ; i < graph.length; i++) {
-            for (int j = 0; j < graph.length; j++) {
-                if (graph[i][j] != -1) {
+        //Floyd Warshall: k must be the outermost loop, otherwise paths needing several
+        //intermediate variables can be missed
+        for (int k = 0; k < count; k++) {
+            for (int i = 0; i < count; i++) {
+                if (Double.isNaN(graph[i][k])) {
                     continue;
                 }
-                for (int k = 0; k < graph.length; k++) {
-                    if (graph[i][k] == -1 || graph[k][j] == -1) {
-                        continue;
+                for (int j = 0; j < count; j++) {
+                    if (Double.isNaN(graph[i][j]) && !Double.isNaN(graph[k][j])) {
+                        graph[i][j] = graph[i][k] * graph[k][j];
                     }
-                    graph[i][j] = graph[i][k] * graph[k][j];
                 }
             }
         }
@@ -73,13 +68,10 @@ public class EvaluateDivison {
         for (int i = 0; i < queries.length; i++) {
             String first = queries[i][0];
             String second = queries[i][1];
-            if (!index.containsKey(first) || !index.containsKey(second)) {
-                result[i] = -1;
-            } else {
-                int i1 = index.get(first);
-                int i2 = index.get(second);
-                result[i] = graph[i1][i2];
-            }
+            Integer i1 = index.get(first);
+            Integer i2 = index.get(second);
+            double answer = (i1 == null || i2 == null) ? Double.NaN : graph[i1][i2];
+            result[i] = Double.isNaN(answer) ? -1.0 : answer;
         }
 
         return result;

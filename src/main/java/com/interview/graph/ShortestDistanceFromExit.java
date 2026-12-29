@@ -1,6 +1,7 @@
 package com.interview.graph;
 
-import java.util.LinkedList;
+import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Queue;
 
 enum Cell{
@@ -9,99 +10,70 @@ enum Cell{
 	GUARD
 }
 
-class Point{
-	int x;
-	int y;
-	Point(int x, int y){
-		this.x = x;
-		this.y = y;
-	}
+record Point(int x, int y){
 }
 
 /**
  * @Date 07/05/2015
  * @author mohan rao
- * 
+ *
  * Given a 2 D floor plan with empty space, block and multiple exits. Find distance of every empty space
  * from nearest exits in case of fire emergency.
- * 
- * Idea is to start from every exit position and do BFS search in all 4 directions and maintain the distance of every
- * space from exit. If another exit in future iterator is closer than already calculated exit then update
- * the distance.
- * 
- * Space complexity is O(n*m)
- * Time complexity is O(number of exit * m * n);
  *
+ * Idea is a multi-source BFS: put every exit in the queue with distance 0 and expand in all 4 directions.
+ * BFS reaches every space first from its nearest exit, so each cell is visited only once.
+ * Blocks and spaces that cannot reach any exit keep Integer.MAX_VALUE.
+ *
+ * Space complexity is O(n*m)
+ * Time complexity is O(n*m)
  */
 public class ShortestDistanceFromExit {
 
-	public int[][] findShortest(Cell input[][]){
-		int distance[][] = new int[input.length][input[0].length];
+	private static final int[][] DIRECTIONS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+
+	public int[][] findShortest(Cell[][] input){
+		int[][] distance = new int[input.length][];
+		Queue<Point> q = new ArrayDeque<>();
 		for(int i=0; i < input.length; i++){
-			for(int j=0; j < input[0].length; j++){
-				distance[i][j] = Integer.MAX_VALUE;
-			}
-		}
-		
-		for(int i=0; i < input.length; i++){
+			distance[i] = new int[input[i].length];
+			Arrays.fill(distance[i], Integer.MAX_VALUE);
 			for(int j =0; j < input[i].length; j++){
-				//for every exit location do a BFS starting with this exit as the origin
+				//every exit is a BFS origin
 				if(input[i][j] == Cell.GUARD){
 					distance[i][j] = 0;
-					setDistance(input, i, j, distance);
+					q.offer(new Point(i, j));
+				}
+			}
+		}
+
+		while(!q.isEmpty()){
+			Point p = q.poll();
+			for(int[] d : DIRECTIONS){
+				int x = p.x() + d[0];
+				int y = p.y() + d[1];
+				if(x >= 0 && x < input.length && y >= 0 && y < input[x].length
+						&& input[x][y] == Cell.SPACE && distance[x][y] == Integer.MAX_VALUE){
+					distance[x][y] = distance[p.x()][p.y()] + 1;
+					q.offer(new Point(x, y));
 				}
 			}
 		}
 		return distance;
-		
-	}
-	
-	private void setDistance(Cell input[][], int x, int y, int distance[][]){
-		
-		boolean visited[][] = new boolean[input.length][input[0].length];
-		Queue<Point> q = new LinkedList<>();
-		q.offer(new Point(x,y));
-		//Do a BFS at keep updating distance.
-		while(!q.isEmpty()){
-			Point p = q.poll();
-			setDistanceUtil(q, input, p, getNeighbor(input, p.x+1, p.y), distance, visited);
-			setDistanceUtil(q, input, p, getNeighbor(input, p.x, p.y+1), distance, visited);
-			setDistanceUtil(q, input, p, getNeighbor(input, p.x-1, p.y), distance, visited);
-			setDistanceUtil(q, input, p, getNeighbor(input, p.x, p.y-1), distance, visited);
-		}
 	}
 
-	private void setDistanceUtil(Queue<Point> q, Cell input[][], Point p, Point newPoint, int distance[][], boolean visited[][]){
-		if(newPoint != null && !visited[newPoint.x][newPoint.y]){
-			if(input[newPoint.x][newPoint.y] != Cell.GUARD && input[newPoint.x][newPoint.y] != Cell.BLOCK){
-				distance[newPoint.x][newPoint.y] = Math.min(distance[newPoint.x][newPoint.y], 1 + distance[p.x][p.y]);
-				visited[newPoint.x][newPoint.y] = true;
-				q.offer(newPoint);
-			}
-		}
-	}
-	
-	private Point getNeighbor(Cell input[][], int x, int y){
-		if(x < 0 || x >= input.length || y < 0 || y >= input[0].length ) {
-			return null;
-		}
-		return new Point(x,y);
-	}
-	public static void main(String args[]){
+	public static void main(String[] args){
 		ShortestDistanceFromExit sdg = new ShortestDistanceFromExit();
-		Cell input[][] = {{Cell.SPACE, Cell.SPACE, Cell.BLOCK, Cell.BLOCK},
+		Cell[][] input = {{Cell.SPACE, Cell.SPACE, Cell.BLOCK, Cell.BLOCK},
 						  {Cell.SPACE, Cell.SPACE, Cell.GUARD, Cell.SPACE},
 						  {Cell.SPACE, Cell.SPACE, Cell.BLOCK, Cell.SPACE},
 						  {Cell.SPACE, Cell.GUARD, Cell.BLOCK, Cell.SPACE}
-						 };		
-		int result[][] = sdg.findShortest(input);
-		for(int i=0; i < result.length; i++) {
-			for(int j=0; j < result[0].length; j++){
-				System.out.print(result[i][j] + " ");
+						 };
+		int[][] result = sdg.findShortest(input);
+		for(int[] row : result) {
+			for(int d : row){
+				System.out.print(d + " ");
 			}
 			System.out.println();
 		}
-		
 	}
-	
 }

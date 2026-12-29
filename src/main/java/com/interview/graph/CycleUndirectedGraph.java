@@ -13,8 +13,8 @@ import java.util.Set;
  * This can be solved in many ways.
  * Below is the code to solve it using disjoint sets and DFS.
  *
- * Runtime and space complexity for both the techniques is O(v)
- * where v is total number of vertices in the graph.
+ * Runtime for both the techniques is O(V + E) (disjoint sets: O(E * alpha(V))),
+ * space is O(V).
  */
 public class CycleUndirectedGraph<T> {
 
@@ -26,24 +26,18 @@ public class CycleUndirectedGraph<T> {
         }
         
         for(Edge<T> edge : graph.getAllEdges()){
-            long parent1 = disjointSet.findSet(edge.getVertex1().getId());
-            long parent2 = disjointSet.findSet(edge.getVertex2().getId());
-            if(parent1 == parent2){
+            //union returns false when both endpoints are already in the same set, i.e. the edge closes a cycle
+            if(!disjointSet.union(edge.getVertex1().getId(), edge.getVertex2().getId())){
                 return true;
             }
-            disjointSet.union(edge.getVertex1().getId(), edge.getVertex2().getId());
         }
         return false;
     }
     
     public boolean hasCycleDFS(Graph<T> graph){
-        Set<Vertex<T>> visited = new HashSet<Vertex<T>>();
+        Set<Vertex<T>> visited = new HashSet<>();
         for(Vertex<T> vertex : graph.getAllVertex()){
-            if(visited.contains(vertex)){
-                continue;
-            }
-            boolean flag = hasCycleDFSUtil(vertex, visited, null);
-            if(flag){
+            if(!visited.contains(vertex) && hasCycleDFSUtil(vertex, visited, null)){
                 return true;
             }
         }
@@ -59,18 +53,17 @@ public class CycleUndirectedGraph<T> {
             if(visited.contains(adj)){
                 return true;
             }
-            boolean hasCycle = hasCycleDFSUtil(adj,visited,vertex);
-            if(hasCycle){
+            if(hasCycleDFSUtil(adj, visited, vertex)){
                 return true;
             }
         }
         return false;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         
-        CycleUndirectedGraph<Integer> cycle = new CycleUndirectedGraph<Integer>();
-        Graph<Integer> graph = new Graph<Integer>(false);
+        CycleUndirectedGraph<Integer> cycle = new CycleUndirectedGraph<>();
+        Graph<Integer> graph = new Graph<>(false);
         
         graph.addEdge(0, 1);
         graph.addEdge(1, 2);
@@ -81,8 +74,6 @@ public class CycleUndirectedGraph<T> {
         boolean isCycle = cycle.hasCycleDFS(graph);
         System.out.println(isCycle);
         isCycle = cycle.hasCycleUsingDisjointSets(graph);
-        System.out.print(isCycle);
-        
+        System.out.println(isCycle);
     }
-    
 }
