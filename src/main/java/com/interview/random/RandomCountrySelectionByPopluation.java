@@ -1,41 +1,52 @@
 package com.interview.random;
 
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Pick an index with probability proportional to its weight (population): build prefix sums, draw a uniform
+ * value in [1, total] and binary search for the first prefix sum >= that value.
+ * O(n) preprocessing, O(log n) per lookup.
+ */
 public class RandomCountrySelectionByPopluation {
 
-	public int getRandom(int []arr){
-		int sum[] = new int[arr.length];
-		sum[0] = arr[0];
-		int n = arr[0];
-		for(int i=1; i < sum.length; i++){
-			sum[i] = sum[i-1] + arr[i];
-			n += arr[i];
+	public int getRandom(int[] arr) {
+		if (arr.length == 0) {
+			throw new IllegalArgumentException("no countries to choose from");
 		}
-		
-		int ran = (int)(Math.random()*n + 1);
-		
+		long[] sum = new long[arr.length]; // long: populations can add up past Integer.MAX_VALUE
+		long running = 0;
+		for (int i = 0; i < arr.length; i++) {
+			if (arr[i] < 0) {
+				throw new IllegalArgumentException("population cannot be negative");
+			}
+			running += arr[i];
+			sum[i] = running;
+		}
+		if (running == 0) {
+			throw new IllegalArgumentException("total population is zero");
+		}
+		long ran = ThreadLocalRandom.current().nextLong(1, running + 1);
+
 		int low = 0;
-		int high = arr.length-1;
-		int mid = (high + low)/2;
-		while(true){
-			if(sum[mid] >= ran && (mid-1 == -1 || sum[mid-1] < ran)){
-				break;
+		int high = arr.length - 1;
+		while (low < high) {
+			int mid = low + (high - low) / 2;
+			if (sum[mid] >= ran) {
+				high = mid;
+			} else {
+				low = mid + 1;
 			}
-			if(sum[mid] > ran){
-				high = mid-1;
-			}else{
-				low = mid+1;
-			}
-			mid = (high + low)/2;
 		}
-		return mid;
+		return low;
 	}
-	
-	public static void main(String args[]){
-		
+
+	public static void main(String[] args) {
 		RandomCountrySelectionByPopluation rcsp = new RandomCountrySelectionByPopluation();
-		int arr[] = {5,5,2,3,7,1};
-		for(int i=0; i < 10; i++){
-			System.out.print(rcsp.getRandom(arr));
+		int[] arr = {5, 5, 2, 3, 7, 1};
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < 10; i++) {
+			sb.append(rcsp.getRandom(arr));
 		}
+		System.out.println(sb);
 	}
 }

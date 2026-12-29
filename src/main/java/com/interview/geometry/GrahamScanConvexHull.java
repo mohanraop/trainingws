@@ -3,7 +3,6 @@ package com.interview.geometry;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Stack;
 
 /**
  * @author mohan rao
@@ -26,17 +25,22 @@ import java.util.Stack;
 public class GrahamScanConvexHull {
 
     static class Point{
-        int x;
-        int y;
+        final int x;
+        final int y;
         Point(int x, int y){
             this.x = x;
             this.y = y;
         }
+
+        @Override
+        public String toString() {
+            return "(" + x + "," + y + ")";
+        }
     }
 
     public List<Point> findConvexHull(Point[] points) {
-        if (points.length < 2) {
-            return Arrays.asList(points);
+        if (points.length < 3) {
+            return new ArrayList<>(Arrays.asList(points));
         }
 
         //find the lowest point in the plane. If there are multiple lowest points
@@ -52,36 +56,39 @@ public class GrahamScanConvexHull {
 
         sortToHandleCollinear(points, start);
 
-        Stack<Point> stack = new Stack<>();
-        stack.push(points[0]);
-        stack.push(points[1]);
+        // an ArrayList used as a stack (top = last element) keeps the hull in boundary order
+        List<Point> stack = new ArrayList<>();
+        stack.add(points[0]);
+        stack.add(points[1]);
         for (int i = 2; i < points.length; i++) {
-            Point top = stack.pop();
-            //second point will always be in answer so this will never cause empty stack exception.
-            //as long as points[i] is on right of vector stack.peek() -> top keep getting rid of top of stack.
-            while (crossProduct(stack.peek(), top, points[i]) < 0) {
-                top = stack.pop();
+            Point top = stack.removeLast();
+            //second point will always be in answer so this will never empty the stack.
+            //as long as points[i] is on right of vector stack.getLast() -> top keep getting rid of top of stack.
+            while (crossProduct(stack.getLast(), top, points[i]) < 0) {
+                top = stack.removeLast();
             }
-            stack.push(top);
-            stack.push(points[i]);
+            stack.add(top);
+            stack.add(points[i]);
         }
-        return new ArrayList<>(stack);
+        return stack;
     }
 
     private void sortToHandleCollinear(Point[] points, Point start) {
         Arrays.sort(points, (p1, p2) -> {
+            if (p1 == p2) {
+                return 0;
+            }
             if (p1 == start) {
                 return -1;
             }
             if (p2 == start) {
                 return 1;
             }
-            int cp = crossProduct(start, p1, p2);
+            long cp = crossProduct(start, p1, p2);
             if (cp == 0) {
                 return distance(start, p1, p2);
-            } else {
-                return -cp;
             }
+            return cp > 0 ? -1 : 1; // counter-clockwise order around start
         });
 
         //make sure last collinear points are in reverse order of distance.
@@ -104,11 +111,11 @@ public class GrahamScanConvexHull {
      * or > 0 if 'c' is closer to 'a' compared to 'b'.
      */
     private int distance(Point a, Point b, Point c) {
-        int y1 = a.y - b.y;
-        int y2 = a.y - c.y;
-        int x1 = a.x - b.x;
-        int x2 = a.x - c.x;
-        return Integer.compare(y1 * y1 + x1 * x1, y2 * y2 + x2 * x2);
+        long y1 = (long) a.y - b.y;
+        long y2 = (long) a.y - c.y;
+        long x1 = (long) a.x - b.x;
+        long x2 = (long) a.x - c.x;
+        return Long.compare(y1 * y1 + x1 * x1, y2 * y2 + x2 * x2);
     }
 
     /**
@@ -117,17 +124,16 @@ public class GrahamScanConvexHull {
      *    result == 0 it means 'a','b' and 'c' are collinear
      *    result < 0  it means 'c' is on right of ab
      */
-    private int crossProduct(Point a, Point b, Point c) {
-        int y1 = a.y - b.y;
-        int y2 = a.y - c.y;
-        int x1 = a.x - b.x;
-        int x2 = a.x - c.x;
+    private long crossProduct(Point a, Point b, Point c) {
+        long y1 = (long) a.y - b.y;
+        long y2 = (long) a.y - c.y;
+        long x1 = (long) a.x - b.x;
+        long x2 = (long) a.x - c.x;
         return y2 * x1 - y1 * x2;
     }
 
     public static void main(String[] args) {
         GrahamScanConvexHull grahamScanConvexHull = new GrahamScanConvexHull();
-        //int[][] input = new int[][]{{0,0},{0,1},{0,2},{1,2},{2,2},{3,2},{3,1},{3,0},{2,0},{1,0},{1,1},{4,3}};
         int[][] input = new int[][] {{1,1},{2,2},{2,0},{2,4},{3,3},{4,2}};
         Point[] points = new Point[input.length];
         int index = 0;

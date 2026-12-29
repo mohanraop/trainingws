@@ -13,7 +13,7 @@ package com.interview.sort;
  * with rest of the array element. Repeat this process
  * 
  * Time complexity
- * O(nlogn)
+ * O(nlogn), O(1) extra space, not stable
  * 
  * Test cases
  * Null array
@@ -25,6 +25,9 @@ package com.interview.sort;
 public class HeapSort {
 
     public void sort(int arr[]){
+        if(arr == null){
+            return;
+        }
         for(int i=1; i < arr.length; i++){
             heapAdd(arr, i);
         }

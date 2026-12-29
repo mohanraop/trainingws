@@ -23,28 +23,8 @@ public class MaximumPointsOnSameLine {
         Point(int a, int b) { x = a; y = b; }
     }
 
-    class Pair {
-        int a;
-        int b;
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-
-            Pair pair = (Pair) o;
-
-            if (a != pair.a) return false;
-            return b == pair.b;
-
-        }
-
-        @Override
-        public int hashCode() {
-            int result = a;
-            result = 31 * result + b;
-            return result;
-        }
+    /** Reduced slope dy/dx with dx > 0, so equal slopes always produce equal pairs. */
+    record Pair(long a, long b) {
     }
 
     public int maxPoints(Point[] points) {
@@ -62,18 +42,14 @@ public class MaximumPointsOnSameLine {
                     verticalLine++;
                     onePointMax = Math.max(onePointMax, verticalLine);
                 } else {
-                    int gcd = gcd(points[i].y - points[j].y, points[i].x - points[j].x);
-                    Pair p = new Pair();
-                    p.a = (points[i].y - points[j].y)/gcd;
-                    p.b = (points[i].x - points[j].x)/gcd;
-                    int count = 2;
-                    if (map.containsKey(p)) {
-                        count = map.get(p);
-                        count++;
-                        map.put(p, count);
-                    } else {
-                        map.put(p, count);
+                    long dy = (long) points[i].y - points[j].y;
+                    long dx = (long) points[i].x - points[j].x;
+                    if (dx < 0) { // normalise the sign so (1,-2) and (-1,2) are the same slope
+                        dx = -dx;
+                        dy = -dy;
                     }
+                    long gcd = gcd(Math.abs(dy), dx);
+                    int count = map.merge(new Pair(dy / gcd, dx / gcd), 2, (old, two) -> old + 1);
                     onePointMax = Math.max(onePointMax, count);
                 }
             }
@@ -82,8 +58,13 @@ public class MaximumPointsOnSameLine {
         return result;
     }
 
-    int gcd(int a, int b) {
-        if(b==0) return a;
-        else return gcd(b, a % b);
+    long gcd(long a, long b) {
+        return b == 0 ? a : gcd(b, a % b);
+    }
+
+    public static void main(String[] args) {
+        Point[] points = {new Point(1, 1), new Point(3, 2), new Point(5, 3), new Point(4, 1),
+                new Point(2, 3), new Point(1, 4)};
+        System.out.println(new MaximumPointsOnSameLine().maxPoints(points)); // 4
     }
 }

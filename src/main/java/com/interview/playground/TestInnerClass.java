@@ -4,30 +4,28 @@ import java.util.Random;
 
 /**
  * Created by mohan_rao on 5/18/16.
+ * A bound method reference such as {@code random::nextInt} evaluates (and null-checks) its receiver when the
+ * reference is created, not when it is invoked: o2 keeps working after the field is set to null.
  */
 public class TestInnerClass {
 
-    int t = 20;
-    Random random;
-    public Okay test() {
-        final int r = 10;
-        return
-                 random::nextInt;
+    private Random random;
 
+    public Okay test() {
+        return random::nextInt;
     }
 
     public void test1() {
         random = new Random();
         Okay o1 = test();
-        System.out.print(o1.next());
+        System.out.println(o1.next());
         Okay o2 = test();
         random = null;
-        System.out.print(o2.next());
+        System.out.println(o2.next()); // still uses the Random captured above
     }
 
-    public static void main(String args[]) {
-        TestInnerClass testInnerClass = new TestInnerClass();
-        testInnerClass.test1();
+    public static void main(String[] args) {
+        new TestInnerClass().test1();
     }
 }
 

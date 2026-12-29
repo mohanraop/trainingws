@@ -2,6 +2,7 @@ package com.interview.sort;
 
 /**
  * http://en.wikipedia.org/wiki/Merge_sort
+ * Top-down merge sort: O(n log n) time, O(n) extra space, stable.
  * Test cases
  * 1 element
  * 2 element
@@ -20,14 +21,13 @@ public class MergeSort {
             return;
         }
         
-        int middle = (low + high)/2;
+        int middle = low + (high - low)/2; // avoids int overflow of low + high
         sort(input, low, middle);
         sort(input, middle+1, high);
-        sortedMerge(input,low,high);
+        sortedMerge(input, low, middle, high);
    }
     
-    private void sortedMerge(int input[], int low, int high){
-        int middle = (low+high)/2;
+    private void sortedMerge(int input[], int low, int middle, int high){
         int temp[] = new int[high-low+1];
         int i = low;
         int j = middle+1;
@@ -46,10 +46,7 @@ public class MergeSort {
         while(j <= high){
             temp[r++] = input[j++];
         }
-        i = low;
-        for(int k=0; k < temp.length;){
-            input[i++] = temp[k++];
-        }
+        System.arraycopy(temp, 0, input, low, temp.length);
     }
     
     public void printArray(int input[]){

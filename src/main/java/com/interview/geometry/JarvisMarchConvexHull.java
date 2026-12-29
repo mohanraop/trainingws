@@ -1,7 +1,8 @@
 package com.interview.geometry;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -19,7 +20,7 @@ import java.util.Set;
  *    h - number of points on the boundary.
  *    Worst case O(n^2)
  *
- * Space complexity O(n^2)
+ * Space complexity O(n)
  *
  * Reference
  * https://leetcode.com/problems/erect-the-fence/description/
@@ -28,26 +29,36 @@ import java.util.Set;
  */
 public class JarvisMarchConvexHull {
 
-    class Point{
-        int x;
-        int y;
+    static class Point{
+        final int x;
+        final int y;
         Point(int x, int y){
             this.x = x;
             this.y = y;
         }
+
+        @Override
+        public String toString() {
+            return "(" + x + "," + y + ")";
+        }
     }
 
     public List<Point> findConvexHull(Point[] points) {
-        //first find leftmost point to start the march.
+        if (points.length == 0) {
+            return new ArrayList<>();
+        }
+        //first find leftmost point (lowest among ties) to start the march. Breaking ties matters: the
+        //lexicographically smallest point is always a hull vertex, whereas a point in the middle of the
+        //left edge would be skipped by the "farthest collinear point" rule and the march would never end.
         Point start = points[0];
         for (int i = 1; i < points.length; i++) {
-            if (points[i].x < start.x) {
+            if (points[i].x < start.x || (points[i].x == start.x && points[i].y < start.y)) {
                 start = points[i];
             }
         }
         Point current = start;
-        //use set because this algorithm might try to insert duplicate point.
-        Set<Point> result = new HashSet<>();
+        //use set because this algorithm might try to insert duplicate point; linked keeps discovery order.
+        Set<Point> result = new LinkedHashSet<>();
         result.add(start);
         List<Point> collinearPoints = new ArrayList<>();
         while (true) {
@@ -56,7 +67,7 @@ public class JarvisMarchConvexHull {
                 if (points[i] == current) {
                     continue;
                 }
-                int val = crossProduct(current, nextTarget, points[i]);
+                long val = crossProduct(current, nextTarget, points[i]);
                 //if val > 0 it means points[i] is on left of current -> nextTarget. Make him the nextTarget.
                 if (val > 0) {
                     nextTarget = points[i];
@@ -76,9 +87,8 @@ public class JarvisMarchConvexHull {
             }
 
             //add all points in collinearPoints to result.
-            for (Point p : collinearPoints) {
-                result.add(p);
-            }
+            result.addAll(collinearPoints);
+            collinearPoints = new ArrayList<>();
             //if nextTarget is same as start it means we have formed an envelope and its done.
             if (nextTarget == start) {
                 break;
@@ -95,11 +105,11 @@ public class JarvisMarchConvexHull {
      * or > 0 if 'c' is closer to 'a' compared to 'b'.
      */
     private int distance(Point a, Point b, Point c) {
-        int y1 = a.y - b.y;
-        int y2 = a.y - c.y;
-        int x1 = a.x - b.x;
-        int x2 = a.x - c.x;
-        return Integer.compare(y1 * y1 + x1 * x1, y2 * y2 + x2 * x2);
+        long y1 = (long) a.y - b.y;
+        long y2 = (long) a.y - c.y;
+        long x1 = (long) a.x - b.x;
+        long x2 = (long) a.x - c.x;
+        return Long.compare(y1 * y1 + x1 * x1, y2 * y2 + x2 * x2);
     }
 
     /**
@@ -108,11 +118,17 @@ public class JarvisMarchConvexHull {
      *    result == 0 it means 'a','b' and 'c' are collinear
      *    result < 0  it means 'c' is on right of ab
      */
-    private int crossProduct(Point a, Point b, Point c) {
-        int y1 = a.y - b.y;
-        int y2 = a.y - c.y;
-        int x1 = a.x - b.x;
-        int x2 = a.x - c.x;
+    private long crossProduct(Point a, Point b, Point c) {
+        long y1 = (long) a.y - b.y;
+        long y2 = (long) a.y - c.y;
+        long x1 = (long) a.x - b.x;
+        long x2 = (long) a.x - c.x;
         return y2 * x1 - y1 * x2;
+    }
+
+    public static void main(String[] args) {
+        int[][] input = {{1, 1}, {2, 2}, {2, 0}, {2, 4}, {3, 3}, {4, 2}};
+        Point[] points = Arrays.stream(input).map(p -> new Point(p[0], p[1])).toArray(Point[]::new);
+        System.out.println(new JarvisMarchConvexHull().findConvexHull(points));
     }
 }
