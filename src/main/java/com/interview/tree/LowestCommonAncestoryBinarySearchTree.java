@@ -6,20 +6,27 @@ package com.interview.tree;
  *
  * Lowest common ancestor in binary search tree.
  *
+ * Walk down from the root: the first node whose value lies between p and q is the LCA.
+ *
  * Time complexity O(height of tree)
- * Space complexity O(height of tree)
+ * Space complexity O(1)
  * 
  * https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/
  */
 public class LowestCommonAncestoryBinarySearchTree {
 
     public Node lowestCommonAncestor(Node root, int p, int q) {
-        if (root.data > Math.max(p, q)) {
-            return lowestCommonAncestor(root.left, p, q);
-        } else if (root.data < Math.min(p, q)) {
-            return lowestCommonAncestor(root.right, p, q);
-        } else {
-            return root;
+        int low = Math.min(p, q);
+        int high = Math.max(p, q);
+        while (root != null) {
+            if (root.data > high) {
+                root = root.left;
+            } else if (root.data < low) {
+                root = root.right;
+            } else {
+                return root;
+            }
         }
+        return null;
     }
 }

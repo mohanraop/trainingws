@@ -1,13 +1,18 @@
 package com.interview.tree;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.Queue;
 
 /**
  * Date 03/12/2016
  * @author mohan rao
  *
  * Serialize/Deserialize a binary tree whose data is a number.
+ *
+ * Preorder format: every node is written as its value; a node with at least one child is followed
+ * by "$" and then both children ("%" for a missing child). Level order format uses "%" for null.
  *
  *  Time complexity O(n)
  *  Space complexity O(n)
@@ -23,12 +28,12 @@ public class SerializeDeserializeBinaryTree {
      * @return
      */
     public String serialize(Node root) {
-        StringBuffer buff = new StringBuffer();
+        StringBuilder buff = new StringBuilder();
         serializeUtil(root, buff);
         return buff.toString();
     }
 
-    private void serializeUtil(Node root, StringBuffer buff) {
+    private void serializeUtil(Node root, StringBuilder buff) {
         if (root == null) {
             buff.append("%,");
             return;
@@ -39,12 +44,8 @@ public class SerializeDeserializeBinaryTree {
             buff.append("$,");
             serializeUtil(root.left, buff);
             serializeUtil(root.right, buff);
-        } else {
-            return;
         }
-
     }
-    int index = 0;
 
     /**
      * Deserialize Tree using preorder DFS
@@ -52,30 +53,29 @@ public class SerializeDeserializeBinaryTree {
      * @return
      */
     public Node deserialize(String data) {
+        if (data == null || data.isEmpty()) {
+            return null;
+        }
         String[] input = data.split(",");
-        index = 0;
-        return deserializeUtil(input);
+        int[] index = {0};
+        return deserializeUtil(input, index);
     }
 
-    private Node deserializeUtil(String input[]) {
-        if (index == input.length) {
+    private Node deserializeUtil(String[] input, int[] index) {
+        if (index[0] >= input.length) {
             return null;
         }
 
-        if (input[index].equals("%")) {
-            index++;
+        if (input[index[0]].equals("%")) {
+            index[0]++;
             return null;
         }
-        Node n = new Node();
-        n.data = Integer.parseInt(input[index]);
-        if (index < input.length - 1) {
-            if (input[index + 1].equals("$")) {
-                index += 2;
-                n.left = deserializeUtil(input);
-                n.right = deserializeUtil(input);
-            } else {
-                index++;
-            }
+        Node n = Node.newNode(Integer.parseInt(input[index[0]]));
+        index[0]++;
+        if (index[0] < input.length && input[index[0]].equals("$")) {
+            index[0]++;
+            n.left = deserializeUtil(input, index);
+            n.right = deserializeUtil(input, index);
         }
         return n;
     }
@@ -88,11 +88,12 @@ public class SerializeDeserializeBinaryTree {
             return "";
         }
 
-        Deque<Node> queue = new LinkedList<>();
-        queue.offerFirst(root);
-        StringBuffer buff = new StringBuffer();
+        //LinkedList because the queue has to hold null children (ArrayDeque rejects nulls)
+        Queue<Node> queue = new LinkedList<>();
+        queue.offer(root);
+        StringBuilder buff = new StringBuilder();
         while (!queue.isEmpty()) {
-            root = queue.pollFirst();
+            root = queue.poll();
             if (root == null) {
                 buff.append("%,");
             } else {
@@ -115,11 +116,11 @@ public class SerializeDeserializeBinaryTree {
      * Deserialize Tree using level order traversal.
      */
     public Node deserializeLevelOrder(String data) {
-        if (data == null || data.length() == 0) {
+        if (data == null || data.isEmpty()) {
             return null;
         }
         String[] input = data.split(",");
-        Deque<Node> queue = new LinkedList<>();
+        Deque<Node> queue = new ArrayDeque<>();
         int index = 0;
         queue.offerFirst(Node.newNode(Integer.parseInt(input[index])));
         Node root = queue.peekFirst();
@@ -141,14 +142,20 @@ public class SerializeDeserializeBinaryTree {
     }
 
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         SerializeDeserializeBinaryTree sd = new SerializeDeserializeBinaryTree();
         Node node = sd.deserialize("10,$,30,15,$,%,20,$,21,16,$,%,18");
         TreeTraversals tt = new TreeTraversals();
         tt.inOrder(node);
-        String serializedTree= sd.serializeLevelOrder(node);
+        System.out.println();
+        System.out.println(sd.serialize(node));
+        String serializedTree = sd.serializeLevelOrder(node);
+        System.out.println(serializedTree);
+        tt.inOrder(sd.deserializeLevelOrder(serializedTree));
+        System.out.println();
         Node root = sd.deserializeLevelOrder("1,2");
         tt.inOrder(root);
+        System.out.println();
     }
 }
 

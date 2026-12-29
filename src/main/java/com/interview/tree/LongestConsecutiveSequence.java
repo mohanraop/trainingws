@@ -2,30 +2,33 @@ package com.interview.tree;
 
 /**
  * Created by mohan_rao on 4/1/16.
+ *
+ * Longest parent-to-child path in which each value is exactly one more than its parent.
+ * Pre-order traversal carrying the current run length. Time O(n), space O(h).
+ *
+ * https://leetcode.com/problems/binary-tree-longest-consecutive-sequence/
  */
 public class LongestConsecutiveSequence {
-    int max = 0;
+    private int max;
+
     public int longestConsecutive(Node root) {
-        if (root == null) {
-            return 0;
-        }
         max = 0;
-        longestConsecutiveUtil(root, root.data - 1, 0);
+        longestConsecutiveUtil(root, null, 0);
         return max;
     }
 
-    public void longestConsecutiveUtil(Node root, int prevData, int current) {
+    private void longestConsecutiveUtil(Node root, Node parent, int current) {
         if (root == null) {
             return;
         }
-
-        if (root.data == prevData + 1) {
+        //long arithmetic so that Integer.MAX_VALUE followed by Integer.MIN_VALUE is not seen as consecutive
+        if (parent != null && root.data == (long) parent.data + 1) {
             current = current + 1;
         } else {
             current = 1;
         }
         max = Math.max(current, max);
-        longestConsecutiveUtil(root.left, root.data, current);
-        longestConsecutiveUtil(root.right, root.data, current);
+        longestConsecutiveUtil(root.left, root, current);
+        longestConsecutiveUtil(root.right, root, current);
     }
 }

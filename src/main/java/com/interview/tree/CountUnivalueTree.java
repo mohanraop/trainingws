@@ -10,23 +10,34 @@ package com.interview.tree;
  * https://leetcode.com/problems/count-univalue-subtrees/
  */
 public class CountUnivalueTree {
-    private int count = 0;
+    private int count;
+
+    /**
+     * Post-order traversal: a subtree is uni-value if both children subtrees are uni-value and
+     * share the root's value. Time O(n), space O(h).
+     */
     public int countUnivalSubtrees(Node root) {
-        countUnivalSubtreesUtil(root, 0);
+        count = 0;
+        isUnival(root);
         return count;
     }
 
-    private int countUnivalSubtreesUtil(Node root, int val) {
+    private boolean isUnival(Node root) {
         if (root == null) {
-            return val;
+            return true;
         }
-        int left = countUnivalSubtreesUtil(root.left, root.data);
-        int right = countUnivalSubtreesUtil(root.right, root.data);
-        if (left == right && left == root.data) {
-            count++;
-            return root.data;
-        } else {
-            return Integer.MAX_VALUE;
+        boolean left = isUnival(root.left);
+        boolean right = isUnival(root.right);
+        if (!left || !right) {
+            return false;
         }
+        if (root.left != null && root.left.data != root.data) {
+            return false;
+        }
+        if (root.right != null && root.right.data != root.data) {
+            return false;
+        }
+        count++;
+        return true;
     }
 }

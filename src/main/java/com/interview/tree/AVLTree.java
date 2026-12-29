@@ -72,7 +72,7 @@ public class AVLTree {
         if(root == null){
             return 0;
         }
-        return 1 + Math.max((root.left != null ? root.left.size : 0), (root.right != null ? root.right.size : 0));
+        return 1 + (root.left != null ? root.left.size : 0) + (root.right != null ? root.right.size : 0);
     }
     
     public Node insert(Node root, int data){
@@ -112,7 +112,7 @@ public class AVLTree {
         return height(rootLeft) - height(rootRight);
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         AVLTree avlTree = new AVLTree();
         Node root = null;
         root = avlTree.insert(root, -10);

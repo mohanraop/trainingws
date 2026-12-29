@@ -1,5 +1,6 @@
 package com.interview.tree;
 
+import java.util.ArrayDeque;
 import java.util.LinkedList;
 import java.util.Queue;
 
@@ -43,8 +44,8 @@ public class TreeTraversalLevelByLevel {
         if (root == null) {
             return;
         }
-        Queue<Node> q1 = new LinkedList<>();
-        Queue<Node> q2 = new LinkedList<>();
+        Queue<Node> q1 = new ArrayDeque<>();
+        Queue<Node> q2 = new ArrayDeque<>();
         q1.add(root);
         while (!q1.isEmpty() || !q2.isEmpty()) {
             while (!q1.isEmpty()) {
@@ -58,6 +59,9 @@ public class TreeTraversalLevelByLevel {
                 }
             }
             System.out.println();
+            if (q2.isEmpty()) {
+                break;
+            }
             while (!q2.isEmpty()) {
                 root = q2.poll();
                 System.out.print(root.data + " ");
@@ -79,7 +83,8 @@ public class TreeTraversalLevelByLevel {
         if (root == null) {
             return;
         }
-        Queue<Node> q = new LinkedList<Node>();
+        //LinkedList because the null delimiter cannot be stored in an ArrayDeque
+        Queue<Node> q = new LinkedList<>();
         q.offer(root);
         q.offer(null);
         while (!q.isEmpty()) {
@@ -108,7 +113,7 @@ public class TreeTraversalLevelByLevel {
         if (root == null) {
             return;
         }
-        Queue<Node> q = new LinkedList<Node>();
+        Queue<Node> q = new ArrayDeque<>();
         int levelCount = 1;
         int currentCount = 0;
         q.offer(root);
@@ -132,7 +137,7 @@ public class TreeTraversalLevelByLevel {
         }
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         TreeTraversalLevelByLevel tt = new TreeTraversalLevelByLevel();
         BinaryTree bt = new BinaryTree();
         Node root = null;

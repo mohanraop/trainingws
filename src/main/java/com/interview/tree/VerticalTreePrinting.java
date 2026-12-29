@@ -7,18 +7,21 @@ import java.util.TreeMap;
 
 /**
  * http://www.geeksforgeeks.org/print-binary-tree-vertical-order-set-2/
+ *
+ * Preorder DFS recording each node under its horizontal distance in a TreeMap (so columns come out
+ * sorted). Within a column nodes appear in preorder, not strictly top to bottom (see VerticalOrder for BFS).
+ * Time O(n log n), space O(n).
  */
 public class VerticalTreePrinting {
 
     public void printVertical(Node root){
-        Map<Integer,List<Node>> map = new TreeMap<Integer,List<Node>>();
+        Map<Integer,List<Node>> map = new TreeMap<>();
         populateMap(root,map,0);
         printLevel(map);
     }
     
     private void printLevel(Map<Integer,List<Node>> map){
-        for(Integer key : map.keySet()){
-            List<Node> listNodes = map.get(key);
+        for(List<Node> listNodes : map.values()){
             for(Node n : listNodes){
                 System.out.print(n.data + " ");
             }
@@ -30,19 +33,12 @@ public class VerticalTreePrinting {
         if(root == null){
             return;
         }
-        List<Node> listNodes = null;
-        if(map.containsKey(level)){
-            listNodes = map.get(level);
-        }else{
-            listNodes = new ArrayList<Node>();
-            map.put(level, listNodes);
-        }
-        listNodes.add(root);
+        map.computeIfAbsent(level, k -> new ArrayList<>()).add(root);
         populateMap(root.left,map,level-1);
         populateMap(root.right,map,level+1);
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BinaryTree bt = new BinaryTree();
         Node head = null;
         head = bt.addNode(3, head);

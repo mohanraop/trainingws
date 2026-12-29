@@ -1,6 +1,6 @@
 package com.interview.tree;
 
-import java.util.LinkedList;
+import java.util.ArrayDeque;
 import java.util.Queue;
 
 /**
@@ -9,11 +9,17 @@ import java.util.Queue;
  * A node with only right child
  * A node with only left child
  * A node with both left and right child
+ *
+ * Level order traversal: once a node without two children is seen, all later nodes must be leaves.
+ * Time O(n), space O(w).
  */
 public class IsCompleteBinaryTree {
 
     public boolean isComplete(Node root){
-        Queue<Node> queue = new LinkedList<Node>();
+        if(root == null){
+            return true;
+        }
+        Queue<Node> queue = new ArrayDeque<>();
         queue.offer(root);
         boolean foundFirstNonFull = false;
         while(!queue.isEmpty()){

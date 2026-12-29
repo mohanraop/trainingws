@@ -6,8 +6,11 @@ package com.interview.tree;
  *
  * Given a binary search tree and a node in it, find the in-order successor of that node in the BST.
  *
+ * If p has a right subtree the successor is its leftmost node, otherwise it is the deepest
+ * ancestor for which p lies in the left subtree.
+ *
  * Time complexity O(h)
- * Space complexity O(h)
+ * Space complexity O(1)
  *
  * https://leetcode.com/problems/inorder-successor-in-bst/
  */
@@ -25,14 +28,15 @@ public class InorderSuccessor {
     }
 
     private Node succ(Node root, int data) {
-        if (root.data == data) {
-            return null;
+        Node successor = null;
+        while (root != null && root.data != data) {
+            if (root.data < data) {
+                root = root.right;
+            } else {
+                successor = root;
+                root = root.left;
+            }
         }
-        if (root.data < data) {
-            return succ(root.right, data);
-        } else {
-            Node s = succ(root.left, data);
-            return s == null ? root : s;
-        }
+        return successor;
     }
 }

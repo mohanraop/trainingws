@@ -1,8 +1,9 @@
 package com.interview.tree;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
-import java.util.Stack;
 
 /**
  * Date 10/08/2016
@@ -10,7 +11,10 @@ import java.util.Stack;
  *
  * Given a non-empty binary search tree and a target value, find k values in the BST that are closest to the target.
  *
- * Time complexity O(log(n) + k)
+ * Two stacks act as a predecessor and a successor iterator starting from the closest node; at each
+ * step take whichever of the two is closer to the target.
+ *
+ * Time complexity O(h + k), space O(h)
  *
  * https://leetcode.com/problems/closest-binary-search-tree-value-ii/
  */
@@ -21,8 +25,8 @@ public class KClosestValueInBinaryTree {
             return new ArrayList<>();
         }
 
-        Stack<Node> predecessor = new Stack();
-        Stack<Node> successor = new Stack();
+        Deque<Node> predecessor = new ArrayDeque<>();
+        Deque<Node> successor = new ArrayDeque<>();
 
         double closestDiff = Double.MAX_VALUE;
         Node closestDiffNode = null;
@@ -35,9 +39,7 @@ public class KClosestValueInBinaryTree {
             }
             if (root.data == target) {
                 break;
-            }
-
-            else if (target > root.data) {
+            } else if (target > root.data) {
                 root = root.right;
             } else {
                 root = root.left;
@@ -57,7 +59,8 @@ public class KClosestValueInBinaryTree {
         k--;
         prec = predecessor(predecessor, prec);
         succ = successor(successor, succ);
-        while (k > 0) {
+        //stop early if the tree has fewer than k nodes
+        while (k > 0 && (prec != null || succ != null)) {
             if (succ == null || (prec != null && Math.abs(target - prec.data) < Math.abs(target - succ.data))) {
                 result.add(prec.data);
                 prec = predecessor(predecessor, prec);
@@ -70,7 +73,7 @@ public class KClosestValueInBinaryTree {
         return result;
     }
 
-    private Node predecessor(Stack<Node> stack, Node current) {
+    private Node predecessor(Deque<Node> stack, Node current) {
         if (current == null) {
             return null;
         }
@@ -94,7 +97,7 @@ public class KClosestValueInBinaryTree {
         }
     }
 
-    private Node successor(Stack<Node> stack, Node current) {
+    private Node successor(Deque<Node> stack, Node current) {
         if (current == null) {
             return null;
         }

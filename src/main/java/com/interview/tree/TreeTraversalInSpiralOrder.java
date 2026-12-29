@@ -1,8 +1,8 @@
 package com.interview.tree;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedList;
-import java.util.Stack;
 
 /**
  * Date 04/16/2015
@@ -44,8 +44,8 @@ public class TreeTraversalInSpiralOrder {
         if (root == null) {
             return;
         }
-        Stack<Node> s1 = new Stack<>();
-        Stack<Node> s2 = new Stack<>();
+        Deque<Node> s1 = new ArrayDeque<>();
+        Deque<Node> s2 = new ArrayDeque<>();
         s1.push(root);
 
         while (!s1.isEmpty() || !s2.isEmpty()) {
@@ -79,7 +79,7 @@ public class TreeTraversalInSpiralOrder {
         if (root == null) {
             return;
         }
-        Deque<Node> deque = new LinkedList<Node>();
+        Deque<Node> deque = new ArrayDeque<>();
         deque.offerFirst(root);
         int count = 1;
         boolean flip = true;
@@ -119,11 +119,11 @@ public class TreeTraversalInSpiralOrder {
     /**
      * One deque with delimiter to print tree in spiral order
      */
-    public void spiralWithOneDequeDelimiter(Node root)
-    {
+    public void spiralWithOneDequeDelimiter(Node root) {
         if(root == null){
             return;
         }
+        //LinkedList because the null delimiter cannot be stored in an ArrayDeque
         Deque<Node> q = new LinkedList<>();
         q.offer(null);
         q.offerFirst(root);
@@ -155,7 +155,8 @@ public class TreeTraversalInSpiralOrder {
             }
         }
     }
-    public static void main(String args[]) {
+
+    public static void main(String[] args) {
         BinaryTree bt = new BinaryTree();
         Node root = null;
         root = bt.addNode(10, root);
@@ -175,5 +176,6 @@ public class TreeTraversalInSpiralOrder {
         tt.spiralWithOneDeque(root);
         System.out.println("\nOne deque with delimiter");
         tt.spiralWithOneDequeDelimiter(root);
+        System.out.println();
     }
 }

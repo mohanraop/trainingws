@@ -17,6 +17,8 @@ package com.interview.tree;
  * right size + 1 and new min will be min of left side and new max will be max of
  * right side.
  * 
+ * Time O(n), space O(h).
+ *
  * References:
  * http://www.geeksforgeeks.org/find-the-largest-subtree-in-a-tree-that-is-also-a-bst/
  * https://leetcode.com/problems/largest-bst-subtree/
@@ -45,7 +47,10 @@ public class LargestBSTInBinaryTree {
         //of this node is not greater/equal than max of left and less than min of right
         //then subtree with this node as root will not be BST. 
         //Return false and max size of left and right subtree to parent
-        if(leftMinMax.isBST == false || rightMinMax.isBST == false || (leftMinMax.max > root.data || rightMinMax.min <= root.data)){
+        //null children are checked explicitly so that Integer.MIN_VALUE/MAX_VALUE data is handled
+        if(!leftMinMax.isBST || !rightMinMax.isBST
+                || (root.left != null && leftMinMax.max > root.data)
+                || (root.right != null && rightMinMax.min <= root.data)){
             m.isBST = false;
             m.size = Math.max(leftMinMax.size, rightMinMax.size);
             return m;
@@ -68,12 +73,12 @@ public class LargestBSTInBinaryTree {
         return m;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         LargestBSTInBinaryTree lbi = new LargestBSTInBinaryTree();
         ConstructTreeFromInOrderPreOrder ctf = new ConstructTreeFromInOrderPreOrder();
         //this is just to create a binary tree.
-        int inorder[]  = {-7,-6,-5,-4,-3,-2,1,2,3,16,6,10,11,12,14};
-        int preorder[] = {3,-2,-3,-4,-5,-6,-7,1,2,16,10,6,12,11,14};
+        int[] inorder  = {-7,-6,-5,-4,-3,-2,1,2,3,16,6,10,11,12,14};
+        int[] preorder = {3,-2,-3,-4,-5,-6,-7,1,2,16,10,6,12,11,14};
         Node root = ctf.createTree(inorder, preorder);
         int largestBSTSize = lbi.largestBST(root);
         System.out.println("Size of largest BST  is " + largestBSTSize);

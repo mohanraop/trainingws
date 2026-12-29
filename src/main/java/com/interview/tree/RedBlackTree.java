@@ -166,12 +166,7 @@ public class RedBlackTree {
     }
 
     private boolean isLeftChild(Node root) {
-        Node parent = root.parent;
-        if(parent.left == root) {
-            return true;
-        } else {
-            return false;
-        }
+        return root.parent.left == root;
     }
 
     private Node insert(Node parent, Node root, int data) {
@@ -187,7 +182,7 @@ public class RedBlackTree {
 
         //duplicate insertion is not allowed for this tree.
         if(root.data == data) {
-            throw new IllegalArgumentException("Duplicate date " + data);
+            throw new IllegalArgumentException("Duplicate data " + data);
         }
         //if we go on left side then isLeft will be true
         //if we go on right side then isLeft will be false.
@@ -228,7 +223,7 @@ public class RedBlackTree {
                 //sibling could be empty
                 Optional<Node> sibling = findSiblingNode(root);
                 //if sibling is empty or of BLACK color
-                if(!sibling.isPresent() || sibling.get().color == Color.BLACK) {
+                if(sibling.isEmpty() || sibling.get().color == Color.BLACK) {
                     //check if root is left child of its parent
                     if(isLeftChild(root)) {
                         //this creates left left situation. So do one right rotate
@@ -265,7 +260,7 @@ public class RedBlackTree {
             //this is mirror case of above. So same comments as above.
             if(root.color == Color.RED && root.right.color == Color.RED) {
                 Optional<Node> sibling = findSiblingNode(root);
-                if(!sibling.isPresent() || sibling.get().color == Color.BLACK) {
+                if(sibling.isEmpty() || sibling.get().color == Color.BLACK) {
                     if(!isLeftChild(root)) {
                         leftRotate(root, true);
                     } else {
@@ -306,6 +301,7 @@ public class RedBlackTree {
                 root.data = inorderSuccessor.data;
                 delete(root.right, inorderSuccessor.data, rootReference);
             }
+            return;
         }
         //search for the node to be deleted.
         if(root.data < data) {
@@ -405,7 +401,6 @@ public class RedBlackTree {
         && siblingNode.right.color == Color.BLACK) {
             siblingNode.color = Color.RED;
             doubleBlackNode.parent.color = Color.BLACK;
-            return;
         } else {
             deleteCase5(doubleBlackNode, rootReference);
         }
@@ -504,7 +499,7 @@ public class RedBlackTree {
         return checkBlackNodesCount(root.left, blackCount, currentCount) && checkBlackNodesCount(root.right, blackCount, currentCount);
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Node root = null;
         RedBlackTree redBlackTree = new RedBlackTree();
 

@@ -1,20 +1,20 @@
 package com.interview.tree;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.NoSuchElementException;
 
 /**
  * Next inorder iterator of two trees.
- * Merging tree to print one result
+ * Merging tree to print one result: runs two inorder stack iterators side by side and always
+ * returns the smaller head. next() is amortized O(1), space O(h1 + h2).
  */
 public class NextInorderSuccessorOfTwoTree {
 
-    private Node root1 = null;
-    private Node root2 = null;
-    Stack<Node> stack1 = new Stack<Node>();
-    Stack<Node> stack2 = new Stack<Node>();
-    Set<Node> visited = new HashSet<Node>();
+    private Node root1;
+    private Node root2;
+    private final Deque<Node> stack1 = new ArrayDeque<>();
+    private final Deque<Node> stack2 = new ArrayDeque<>();
 
     NextInorderSuccessorOfTwoTree(Node root1, Node root2) {
         this.root1 = root1;
@@ -22,15 +22,13 @@ public class NextInorderSuccessorOfTwoTree {
     }
 
     public boolean hasNext() {
-        if (root1 != null || stack1.size() > 0 || root2 != null
-                || stack2.size() > 0) {
-            return true;
-        }
-        return false;
+        return root1 != null || !stack1.isEmpty() || root2 != null || !stack2.isEmpty();
     }
 
     public Node next() {
-        Node node = null;
+        if (!hasNext()) {
+            throw new NoSuchElementException();
+        }
         while (root1 != null) {
             stack1.push(root1);
             root1 = root1.left;
@@ -39,25 +37,18 @@ public class NextInorderSuccessorOfTwoTree {
             stack2.push(root2);
             root2 = root2.left;
         }
-        if (!stack1.isEmpty() && !stack2.isEmpty()) {
-            if (stack1.peek().data <= stack2.peek().data) {
-                node = stack1.pop();
-                root1 = node.right;
-            } else {
-                node = stack2.pop();
-                root2 = node.right;
-            }
-        } else if (stack1.isEmpty()) {
-            node = stack2.pop();
-            root2 = node.right;
-        } else {
+        Node node;
+        if (stack2.isEmpty() || (!stack1.isEmpty() && stack1.peek().data <= stack2.peek().data)) {
             node = stack1.pop();
             root1 = node.right;
+        } else {
+            node = stack2.pop();
+            root2 = node.right;
         }
         return node;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BinaryTree bt = new BinaryTree();
         Node node = null;
         node = bt.addNode(10, node);
@@ -78,7 +69,5 @@ public class NextInorderSuccessorOfTwoTree {
         while(nis.hasNext()){
             System.out.println(nis.next().data);
         }
-        
     }
-
 }

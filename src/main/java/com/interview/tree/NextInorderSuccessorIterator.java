@@ -1,42 +1,42 @@
 package com.interview.tree;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.NoSuchElementException;
 
 /**
  * http://www.glassdoor.com/Interview/Create-an-iterator-to-traverse-a-binary-tree-When-the-next-function-is-called-on-the-binary-tree-return-the-value-at-the-QTN_674695.htm
- * null tree.
+ *
+ * Inorder iterator using an explicit stack. next() is amortized O(1), space O(h).
+ * Test cases: null tree.
  */
 public class NextInorderSuccessorIterator {
 
-    private Node root = null;
-    Stack<Node> stack = new Stack<Node>();
-    Set<Node> visited = new HashSet<Node>();
+    private Node root;
+    private final Deque<Node> stack = new ArrayDeque<>();
+
     NextInorderSuccessorIterator(Node root){
         this.root = root;
     }
     
     public int next(){
-        Node node = null;
+        if(!hasNext()){
+            throw new NoSuchElementException();
+        }
         while(root != null){
             stack.push(root);
             root = root.left;
         }
-        root = stack.pop();
-        node = root;
-        root = root.right;
+        Node node = stack.pop();
+        root = node.right;
         return node.data;
     }
     
     public boolean hasNext(){
-        if(root != null || stack.size() > 0){
-            return true;
-        }
-        return false;
+        return root != null || !stack.isEmpty();
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BinaryTree bt = new BinaryTree();
         Node node = null;
         node = bt.addNode(10, node);

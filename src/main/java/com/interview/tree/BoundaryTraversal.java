@@ -7,6 +7,9 @@ package com.interview.tree;
  * All right children
  * Full tree
  * Complete tree
+ *
+ * Prints the boundary clockwise: right side top-down, leaves right to left, then left side bottom-up.
+ * Time O(n), space O(h).
  */
 public class BoundaryTraversal {
 
@@ -44,7 +47,7 @@ public class BoundaryTraversal {
         if(root.left != null){
             printLeftSide(root.left);
         }else{
-            printRightSide(root.right);
+            printLeftSide(root.right);
         }
         System.out.println(root.data);
     }

@@ -1,6 +1,7 @@
 package com.interview.tree;
 
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /**
  * Date 10/06/2016
@@ -8,7 +9,9 @@ import java.util.Stack;
  *
  * Given a binary tree, flatten it to a linked list in-place in preorder traversal.
  *
- * Time complexity O(n)
+ * flatten uses an explicit stack: time O(n), space O(h).
+ * flatten1 is the recursive version: time O(n^2) worst case (walking to the tail of the flattened
+ * left subtree), space O(h).
  *
  * https://leetcode.com/problems/flatten-binary-tree-to-linked-list/
  */
@@ -17,7 +20,7 @@ public class FlattenLinkListToBinaryTreePreorder {
         if (root == null) {
             return;
         }
-        Stack<Node> stack = new Stack<>();
+        Deque<Node> stack = new ArrayDeque<>();
         stack.push(root);
         Node prev = null;
         while (!stack.isEmpty()) {
@@ -38,16 +41,18 @@ public class FlattenLinkListToBinaryTreePreorder {
     }
 
     public void flatten1(Node root) {
-        if(root==null)
+        if (root == null) {
             return;
-        flatten(root.left);
-        flatten(root.right);
-        Node left  = root.left;
+        }
+        flatten1(root.left);
+        flatten1(root.right);
+        Node left = root.left;
         Node right = root.right;
-        root.left  = null;
+        root.left = null;
         root.right = left;
-        while(root.right!=null)
+        while (root.right != null) {
             root = root.right;
+        }
         root.right = right;
     }
 }

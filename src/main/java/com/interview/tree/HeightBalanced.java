@@ -6,7 +6,8 @@ package com.interview.tree;
  *
  * Given a binary tree, determine if it is height-balanced.
  *
- * Time complexity O(logn)
+ * Single post-order pass returning the height, or -1 as soon as an unbalanced subtree is found.
+ * Time complexity O(n), space O(h)
  *
  * Reference
  * https://leetcode.com/problems/balanced-binary-tree/

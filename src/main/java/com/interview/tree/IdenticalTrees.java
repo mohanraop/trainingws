@@ -3,12 +3,14 @@ package com.interview.tree;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * http://www.geeksforgeeks.org/check-for-identical-bsts-without-building-the-trees/
  * Test cases
  * Both array should be same size and have exact same elements and first element should be same
+ *
+ * sameBST works in place without building trees: time O(n^2), space O(h).
+ * sameBST1 partitions into smaller/larger lists at each level: time O(n^2), space O(n^2) worst case.
  */
 public class IdenticalTrees {
 
@@ -17,7 +19,13 @@ public class IdenticalTrees {
         int small;
     }
     
-    public boolean sameBST(int tree1[], int tree2[]){
+    public boolean sameBST(int[] tree1, int[] tree2){
+        if(tree1.length != tree2.length){
+            return false;
+        }
+        if(tree1.length == 0){
+            return true;
+        }
         return sameBST(tree1,tree2,Integer.MIN_VALUE,Integer.MAX_VALUE,0);
     }
     
@@ -96,18 +104,18 @@ public class IdenticalTrees {
      * both index and actual value to differentiate somehow.
      */
     private boolean sameBST1(List<Integer> arr1, List<Integer> arr2){
-        if(arr1.size() == 0 && arr2.size() == 0){
+        if(arr1.isEmpty() && arr2.isEmpty()){
             return true;
         }
-        if(arr1.size() == 0 || arr2.size() == 0){
+        if(arr1.size() != arr2.size() || arr1.isEmpty()){
             return false;
         }
         
-        if(arr1.get(0) != arr2.get(0)){
+        if(!arr1.get(0).equals(arr2.get(0))){
             return false;
         }
-        List<Integer> smaller1 = new ArrayList<Integer>();
-        List<Integer> larger1= new ArrayList<Integer>();
+        List<Integer> smaller1 = new ArrayList<>();
+        List<Integer> larger1= new ArrayList<>();
         boolean first = true;
         for(Integer i : arr1){
             if(first){
@@ -121,8 +129,8 @@ public class IdenticalTrees {
             }
         }
         first = true;
-        List<Integer> smaller2 = new ArrayList<Integer>();
-        List<Integer> larger2= new ArrayList<Integer>();
+        List<Integer> smaller2 = new ArrayList<>();
+        List<Integer> larger2= new ArrayList<>();
         for(Integer i : arr2){
             if(first){
                first = false;
@@ -143,23 +151,15 @@ public class IdenticalTrees {
     }
     
     private boolean compare(List<Integer> l1, List<Integer> l2){
-        Set<Integer> s = new HashSet<Integer>();
-        for(Integer i : l1){
-            s.add(i);
-        }
-        for(Integer i : l2){
-            if(!s.contains(i)){
-                return false;
-            }
-        }
-        return true;
+        return l1.size() == l2.size() && new HashSet<>(l1).containsAll(l2);
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         int tree1[] = {3,-6,-2,11,9,-10,-1,15,10};
         int tree2[] = {3,11,9,15,-6,10,-2,-1,-10};
         IdenticalTrees it = new IdenticalTrees();
         System.out.println(it.sameBST(tree1, tree2));
         System.out.println(it.sameBST1(tree1, tree2));
+        System.out.println(it.sameBST1(new int[]{200, 300}, new int[]{200, 300}));
     }
 }

@@ -1,10 +1,18 @@
 package com.interview.tree;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Given a binary tree, return the vertical order traversal of its nodes' values. (ie, from top to bottom, column by column).
  * If two nodes are in the same row and column, the order should be from left to right.
+ *
+ * BFS (so that nodes in a column come out top to bottom) while tracking the column index and its min/max.
+ * Time O(n), space O(n).
  *
  * https://leetcode.com/problems/binary-tree-vertical-order-traversal/
  */
@@ -17,8 +25,8 @@ public class VerticalOrder {
         int maxVal = 0;
         Map<Integer, List<Integer>> map = new HashMap<>();
 
-        Deque<Node> queue = new LinkedList<>();
-        Deque<Integer> verticalQueue = new LinkedList<>();
+        Deque<Node> queue = new ArrayDeque<>();
+        Deque<Integer> verticalQueue = new ArrayDeque<>();
 
         queue.offerFirst(root);
         verticalQueue.offerFirst(0);
@@ -29,12 +37,7 @@ public class VerticalOrder {
             minVal = Math.min(minVal, vertical);
             maxVal = Math.max(maxVal, vertical);
 
-            List<Integer> r = map.get(vertical);
-            if (r == null) {
-                r = new ArrayList<>();
-                map.put(vertical, r);
-            }
-            r.add(root.data);
+            map.computeIfAbsent(vertical, k -> new ArrayList<>()).add(root.data);
 
             if (root.left != null) {
                 queue.offerLast(root.left);
@@ -49,8 +52,7 @@ public class VerticalOrder {
 
         List<List<Integer>> result = new ArrayList<>();
         for (int i = minVal; i <= maxVal; i++) {
-            List<Integer> r = map.get(i);
-            result.add(r);
+            result.add(map.get(i));
         }
         return result;
     }

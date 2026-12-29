@@ -6,21 +6,23 @@ package com.interview.tree;
  * its left and right child.
  * Test cases:
  * One two or more nodes in the tree
+ *
+ * Time O(n^2) in the worst case (sorted input), O(n log n) for a balanced result; space O(h).
  */
 public class ContructTreeFromInOrderTraversalRootGreaterThanChild {
 
-    public Node createTree(int inorder[]){
+    public Node createTree(int[] inorder){
         return createTree(inorder,0,inorder.length-1);
     }
-    private Node createTree(int inorder[],int low,int high)
-    {
+
+    private Node createTree(int[] inorder, int low, int high){
         if(low > high){
             return null;
         }
-        int i;
+        //the maximum element of the range is the root
         int maxIndex = low;
-        for(i=low ; i <= high; i++){
-            if(inorder[maxIndex] > inorder[i]){
+        for(int i = low + 1; i <= high; i++){
+            if(inorder[i] > inorder[maxIndex]){
                 maxIndex = i;
             }
         }
@@ -30,11 +32,14 @@ public class ContructTreeFromInOrderTraversalRootGreaterThanChild {
         return root;
     }
     
-    public static void main(String args[]){
-        int inorder[] = {9,15,25,6,18,-1,3,-3};
+    public static void main(String[] args){
+        int[] inorder = {9,15,25,6,18,-1,3,-3};
         ContructTreeFromInOrderTraversalRootGreaterThanChild tf = new ContructTreeFromInOrderTraversalRootGreaterThanChild();
         Node root = tf.createTree(inorder);
         TreeTraversals tt = new TreeTraversals();
         tt.inOrder(root);
+        System.out.println();
+        tt.preOrder(root);
+        System.out.println();
     }
 }

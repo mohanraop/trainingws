@@ -1,7 +1,6 @@
 package com.interview.tree;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -10,6 +9,8 @@ import java.util.List;
  *
  * Given a binary tree, collect a tree's nodes as if you were doing this: Collect and remove all leaves, repeat until the tree is empty.
  *
+ * Note: the input tree is destroyed while leaves are stripped.
+ *
  * Time complexity O(n^2) for unbalanced tree.
  *
  * https://leetcode.com/problems/find-leaves-of-binary-tree/
@@ -17,7 +18,7 @@ import java.util.List;
 public class LeavesOfBinaryTree {
     public List<List<Integer>> findLeaves(Node root) {
         if (root == null) {
-            return Collections.EMPTY_LIST;
+            return new ArrayList<>();
         }
         List<List<Integer>> result = new ArrayList<>();
         List<Integer> leaves = new ArrayList<>();

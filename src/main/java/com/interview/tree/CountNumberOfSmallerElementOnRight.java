@@ -8,6 +8,10 @@ package com.interview.tree;
  * Negative numbers
  * 0s
  * Sorted or reverse sorted
+ *
+ * Inserts elements from right to left into a size-augmented AVL tree; while descending, every
+ * time we go right we add the root plus its left subtree size to the count of smaller elements.
+ * Time O(n log n), space O(n).
  */
 public class CountNumberOfSmallerElementOnRight {
     private Node leftRotate(Node root){
@@ -51,15 +55,16 @@ public class CountNumberOfSmallerElementOnRight {
         if(root == null){
             return 0;
         }
-        return 1 + Math.max((root.left != null ? root.left.size : 0), (root.right != null ? root.right.size : 0));
+        return 1 + (root.left != null ? root.left.size : 0) + (root.right != null ? root.right.size : 0);
     }
     
-    private Node insert(Node root, int data,int count[],int pos,int val){
+    private Node insert(Node root, int data, int[] count, int pos, int val){
         if(root == null){
             count[pos] = val;
             return Node.newNode(data);
         }
-        if(root.data <= data){
+        if(root.data < data){
+            // root and its whole left subtree are strictly smaller than data
             val++;
             if(root.left != null){
                 val += root.left.size;
@@ -72,7 +77,7 @@ public class CountNumberOfSmallerElementOnRight {
         if(height(root.left) - height(root.right) > 1){
             if(height(root.left.left) >= height(root.left.right)){
                 root = rightRotate(root);
-        }else{
+            }else{
                 root.left = leftRotate(root.left);
                 root = rightRotate(root);
             }
@@ -91,8 +96,8 @@ public class CountNumberOfSmallerElementOnRight {
         return root;
     }
     
-    public int[] count(int input[]){
-        int count[] = new int[input.length];
+    public int[] count(int[] input){
+        int[] count = new int[input.length];
         Node root = null;
         for(int i=input.length-1; i >= 0; i--){
             root = insert(root,input[i],count,i,0);

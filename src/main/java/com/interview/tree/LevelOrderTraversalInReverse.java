@@ -1,8 +1,8 @@
 package com.interview.tree;
 
-import java.util.LinkedList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Queue;
-import java.util.Stack;
 
 /**
  * Date 04/20/2015
@@ -32,8 +32,8 @@ public class LevelOrderTraversalInReverse {
         if(root == null){
             return;
         }
-        Queue<Node> q = new LinkedList<>();
-        Stack<Node> s = new Stack<>();
+        Queue<Node> q = new ArrayDeque<>();
+        Deque<Node> s = new ArrayDeque<>();
         
         q.offer(root);
         while(!q.isEmpty()){

@@ -1,6 +1,6 @@
 package com.interview.tree;
 
-import java.util.LinkedList;
+import java.util.ArrayDeque;
 import java.util.Queue;
 
 /**
@@ -14,6 +14,8 @@ import java.util.Queue;
  * Mixed size tree
  * Full tree
  * complete tree
+ *
+ * Time O(n), space O(w) where w is the maximum width.
  */
 public class LevelOrderTraversal {
 
@@ -22,10 +24,10 @@ public class LevelOrderTraversal {
             System.out.println("Please enter a valid tree!");
             return;
         }
-        Queue<Node> queue = new LinkedList<Node>();
+        Queue<Node> queue = new ArrayDeque<>();
         queue.offer(root);
         System.out.println();
-        while(queue.size() > 0){
+        while(!queue.isEmpty()){
             root = queue.poll();
             System.out.print(root.data + " ");
             if(root.left != null){

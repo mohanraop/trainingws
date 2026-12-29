@@ -1,7 +1,7 @@
 package com.interview.tree;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedList;
 import java.util.Queue;
 
 /**
@@ -9,6 +9,8 @@ import java.util.Queue;
  * that both a and b are unique in tree. Test cases: Empty tree Tree with only
  * root Tree and input with a and b as cousin node Tree and input with a and b
  * not cousin node Tree with input a and b being siblings(not cousin)
+ *
+ * Both methods do a level order traversal. Time O(n), space O(w) where w is max width.
  */
 public class CousinNodes {
 
@@ -17,16 +19,17 @@ public class CousinNodes {
      * another look up to see if parent is same for found nodes.
      */
     public boolean areCousins1(Node root, int data1, int data2) {
-        Queue<Node> queue = new LinkedList<>();
+        if (root == null) {
+            return false;
+        }
+        Queue<Node> queue = new ArrayDeque<>();
         queue.add(root);
-        int tempLevel = 1;
-        int level = 0;
         boolean found1 = false;
         boolean found2 = false;
         Node parent1 = null;
         Node parent2 = null;
         while (!queue.isEmpty()) {
-            while (tempLevel > 0) {
+            for (int levelSize = queue.size(); levelSize > 0; levelSize--) {
                 root = queue.poll();
                 if (root.left != null) {
                     if (root.left.data == data1) {
@@ -37,7 +40,6 @@ public class CousinNodes {
                         parent2 = root;
                     } else {
                         queue.add(root.left);
-                        level++;
                     }
                 }
                 if (root.right != null) {
@@ -49,31 +51,27 @@ public class CousinNodes {
                         parent2 = root;
                     } else {
                         queue.add(root.right);
-                        level++;
                     }
                 }
-                tempLevel--;
             }
             if (found1 && found2 && parent1 != parent2) {
                 return true;
             } else if (found1 || found2) {
                 return false;
             }
-            tempLevel = level;
-            level = 0;
         }
         return false;
     }
 
     public boolean areCousins(Node root, int a, int b) {
-        Deque<Node> queue = new LinkedList<Node>();
+        if (root == null) {
+            return false;
+        }
+        Deque<Node> queue = new ArrayDeque<>();
         queue.offerFirst(root);
-        int levelSize = 1;
-        int tempLevelSize = 1;
         boolean foundFirst = false;
         while (!queue.isEmpty()) {
-            levelSize = 0;
-            while (tempLevelSize > 0) {
+            for (int levelSize = queue.size(); levelSize > 0; levelSize--) {
                 Node node = queue.pollLast();
                 // this is to make sure a and b are not siblings of each other
                 // if they are return false since they cant be cousins
@@ -88,33 +86,25 @@ public class CousinNodes {
                 }
                 if (node.left != null) {
                     queue.offerFirst(node.left);
-                    levelSize++;
                 }
                 if (node.right != null) {
                     queue.offerFirst(node.right);
-                    levelSize++;
                 }
-                tempLevelSize--;
             }
             if (foundFirst) {
                 return false;
             }
-            tempLevelSize = levelSize;
         }
         return false;
     }
 
     private boolean checkSameParent(Node root, int a, int b) {
-        if (root.left != null && root.right != null) {
-            if ((root.left.data == a || root.left.data == b)
-                    && (root.right.data == a || root.right.data == b)) {
-                return true;
-            }
-        }
-        return false;
+        return root.left != null && root.right != null
+                && (root.left.data == a || root.left.data == b)
+                && (root.right.data == a || root.right.data == b);
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         BinaryTree bt = new BinaryTree();
         Node head = null;
         head = bt.addNode(10, head);
@@ -133,5 +123,8 @@ public class CousinNodes {
         System.out.println(cn.areCousins(head, 19, -6));
         System.out.println(cn.areCousins(head, -1, 7));
         System.out.println(cn.areCousins(head, 7, -1));
+        System.out.println(cn.areCousins1(head, 19, -1));
+        System.out.println(cn.areCousins1(head, 7, -1));
+        System.out.println(cn.areCousins(null, 7, -1));
     }
 }

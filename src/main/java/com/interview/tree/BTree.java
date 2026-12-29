@@ -3,10 +3,14 @@ package com.interview.tree;
 /**
  * http://www.geeksforgeeks.org/b-tree-set-1-insert-2/
  * http://www.geeksforgeeks.org/b-tree-set-1-introduction-2/
+ *
+ * B-Tree of minimum degree T (each node holds at most 2T-1 keys) supporting insert, search and
+ * in-order traversal. Insert splits full nodes bottom-up on the way back from the recursion.
+ * Insert and search are O(T log_T n).
  */
 public class BTree {
+    private static final int T = 2;
     private BTreeNode root = null;
-    private static int T = 2;
     public void insert(int data){
         if(root == null){
             root = BTreeNode.newNode(data);
@@ -29,6 +33,9 @@ public class BTree {
     }
     
     public boolean search(BTreeNode root, int data){
+        if(root == null){
+            return false;
+        }
         int i =0;
         while(i < root.n && root.keys[i] < data){
             i++;
@@ -47,44 +54,24 @@ public class BTree {
             if(!root.isFull()){
                 root.insertKey(data, null, null);
                 return null;
-            }else{
-                SplitResult sr = splitNode(root,data,null,null);
-                return sr;
             }
-        }else{
-            int i=0;
-            for(; i < root.n; i++){
-                if(data <= root.keys[i]){
-                    SplitResult sr = insert(root.child[i],data);
-                    if(sr == null){
-                        return null;
-                    }else{
-                        if(!root.isFull()){
-                            root.insertKey(sr.c, sr.r1, sr.r2);
-                            return null;
-                        }else{
-                            SplitResult sr1 = splitNode(root,sr.c,sr.r1,sr.r2);
-                            return sr1;
-                        }
-                    }
-                }
-            }
-            if(i == root.n){
-                SplitResult sr = insert(root.child[i],data);
-                if(sr == null){
-                    return null;
-                }else{
-                    if(!root.isFull()){
-                        root.insertKey(sr.c, sr.r1, sr.r2);
-                        return null;
-                    }else{
-                        SplitResult sr1 = splitNode(root,sr.c,sr.r1,sr.r2);
-                        return sr1;
-                    }
-                }
-            }
+            return splitNode(root,data,null,null);
         }
-        return null;
+        //find the child to descend into: first key >= data, or the last child
+        int i = 0;
+        while(i < root.n && data > root.keys[i]){
+            i++;
+        }
+        SplitResult sr = insert(root.child[i], data);
+        if(sr == null){
+            return null;
+        }
+        //child was split: push its median up into this node, splitting this node too if it is full
+        if(!root.isFull()){
+            root.insertKey(sr.c, sr.r1, sr.r2);
+            return null;
+        }
+        return splitNode(root, sr.c, sr.r1, sr.r2);
     }
     
     private SplitResult splitNode(BTreeNode node,int data, BTreeNode nr1, BTreeNode nr2){
@@ -122,7 +109,7 @@ public class BTree {
         return sr;
     }
     
-    class SplitResult{
+    private static class SplitResult{
         BTreeNode r1;
         BTreeNode r2;
         int c;
@@ -133,6 +120,9 @@ public class BTree {
     }
     
     private void traverse(BTreeNode root){
+        if(root == null){
+            return;
+        }
         for(int i=0; i < root.n; i++){
             if(!root.isLeaf){
                 traverse(root.child[i]);
@@ -147,7 +137,7 @@ public class BTree {
     static class BTreeNode{
         int n ;
         BTreeNode[] child = new BTreeNode[2*T];
-        int keys[] = new int[2*T-1];
+        int[] keys = new int[2*T-1];
         boolean isLeaf;
         
         public void insertKey(int data,BTreeNode r1,BTreeNode r2){
@@ -187,7 +177,7 @@ public class BTree {
         }
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BTree bTree = new BTree();
         bTree.insert(5);
         bTree.insert(4);
@@ -207,13 +197,14 @@ public class BTree {
         bTree.insert(18);
         bTree.insert(16);
         bTree.traverse();
+        System.out.println();
         System.out.print(bTree.search(28));
         System.out.print(bTree.search(11));
         System.out.print(bTree.search(5));
         System.out.print(bTree.search(21));
         System.out.print(bTree.search(3));
         System.out.print(bTree.search(4));
-        System.out.print(bTree.search(14));
+        System.out.println(bTree.search(14));
     }
 }
 

@@ -25,19 +25,13 @@ package com.interview.tree;
 public class BSTSearch {
     
     public Node search(Node root, int key){
-        if(root == null){
-            return null;
+        while(root != null && root.data != key){
+            root = root.data < key ? root.right : root.left;
         }
-        if(root.data == key){
-            return root;
-        }else if(root.data < key){
-            return search(root.right, key);
-        }else{
-            return search(root.left, key);
-        }
+        return root;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BinaryTree bt = new BinaryTree();
         Node root = null;
         root = bt.addNode(10, root);
@@ -52,7 +46,7 @@ public class BSTSearch {
         assert result.data == 21;
         
         result = bstSearch.search(root, -1);
-        assert result.data == 21;
+        assert result.data == -1;
         
         result = bstSearch.search(root, 11);
         assert result == null;

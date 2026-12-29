@@ -1,7 +1,15 @@
 package com.interview.tree;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * http://www.geeksforgeeks.org/construct-tree-from-given-inorder-and-preorder-traversal/
+ *
+ * The next preorder element is always the root of the current inorder range; its position in
+ * inorder splits the range into left and right subtrees. Positions are looked up in a map, so
+ * the whole construction is O(n) time and O(n) space. Values must be unique.
+ *
  * Test cases:
  * Empty tree
  * One node tree
@@ -12,28 +20,25 @@ package com.interview.tree;
  * complete tree
  */
 public class ConstructTreeFromInOrderPreOrder {
-    
-    private int index = 0;
-    public Node createTree(int inorder[],int preorder[]){
-        Node result =  createTree(inorder,preorder,0,inorder.length-1);
-        index = 0;
-        return result;
+
+    public Node createTree(int[] inorder, int[] preorder){
+        Map<Integer, Integer> inorderIndex = new HashMap<>();
+        for(int i = 0; i < inorder.length; i++){
+            inorderIndex.put(inorder[i], i);
+        }
+        int[] preIndex = {0};
+        return createTree(preorder, inorderIndex, preIndex, 0, inorder.length-1);
     }
     
-    private Node createTree(int inorder[],int preorder[], int start, int end){
+    private Node createTree(int[] preorder, Map<Integer, Integer> inorderIndex, int[] preIndex, int start, int end){
         if(start > end){
             return null;
         }
-        int i;
-        for(i=start; i <= end; i++){
-            if(preorder[index] == inorder[i]){
-                break;
-            }
-        }
-        Node node = Node.newNode(preorder[index]);
-        index++;
-        node.left = createTree(inorder,preorder,start,i-1);
-        node.right = createTree(inorder,preorder,i+1,end);
+        int rootValue = preorder[preIndex[0]++];
+        int i = inorderIndex.get(rootValue);
+        Node node = Node.newNode(rootValue);
+        node.left = createTree(preorder, inorderIndex, preIndex, start, i-1);
+        node.right = createTree(preorder, inorderIndex, preIndex, i+1, end);
         return node;
     }
 }

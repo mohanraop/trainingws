@@ -41,33 +41,28 @@ class Node{
     }
 }
 
+/**
+ * Shared helpers for the tree package: iterative BST insertion (duplicates go to the left)
+ * and height computation. Both run in O(h) / O(n) time respectively.
+ */
 public class BinaryTree {
     public Node addNode(int data, Node head){
-        Node tempHead = head;
         Node n = Node.newNode(data);
         if(head == null){
-            head = n;
-            return head;
+            return n;
         }
+        Node current = head;
         Node prev = null;
-        while(head != null){
-            prev = head;
-            if(head.data < data){
-                head = head.right;
-            }else{
-                head = head.left;
-            }
+        while(current != null){
+            prev = current;
+            current = current.data < data ? current.right : current.left;
         }
         if(prev.data < data){
             prev.right = n;
         }else{
             prev.left = n;
         }
-        return tempHead;
-    }
-    
-    class IntegerRef{
-        int height;
+        return head;
     }
     
     public int height(Node root){
@@ -79,7 +74,7 @@ public class BinaryTree {
         return Math.max(leftHeight, rightHeight) + 1;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BinaryTree bt = new BinaryTree();
         Node head = null;
         head = bt.addNode(10, head);

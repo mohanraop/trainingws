@@ -22,17 +22,19 @@ public class CountNodesCompleteTree {
         int rh = rightHeight(root.right);
 
         if (lh == rh) {
-            return (1<<lh + 1) - 1;
+            return (1 << (lh + 1)) - 1;
         } else {
             if (lh == rh1) {
-                return 1 + countNodes(root.right) + (1<<lh) - 1;
+                // left subtree is perfect with height lh
+                return countNodes(root.right) + (1 << lh);
             } else {
-                return 1 + countNodes(root.left) + (1<<rh) - 1;
+                // right subtree is perfect with height rh
+                return countNodes(root.left) + (1 << rh);
             }
         }
     }
 
-    int leftHeight(Node root) {
+    private int leftHeight(Node root) {
         int h = 0;
         while (root != null) {
             root = root.left;
@@ -40,7 +42,8 @@ public class CountNodesCompleteTree {
         }
         return h;
     }
-    int rightHeight(Node root) {
+
+    private int rightHeight(Node root) {
         int h = 0;
         while (root != null) {
             root = root.right;

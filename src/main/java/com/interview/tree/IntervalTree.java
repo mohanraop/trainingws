@@ -8,7 +8,10 @@ package com.interview.tree;
  * Keep a max at every node which is max of that subtree.
  * This max is used to decide which direction to move when checking
  * for overlap. When an interval's high is less than max of left side go
- * in that direciton otherwise go in other direction.
+ * in that direction otherwise go in other direction.
+ * Intervals are closed, so [0,7] and [7,9] overlap.
+ *
+ * Insert and overlap search are O(h).
  */
 class InternalNode {
     int low;
@@ -44,7 +47,7 @@ public class IntervalTree {
             root.right = insert(root.right, low, high);
         }
 
-        root.max = Math.max(root.high, high);
+        root.max = Math.max(root.max, high);
         return root;
     }
 
@@ -57,14 +60,14 @@ public class IntervalTree {
             return root;
         }
 
-        if(root.left != null && root.left.max > low) {
+        if(root.left != null && root.left.max >= low) {
             return isOverlap(root.left, low, high);
         } else {
             return isOverlap(root.right, low, high);
         }
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         IntervalTree it = new IntervalTree();
         InternalNode root = null;
         root = it.insert(root, 10, 15);
@@ -76,7 +79,7 @@ public class IntervalTree {
         System.out.println(it.isOverlap(root, 8, 9));
         System.out.println(it.isOverlap(root, 17, 17));
         System.out.println(it.isOverlap(root, 21, 22));
-        System.out.println(it.isOverlap(root, 21, 22));
+        System.out.println(it.isOverlap(root, 7, 9));
         System.out.println(it.isOverlap(root, 12, 18));
         System.out.println(it.isOverlap(root, 24, 26));
     }

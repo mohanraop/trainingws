@@ -1,7 +1,7 @@
 package com.interview.tree;
 
+import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedList;
 
 /**
  * Youtube link - https://youtu.be/nzmtCFNae9k
@@ -12,6 +12,9 @@ import java.util.LinkedList;
  * http://www.geeksforgeeks.org/inorder-tree-traversal-without-recursion/
  * http://www.geeksforgeeks.org/inorder-tree-traversal-without-recursion-and-without-stack/
  * http://www.geeksforgeeks.org/iterative-preorder-traversal/
+ *
+ * Recursive and iterative (explicit stack) inorder/preorder/postorder traversals.
+ * All run in O(n) time and O(h) extra space (O(n) for the two stack postorder).
  */
 public class TreeTraversals {
 
@@ -43,7 +46,7 @@ public class TreeTraversals {
     }
 
     public void inorderItr(Node root){
-        Deque<Node> stack = new LinkedList<Node>();
+        Deque<Node> stack = new ArrayDeque<>();
         Node node = root;
         while(true){
             if(node != null){
@@ -55,14 +58,17 @@ public class TreeTraversals {
                     break;
                 }
                 node = stack.pollFirst();
-                System.out.println(node.data);
+                System.out.print(node.data + " ");
                 node = node.right;
             }
         }
     }
     
     public void preOrderItr(Node root){
-        Deque<Node> stack = new LinkedList<Node>();
+        if(root == null){
+            return;
+        }
+        Deque<Node> stack = new ArrayDeque<>();
         stack.addFirst(root);
         while(!stack.isEmpty()){
             root = stack.pollFirst();
@@ -77,8 +83,11 @@ public class TreeTraversals {
     }
     
     public void postOrderItr(Node root){
-        Deque<Node> stack1 = new LinkedList<Node>();
-        Deque<Node> stack2 = new LinkedList<Node>();
+        if(root == null){
+            return;
+        }
+        Deque<Node> stack1 = new ArrayDeque<>();
+        Deque<Node> stack2 = new ArrayDeque<>();
         stack1.addFirst(root);
         while(!stack1.isEmpty()){
             root = stack1.pollFirst();
@@ -97,7 +106,7 @@ public class TreeTraversals {
     
     public void postOrderItrOneStack(Node root){
         Node current = root;
-        Deque<Node> stack = new LinkedList<>();
+        Deque<Node> stack = new ArrayDeque<>();
         while(current != null || !stack.isEmpty()){
             if(current != null){
                 stack.addFirst(current);
@@ -118,7 +127,7 @@ public class TreeTraversals {
         }
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BinaryTree bt = new BinaryTree();
         Node head = null;
         head = bt.addNode(10, head);
@@ -126,15 +135,22 @@ public class TreeTraversals {
         head = bt.addNode(19, head);
         head = bt.addNode(17, head);
         head = bt.addNode(11, head);
-
         head = bt.addNode(-11, head);
 
-
         TreeTraversals tt = new TreeTraversals();
+        tt.inOrder(head);
+        System.out.println();
+        tt.inorderItr(head);
+        System.out.println();
+        tt.preOrder(head);
+        System.out.println();
+        tt.preOrderItr(head);
+        System.out.println();
         tt.postOrder(head);
         System.out.println();
         tt.postOrderItr(head);
         System.out.println();
         tt.postOrderItrOneStack(head);
+        System.out.println();
     }
 }

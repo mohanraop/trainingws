@@ -1,7 +1,7 @@
 package com.interview.tree;
 
 import java.util.Deque;
-import java.util.LinkedList;
+import java.util.ArrayDeque;
 
 /**
  * Date 04/11/2015
@@ -27,10 +27,14 @@ import java.util.LinkedList;
 public class IsBST {
 
     public boolean isBST(Node root){
-        return isBST(root, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        return isBST(root, Long.MIN_VALUE, Long.MAX_VALUE);
     }
     
-    private boolean isBST(Node root, int min, int max){
+    /**
+     * Valid range for root.data is (min, max]; duplicates are allowed only in the left subtree,
+     * matching {@link BinaryTree#addNode(int, Node)}. Long bounds so Integer.MIN_VALUE/MAX_VALUE data works.
+     */
+    private boolean isBST(Node root, long min, long max){
         if(root == null){
             return true;
         }
@@ -46,11 +50,12 @@ public class IsBST {
             return true;
         }
 
-        Deque<Node> stack = new LinkedList<>();
+        Deque<Node> stack = new ArrayDeque<>();
+        //inorder traversal of a BST must be non-decreasing
         Node node = root;
-        int prev = Integer.MIN_VALUE;
+        long prev = Long.MIN_VALUE;
         int current;
-        while ( true ) {
+        while (true) {
             if (node != null) {
                 stack.addFirst(node);
                 node = node.left;
@@ -70,7 +75,7 @@ public class IsBST {
         return true;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         BinaryTree bt = new BinaryTree();
         Node root = null;
         root = bt.addNode(10, root);
@@ -83,5 +88,7 @@ public class IsBST {
         IsBST isBST = new IsBST();
         assert isBST.isBST(root);
         assert isBST.isBSTIterative(root);
+        System.out.println(isBST.isBST(root) + " " + isBST.isBSTIterative(root));
+        System.out.println(isBST.isBST(Node.newNode(Integer.MIN_VALUE)));
     }
 }
