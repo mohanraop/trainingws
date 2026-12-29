@@ -1,21 +1,18 @@
 package com.boot;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
 
-@SpringBootApplication
+/**
+ * Spring Boot entry point. Component scanning covers {@code com.controller} and {@code com.model}
+ * in addition to this package.
+ * <p>
+ * JSON null-exclusion is configured through {@code spring.jackson.default-property-inclusion}
+ * in application.properties, so Boot's auto-configured JsonMapper is kept intact.
+ */
+@SpringBootApplication(scanBasePackages = {"com.boot", "com.controller", "com.model"})
 public class SpringbootApp {
     public static void main(String[] args) {
-        SpringApplication.run(SpringbootApp.class);
-    }
-
-    @Bean
-    public ObjectMapper objectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-        return objectMapper;
+        SpringApplication.run(SpringbootApp.class, args);
     }
 }

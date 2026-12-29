@@ -1,120 +1,51 @@
 package com.controller;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-import lombok.Data;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.OptionalLong;
 
+import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
+/**
+ * Demonstrates how Jackson 3 treats null and empty {@link Optional} values when serializing.
+ * <p>
+ * Jackson 3 ships java.time and Optional support in jackson-databind itself, so no extra
+ * modules are registered, and dates are written as ISO strings rather than timestamps by default.
+ */
 public class Issue {
 
-    public static void main(String[] args) throws Exception {
-        Model model = new Model();
-        model.setId(OptionalLong.empty());
-        model.setOrder(null);
-        model.setName(Optional.ofNullable(null));
-        model.setType(null);
+    private static final String DATETIME_FORMAT = "dd-MM-yyyy HH:mm";
 
+    static final JsonMapper MAPPER = JsonMapper.builder()
+            .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(NON_NULL))
+            // Empty Optionals are dropped just like nulls.
+            .withConfigOverride(Optional.class,
+                    o -> o.setIncludeAsProperty(JsonInclude.Value.construct(NON_EMPTY, null)))
+            .withConfigOverride(OptionalLong.class,
+                    o -> o.setIncludeAsProperty(JsonInclude.Value.construct(NON_EMPTY, null)))
+            .withConfigOverride(LocalDateTime.class,
+                    o -> o.setFormat(JsonFormat.Value.forPattern(DATETIME_FORMAT)))
+            .build();
 
-        Model1 model1 = new Model1();
-       // model1.setOrder(2l);
-        model1.setType("test");
-        Optional<Model1> m = Optional.of(model1);
-        JavaTimeModule module = new JavaTimeModule();
-        String DATETIME_FORMAT = "dd-MM-yyyy HH:mm";
-        LocalDateTimeSerializer LOCAL_DATETIME_SERIALIZER = new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATETIME_FORMAT));
-        module.addSerializer(LOCAL_DATETIME_SERIALIZER);
-        ObjectMapper mapper =  new ObjectMapper()
-                .configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true)
-                .configure( SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false )
-                .configure( DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false )
-                .setSerializationInclusion(JsonInclude.Include.NON_NULL)
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-                .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .registerModule(new Jdk8Module())
-                .registerModule(module);
-        mapper.configOverride(Optional.class)
-                .setIncludeAsProperty(JsonInclude.Value.construct(JsonInclude.Include.NON_EMPTY, null));
+    public static void main(String[] args) {
+        var model = new Model(OptionalLong.empty(), null, Optional.empty(), null);
+        var model1 = new Model1(null, "test");
 
-        mapper.configOverride(OptionalLong.class)
-                .setIncludeAsProperty(JsonInclude.Value.construct(JsonInclude.Include.NON_EMPTY, null));
-
-       /*
-        ObjectMapper mapper = new ObjectMapper()
-                .registerModule(new Jdk8Module())
-                .setSerializationInclusion(NON_NULL);
-
-
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-                .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .registerModule(module);
-
-
-        mapper.configOverride(Optional.class)
-                .setIncludeAsProperty(JsonInclude.Value.construct(JsonInclude.Include.NON_EMPTY, null));
-
-        mapper.configOverride(OptionalLong.class)
-                .setIncludeAsProperty(JsonInclude.Value.construct(JsonInclude.Include.NON_EMPTY, null));
-                mapper.writeValue(System.out, model); // prints {"id":null,"name":null}
-                */
-
-
-        mapper.writeValue(System.out, m); // prints {"id":null,"name":null}
+        System.out.println(MAPPER.writeValueAsString(model));                // {}
+        System.out.println(MAPPER.writeValueAsString(Optional.of(model1)));  // {"type":"test"}
     }
 
-    @Data
-    static class Model1 {
-        private Long order;
-        private String type;
-    }
-    static class Model {
-        private OptionalLong id;
-        private Long order;
-        private Optional<String> name;
-        private String type;
-
-        public OptionalLong getId() {
-            return id;
-        }
-
-        public void setId(OptionalLong id) {
-            this.id = id;
-        }
-
-        public Long getOrder() {
-            return order;
-        }
-
-        public void setOrder(Long order) {
-            this.order = order;
-        }
-
-        public Optional<String> getName() {
-            return name;
-        }
-
-        public void setName(Optional<String> name) {
-            this.name = name;
-        }
-
-        public String getType() {
-            return type;
-        }
-
-        public void setType(String type) {
-            this.type = type;
-        }
+    record Model1(Long order, String type) {
     }
 
+    record Model(OptionalLong id, Long order, Optional<String> name, String type) {
+    }
 }
