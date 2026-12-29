@@ -10,10 +10,12 @@ package com.interview.misc;
  */
 public class BulbSwitcher {
     public int bulbSwitch(int n) {
-        int count = 0;
-        while (count*count <= n) {
+        // bulb i ends up on iff it has an odd number of divisors, i.e. i is a perfect square,
+        // so the answer is floor(sqrt(n)). long avoids overflow of count * count near Integer.MAX_VALUE.
+        long count = 0;
+        while ((count + 1) * (count + 1) <= n) {
             count++;
         }
-        return count - 1;
+        return (int) count;
     }
 }

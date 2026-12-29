@@ -22,8 +22,14 @@ package com.interview.number;
  */
 public class FactorialOfLargeNumber {
 
-    public int calculate(int result[], int n){
-        assert n >= 0;
+    /**
+     * Stores n! in result, least significant digit first, and returns the number of digits.
+     * Throws ArrayIndexOutOfBoundsException if result is too small.
+     */
+    public int calculate(int[] result, int n){
+        if (n < 0) {
+            throw new IllegalArgumentException("n must be non-negative");
+        }
         result[0] = 1;
         int size = 1;
         for(int i=2; i <= n; i++){
@@ -32,13 +38,11 @@ public class FactorialOfLargeNumber {
         return size;
     }
     
-    private int multiply(int result[], int x, int size){
-        
+    private int multiply(int[] result, int x, int size){
         int carry = 0;
-        int prod = 0;
         int i=0;
         for(; i < size; i++){
-            prod = result[i]*x + carry;
+            int prod = result[i]*x + carry;
             result[i] = prod%10;
             carry = prod/10;
         }
@@ -52,12 +56,14 @@ public class FactorialOfLargeNumber {
         return i;
     }
     
-    public static void main(String args[]){
+    public static void main(String[] args){
         FactorialOfLargeNumber fol = new FactorialOfLargeNumber();
-        int result[] = new int[500];
+        int[] result = new int[500];
         int size = fol.calculate(result, 126);
+        StringBuilder sb = new StringBuilder();
         for(int i=size-1; i >=0; i--){
-            System.out.print(result[i]);
+            sb.append(result[i]);
         }
+        System.out.println(sb);
     }
 }

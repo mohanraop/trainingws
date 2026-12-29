@@ -1,15 +1,15 @@
 package com.interview.misc;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
  * Date 03/21/2016
  * @author mohan rao
  *
- * Insert internal into sorted intervals and merge them.
+ * Insert an interval into a list of sorted, non-overlapping intervals and merge where needed. Intervals ending
+ * before the new one are copied, overlapping ones are merged into a copy of the new interval, and the rest are
+ * copied after it. The input intervals are not modified.
  *
  * Time complexity O(n)
  *
@@ -34,42 +34,37 @@ public class InsertInterval {
 
     public List<Interval> insert(List<Interval> intervals, Interval newInterval) {
         List<Interval> result = new ArrayList<>();
+        Interval merged = new Interval(newInterval.start, newInterval.end);
         boolean alreadyAdded = false;
-        for (int i = 0; i < intervals.size(); i++) {
-            if ((intervals.get(i).end < newInterval.start)) {
-                result.add(intervals.get(i));
-            } else if (intervals.get(i).start > newInterval.end) {
+        for (Interval interval : intervals) {
+            if (interval.end < merged.start) {
+                result.add(interval);
+            } else if (interval.start > merged.end) {
                 if (!alreadyAdded) {
-                    result.add(newInterval);
+                    result.add(merged);
                     alreadyAdded = true;
                 }
-                result.add(intervals.get(i));
+                result.add(interval);
             } else {
-                newInterval.start = Math.min(newInterval.start, intervals.get(i).start);
-                newInterval.end = Math.max(newInterval.end, intervals.get(i).end);
+                // overlapping: grow the merged interval (it is already in the result if it was added)
+                merged.start = Math.min(merged.start, interval.start);
+                merged.end = Math.max(merged.end, interval.end);
                 if (!alreadyAdded) {
-                    result.add(newInterval);
+                    result.add(merged);
                     alreadyAdded = true;
                 }
             }
         }
         if (!alreadyAdded) {
-            result.add(newInterval);
+            result.add(merged);
         }
         return result;
     }
 
-    public static void main(String args[]) {
-        Interval i1 = new Interval(1,3);
-        Interval i2 = new Interval(6,7);
-        Interval i3 = new Interval(9,10);
-        Interval i4 = new Interval(11,12);
-        List<Interval> input = new ArrayList<>();
-        input.add(i1);
-        input.add(i2);
-        input.add(i3);
-        input.add(i4);
+    public static void main(String[] args) {
+        List<Interval> input = List.of(new Interval(1, 3), new Interval(6, 7), new Interval(9, 10), new Interval(11, 12));
         InsertInterval ii = new InsertInterval();
         System.out.println(ii.insert(input, new Interval(13, 15)));
+        System.out.println(ii.insert(input, new Interval(2, 9)));
     }
 }

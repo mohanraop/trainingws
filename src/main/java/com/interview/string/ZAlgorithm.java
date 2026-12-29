@@ -17,8 +17,8 @@ import java.util.List;
  */
 public class ZAlgorithm {
 
-    private int[] calculateZ(char input[]) {
-        int Z[] = new int[input.length];
+    private int[] calculateZ(char[] input) {
+        int[] Z = new int[input.length];
         int left = 0;
         int right = 0;
         for(int k = 1; k < input.length; k++) {
@@ -51,37 +51,33 @@ public class ZAlgorithm {
     /**
      * Returns list of all indices where pattern is found in text.
      */
-    public List<Integer> matchPattern(char text[], char pattern[]) {
-        char newString[] = new char[text.length + pattern.length + 1];
-        int i = 0;
-        for(char ch : pattern) {
-            newString[i] = ch;
-            i++;
-        }
-        newString[i] = '$';
-        i++;
-        for(char ch : text) {
-            newString[i] = ch;
-            i++;
-        }
+    public List<Integer> matchPattern(char[] text, char[] pattern) {
         List<Integer> result = new ArrayList<>();
-        int Z[] = calculateZ(newString);
+        if (pattern.length == 0 || pattern.length > text.length) {
+            return result;
+        }
+        // pattern + separator + text
+        char[] newString = new char[text.length + pattern.length + 1];
+        System.arraycopy(pattern, 0, newString, 0, pattern.length);
+        newString[pattern.length] = '$';
+        System.arraycopy(text, 0, newString, pattern.length + 1, text.length);
 
-        for(i = 0; i < Z.length ; i++) {
-            if(Z[i] == pattern.length) {
+        int[] Z = calculateZ(newString);
+        // Only look at positions inside the text. Use >= because if the text or pattern contain the separator
+        // character a Z value can extend past the pattern length.
+        for (int i = pattern.length + 1; i < Z.length; i++) {
+            if (Z[i] >= pattern.length) {
                 result.add(i - pattern.length - 1);
             }
         }
         return result;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         String text = "aaabcxyzaaaabczaaczabbaaaaaabc";
         String pattern = "aaabc";
         ZAlgorithm zAlgorithm = new ZAlgorithm();
         List<Integer> result = zAlgorithm.matchPattern(text.toCharArray(), pattern.toCharArray());
         result.forEach(System.out::println);
     }
-
-
 }

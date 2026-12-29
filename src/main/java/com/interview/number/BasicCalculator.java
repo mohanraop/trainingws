@@ -1,6 +1,7 @@
 package com.interview.number;
 
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /**
  * Date 10/11/2016
@@ -17,7 +18,7 @@ import java.util.Stack;
  */
 public class BasicCalculator {
     public int calculate(String s) {
-        Stack<Integer> operand = new Stack<>();
+        Deque<Integer> operand = new ArrayDeque<>();
         int current = 0;
         char prevOperator = '+';
         for (int i = 0; i < s.length(); i++) {
@@ -28,22 +29,21 @@ public class BasicCalculator {
             //if its not a digit or space then go in this block.
             //also if it is last character then go in this block and finish up last operation.
             if (i == s.length() - 1 || (ch != ' ' && !Character.isDigit(ch))) {
-                if (prevOperator == '+') {
-                    operand.push(current);
-                } else if (prevOperator == '-') {
-                    operand.push(-current);
-                } else if (prevOperator == '/') {
-                    operand.push(operand.pop() / current);
-                } else {
-                    operand.push(operand.pop() * current);
+                // + and - are deferred by pushing the signed operand, * and / are applied immediately
+                switch (prevOperator) {
+                    case '+' -> operand.push(current);
+                    case '-' -> operand.push(-current);
+                    case '*' -> operand.push(operand.pop() * current);
+                    case '/' -> operand.push(operand.pop() / current);
+                    default -> throw new IllegalArgumentException("Unknown operator " + prevOperator);
                 }
                 prevOperator = ch;
                 current = 0;
             }
         }
         int result = 0;
-        while (!operand.isEmpty()) {
-            result += operand.pop();
+        for (int value : operand) {
+            result += value;
         }
         return result;
     }

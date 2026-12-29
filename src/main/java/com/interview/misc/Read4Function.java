@@ -6,7 +6,9 @@ import java.util.Arrays;
  * Date 03/26/2016
  * @author mohan rao
  * 
- * Given a reader which only reads 4 bytes implement a Reader which can read bytes of give size.
+ * Given a reader which only reads 4 characters at a time, implement read(buf, n) which may be called multiple
+ * times. Characters read by read4 but not consumed by a call are kept in a small circular buffer for the next call.
+ * Time complexity O(n) per call, space complexity O(1).
  *
  * Reference
  * Read N Characters Given Read4 II
@@ -25,15 +27,15 @@ class Read4 {
 
 public class Read4Function extends Read4{
 
-    class Queue {
-        int start;
-        int end;
-        int count;
-        char[] data;
-        int size;
+    /** Fixed capacity circular buffer of characters. */
+    private static final class Queue {
+        private final char[] data;
+        private int head; // next position to poll
+        private int tail; // next position to offer
+        private int count;
+
         Queue(int size) {
             data = new char[size];
-            this.size = size;
         }
 
         boolean isEmpty() {
@@ -41,14 +43,14 @@ public class Read4Function extends Read4{
         }
 
         void offer(char b) {
-            data[start] = b;
-            start = (start + 1)%size;
+            data[tail] = b;
+            tail = (tail + 1) % data.length;
             count++;
         }
 
         char poll() {
-            char d = data[end];
-            end = (end + 1)%size;
+            char d = data[head];
+            head = (head + 1) % data.length;
             count--;
             return d;
         }
@@ -68,11 +70,10 @@ public class Read4Function extends Read4{
         if (r == n) {
             return r;
         }
-        int index = 0;
-        int readSize = 0;
-        char[] input = null;
+        int index;
+        int readSize;
+        char[] input = new char[4];
         do {
-            input = new char[4];
             readSize = read4(input);
             index = 0;
             while(r < n && index < readSize) {
@@ -86,7 +87,7 @@ public class Read4Function extends Read4{
         return r;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Read4Function rf = new Read4Function();
         char[] buff = new char[10];
         int size = rf.read(buff, 2);

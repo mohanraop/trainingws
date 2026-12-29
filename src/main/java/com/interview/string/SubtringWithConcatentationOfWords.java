@@ -6,15 +6,25 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * Find all starting indices of substrings of s that are a concatenation of every word in words exactly once
+ * (all words have the same length). For every start index, greedily consume words while their counts allow.
+ * <p>
+ * Time complexity O(n * w * len) for n = |s|, w words of length len.
+ * <p>
  * References
  * https://leetcode.com/problems/substring-with-concatenation-of-all-words/
  */
 public class SubtringWithConcatentationOfWords {
     public List<Integer> findSubstring(String s, String[] words) {
+        List<Integer> output = new ArrayList<>();
+        if (s == null || words == null || words.length == 0) {
+            return output;
+        }
         Map<String, Integer> actual = new HashMap<>();
         Map<String, Integer> used = new HashMap<>();
-        set(actual, words);
-        List<Integer> output = new ArrayList<>();
+        for (String word : words) {
+            actual.merge(word, 1, Integer::sum);
+        }
         int len = words[0].length();
         int count = words.length;
         int k = words.length * len;
@@ -29,11 +39,8 @@ public class SubtringWithConcatentationOfWords {
                 String sub = s.substring(j, j + len);
                 Integer actualCount = actual.get(sub);
                 if (actualCount != null) {
-                    Integer usedCount = used.get(sub);
-                    if ( usedCount == null) {
-                        usedCount = 0;
-                    }
-                    if ( actualCount > usedCount) {
+                    int usedCount = used.getOrDefault(sub, 0);
+                    if (actualCount > usedCount) {
                         j = j + len;
                         currentCount++;
                         used.put(sub, usedCount + 1);
@@ -43,7 +50,7 @@ public class SubtringWithConcatentationOfWords {
                 } else {
                     break;
                 }
-                if ( currentCount == count) {
+                if (currentCount == count) {
                     break;
                 }
             }
@@ -53,15 +60,5 @@ public class SubtringWithConcatentationOfWords {
             }
         }
         return output;
-    }
-
-    private void set(Map<String, Integer> actual, String[] words) {
-        for (String word : words) {
-            if (actual.containsKey(word)) {
-                actual.put(word,  actual.get(word) + 1);
-            } else {
-                actual.put(word, 1);
-            }
-        }
     }
 }

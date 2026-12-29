@@ -1,43 +1,38 @@
 package com.interview.string;
 
+/**
+ * Find the 1-based lexicographic rank of a string among all permutations of its characters.
+ * All characters are assumed to be distinct.
+ * <p>
+ * rank = 1 + sum over i of (number of smaller characters to the right of i) * (n - i - 1)!
+ * <p>
+ * Time complexity O(n^2) (an order-statistic tree would make counting O(log n)), space complexity O(1).
+ * The result must fit in an int, which limits inputs to roughly 12 characters.
+ */
 public class LexicographicRankInPermutation {
 
-    //you can create a AVL tree to efficiently find total
-    //number of smaller characters.
-    //You can keep size of subtree at root and keep moving left or right
-    //depending on the character you looking for
-    private int findNumberOfSmallerCharactersOnRight(int index,char []str){
-        int count=0;
-        for(int i=index+1; i < str.length; i++){
-            if(str[i] < str[index]){
+    private int findNumberOfSmallerCharactersOnRight(int index, char[] str) {
+        int count = 0;
+        for (int i = index + 1; i < str.length; i++) {
+            if (str[i] < str[index]) {
                 count++;
             }
         }
         return count;
     }
-    
-    private int factorial(int n){
-        int fact = 1;
-        for(int i =1; i <=n; i++){
-            fact = i*fact;
+
+    public int rank(char[] str) {
+        long rank = 0;
+        long factorial = 1; // (n - i - 1)!, built up from the right
+        for (int i = str.length - 1; i >= 0; i--) {
+            rank += factorial * findNumberOfSmallerCharactersOnRight(i, str);
+            factorial *= str.length - i;
         }
-        return fact;
+        return Math.toIntExact(rank + 1);
     }
-    
-    public int rank(char []str){
-        
-        int rank =0;
-        for(int i=0; i < str.length;i++){
-            int num = findNumberOfSmallerCharactersOnRight(i, str);
-            rank += factorial(str.length -i-1)*num;
-        }
-        return rank+1;
-        
-    }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         LexicographicRankInPermutation lrp = new LexicographicRankInPermutation();
-        int rank = lrp.rank("STRING".toCharArray());
-        System.out.println(rank);
+        System.out.println(lrp.rank("STRING".toCharArray())); // 598
     }
 }

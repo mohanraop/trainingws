@@ -1,75 +1,48 @@
 package com.interview.string;
 
 /**
-.Given an input string S write a function which returns true if it satisfies S = nT. Basically you have to find if a given string can be represented from a substring by iterating it �n� times. n >= 2
-An example would suffice 
-Function should return true if
-1) S = abab
-2) S = abcdabcd
-3) S = abcabcabc
-4) S = zzxzzxzzx
-
-Function should return false if
-1) S = abac
-2) S = abcdabbd
-3) S = abcabcefg
-4) S = zzxzzyzzx
+ * Given an input string S, return true if S = nT, i.e. S is some substring T repeated n >= 2 times.
+ * <p>
+ * Returns true for: abab, abcdabcd, abcabcabc, zzxzzxzzx.
+ * Returns false for: abac, abcdabbd, abcabcefg, zzxzzyzzx.
+ * <p>
+ * Solution: build the KMP failure function. If the longest proper prefix which is also a suffix of S has
+ * length {@code lps}, the smallest period of S is {@code n - lps}. S is a repetition iff {@code lps > 0}
+ * and the period divides n.
+ * <p>
+ * Time complexity O(n), space complexity O(n).
  */
 public class NTMatch {
 
-    public boolean match(char str[]){
-        int kmp[] = buildKMP(str);
-        int index = kmp[str.length-1];
-        //reason end is this rather than index+1 because
-        //if our string was ababab for KMP we would have index as 4 at str.length-1 and we
-        //want end to be 1 rather than 5
-        int end = str.length - index-1;
-        if(end >= str.length/2){
+    public boolean match(char[] str) {
+        if (str.length < 2) {
             return false;
         }
-        int j = end+1;
-        int i = 0;
-        while(j < str.length){
-            if(str[i] != str[j]){
-                return false;
-            }
-            i = (i+1)%(end+1);
-            j++;
-        }
-        
-        if(i == 0){
-            return true;
-        }
-        return false;
+        int[] kmp = buildKMP(str);
+        int lps = kmp[str.length - 1];
+        int period = str.length - lps;
+        return lps > 0 && str.length % period == 0;
     }
-    
-    private int[] buildKMP(char str[]){
 
-        int result[] = new int[str.length];
-        
-        int i =1;
-        result[0] = 0;
-        int len =0;
-        while(i < str.length){
-            if(str[i] == str[len]){
-                len++;
-                result[i] = len;
-                i++;
-            }else{
-                if(len != 0){
-                    len = result[len-1];
-                }else{
-                    len =0;
-                    result[i] = 0;
-                    i++;
-                }
+    private int[] buildKMP(char[] str) {
+        int[] result = new int[str.length];
+        int len = 0;
+        int i = 1;
+        while (i < str.length) {
+            if (str[i] == str[len]) {
+                result[i++] = ++len;
+            } else if (len != 0) {
+                len = result[len - 1];
+            } else {
+                result[i++] = 0;
             }
         }
         return result;
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         NTMatch ntMatch = new NTMatch();
-        System.out.println(ntMatch.match("bababababa".toCharArray()));
+        System.out.println(ntMatch.match("bababababa".toCharArray())); // true
+        System.out.println(ntMatch.match("abcabcefg".toCharArray()));  // false
     }
 }

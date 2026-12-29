@@ -1,72 +1,63 @@
 package com.interview.misc;
 
-class Cordinate{
-    int x;
-    int y;
+record Cordinate(int x, int y) {
 }
 
 /**
- * Given four points in any order determine if they form a square
+ * Given four points in any order determine if they form a square.
+ * <p>
+ * From the first point, two of the other three points must be at the same (non-zero) distance len and the
+ * third, the opposite corner, at distance 2 * len (squared distances). The opposite corner must also be at
+ * distance len from the two side points, and the two side points must be a diagonal apart.
+ * <p>
  * Test cases
  * Less than or more than 4 points in input
- * Points could be in any quadrants e.it neg and pos allowed
+ * Points could be in any quadrants e.g. neg and pos allowed
+ * Duplicate points
  */
 public class FourPointsFormSquare {
 
-    public boolean isSquare(Cordinate[] cordinates){
+    public boolean isSquare(Cordinate[] cordinates) {
+        if (cordinates == null || cordinates.length != 4) {
+            return false;
+        }
         Cordinate startPoint = cordinates[0];
-        int a1 = distanceSquare(startPoint, cordinates[1]);
-        int a2 = distanceSquare(startPoint, cordinates[2]);
-        int a3 = distanceSquare(startPoint, cordinates[3]);
-        
-        
-        if(a1 == a2){ //then 0,3 is diagonal
-            return compare(cordinates[3],cordinates[1],cordinates[2],a1,a3);
-        }else if(a1 == a3){
-            return compare(cordinates[2],cordinates[1],cordinates[3],a1,a2);
-        }else if(a2 == a3){
-            return compare(cordinates[1],cordinates[2],cordinates[3],a2,a1);
-        }else{
+        long a1 = distanceSquare(startPoint, cordinates[1]);
+        long a2 = distanceSquare(startPoint, cordinates[2]);
+        long a3 = distanceSquare(startPoint, cordinates[3]);
+
+        if (a1 == a2) { //then 0,3 is diagonal
+            return compare(cordinates[3], cordinates[1], cordinates[2], a1, a3);
+        } else if (a1 == a3) {
+            return compare(cordinates[2], cordinates[1], cordinates[3], a1, a2);
+        } else if (a2 == a3) {
+            return compare(cordinates[1], cordinates[2], cordinates[3], a2, a1);
+        } else {
             return false;
         }
     }
-    
-    private boolean compare(Cordinate startPoint, Cordinate point1, Cordinate point2,int len, int diag){
-        if(2*len != diag){
-            return false;
-        }
-        int a1 = distanceSquare(startPoint,point1);
-        int a2 = distanceSquare(startPoint,point2);
-        if(a1 != len || a2 != len){
-            return false;
-        }
-        return true;
+
+    private boolean compare(Cordinate opposite, Cordinate point1, Cordinate point2, long len, long diag) {
+        return len > 0
+                && 2 * len == diag
+                && distanceSquare(opposite, point1) == len
+                && distanceSquare(opposite, point2) == len
+                && distanceSquare(point1, point2) == diag;
     }
-    
-    private int distanceSquare(Cordinate c1, Cordinate c2){
-        return (int)(Math.pow(Math.abs(c1.x - c2.x) ,2) +
-                Math.pow(Math.abs(c1.y-c2.y), 2));
+
+    private long distanceSquare(Cordinate c1, Cordinate c2) {
+        long dx = (long) c1.x() - c2.x();
+        long dy = (long) c1.y() - c2.y();
+        return dx * dx + dy * dy;
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         FourPointsFormSquare fpf = new FourPointsFormSquare();
-        Cordinate c1 = new Cordinate();
-        c1.x = 2;
-        c1.y = 2;
-        Cordinate c2 = new Cordinate();
-        c2.x = 6;
-        c2.y = 2;
-        Cordinate c3 = new Cordinate();
-        c3.x = 2;
-        c3.y = -2;
-        Cordinate c4 = new Cordinate();
-        c4.x = 6;
-        c4.y = -2;
-        Cordinate[] c = new Cordinate[4];
-        c[0] = c1;
-        c[1] = c2;
-        c[2] = c3;
-        c[3] = c4;
-        System.out.println(fpf.isSquare(c));
+        Cordinate[] square = {new Cordinate(2, 2), new Cordinate(6, 2), new Cordinate(2, -2), new Cordinate(6, -2)};
+        System.out.println(fpf.isSquare(square)); // true
+        Cordinate[] samePoint = {new Cordinate(1, 1), new Cordinate(1, 1), new Cordinate(1, 1), new Cordinate(1, 1)};
+        System.out.println(fpf.isSquare(samePoint)); // false
+        Cordinate[] duplicate = {new Cordinate(0, 0), new Cordinate(1, 1), new Cordinate(1, 1), new Cordinate(2, 0)};
+        System.out.println(fpf.isSquare(duplicate)); // false
     }
 }

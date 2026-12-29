@@ -1,13 +1,27 @@
 package com.interview.string;
 
 /**
- * https://leetcode.com/discuss/questions/oj/multiply-strings
+ * Multiply two non-negative integers given as decimal strings.
+ * <p>
+ * Divide and conquer: split each number in half, multiply the four half-products recursively, shift them by
+ * appending zeros and add them up. Note this splits into four sub-problems, so it is O(n * m) like
+ * school-book multiplication (Karatsuba would use three).
+ * <p>
+ * https://leetcode.com/problems/multiply-strings/
  */
 public class MultiplyStrings {
 
     public String multiply(String num1, String num2) {
         String output = multiply(num1, num2, 0, num1.length() - 1, 0, num2.length() - 1);
-        return output;
+        return stripLeadingZeros(output);
+    }
+
+    private String stripLeadingZeros(String num) {
+        int i = 0;
+        while (i < num.length() - 1 && num.charAt(i) == '0') {
+            i++;
+        }
+        return num.substring(i);
     }
 
     private String multiply(String num1, String num2, int start1, int end1, int start2, int end2) {
@@ -50,7 +64,7 @@ public class MultiplyStrings {
             return "0";
         }
         int carry = 0;
-        StringBuffer stringBuffer = new StringBuffer();
+        StringBuilder stringBuffer = new StringBuilder();
         for (int i = larger.length() - 1; i >= 0; i--) {
             int r1 = larger.charAt(i) - '0';
             int r = r1 * r2 + carry;
@@ -63,19 +77,15 @@ public class MultiplyStrings {
         return stringBuffer.reverse().toString();
     }
 
-    private String append0s(String v1, int count ) {
-        StringBuffer buff = new StringBuffer(v1);
-        for (int i = 0; i < count; i++) {
-            buff.append("0");
-        }
-        return buff.toString();
+    private String append0s(String v1, int count) {
+        return v1 + "0".repeat(count);
     }
 
     public String add(char[] num1,char[] num2){
         int index1 = num1.length -1;
         int index2 = num2.length -1;
         int carry = 0;
-        StringBuffer buffer = new StringBuffer();
+        StringBuilder buffer = new StringBuilder();
         while(index1 >= 0 && index2 >= 0){
             int r1 = num1[index1] - '0';
             int r2 = num2[index2] - '0';
@@ -105,8 +115,8 @@ public class MultiplyStrings {
         return buffer.reverse().toString();
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         MultiplyStrings ms = new MultiplyStrings();
-        System.out.print(ms.multiply("6752716719037375654442652725945722915786612669126862029212","2840271321219335147"));
+        System.out.println(ms.multiply("6752716719037375654442652725945722915786612669126862029212","2840271321219335147"));
     }
 }

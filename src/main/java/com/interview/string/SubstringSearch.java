@@ -7,6 +7,7 @@ package com.interview.string;
  * Do pattern matching using KMP algorithm
  * 
  * Runtime complexity - O(m + n) where m is length of text and n is length of pattern
+ * (the naive hasSubstring is O(m * n))
  * Space complexity - O(n)
  */
 public class SubstringSearch {
@@ -28,10 +29,7 @@ public class SubstringSearch {
                 i = k;
             }
         }
-        if(j == pattern.length){
-            return true;
-        }
-        return false;
+        return j == pattern.length;
     }
     
     /**
@@ -78,13 +76,10 @@ public class SubstringSearch {
                 }
             }
         }
-        if(j == pattern.length){
-            return true;
-        }
-        return false;
+        return j == pattern.length;
     }
-        
-    public static void main(String args[]){
+
+    public static void main(String[] args){
         
         String str = "abcxabcdabcdabcy";
         String subString = "abcdabcy";

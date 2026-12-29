@@ -1,7 +1,6 @@
 package com.interview.misc;
 
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Date 10/26/2016
@@ -12,49 +11,41 @@ import java.util.TreeMap;
  * between nums[i] and nums[j] is at most t and the difference between i and j is at most k.
  *
  * Solution
- * Keep a tree map of num and its count. For every new number check if any number exists in map between
- * num - t and num + t. If yes than return true. If no then add this number to the tree map. Also if tree map
- * becomes of size k then drop the num[i - k] number from the tree map.
+ * Keep a sorted set (tree) of the last k numbers. For every new number check if the set has a number in
+ * [num - t, num + t] using ceiling(). If yes return true, otherwise add the number and drop nums[i - k] so the
+ * window stays at k numbers. Values are widened to long so num - t and num + t cannot overflow. All values in
+ * the window are distinct, since a duplicate (difference 0 <= t) would already have returned true.
  *
  * Time complexity O(nlogk)
+ * Space complexity O(k)
  *
  * https://leetcode.com/problems/contains-duplicate-iii/
  */
 public class ContainsNumberWithinKDistance {
 
     public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
-        if (nums.length == 0 || k == 0) {
+        if (nums.length < 2 || k <= 0 || t < 0) {
             return false;
         }
-        TreeMap<Integer, Integer> map = new TreeMap<>();
+        TreeSet<Long> window = new TreeSet<>();
         for (int i = 0; i < nums.length; i++) {
-            int lowerEntry = nums[i] - t - 1;
-            int higherEntry = nums[i] + t + 1;
-            Map.Entry<Integer, Integer> higher = map.lowerEntry(higherEntry);
-            if (higher != null && higher.getKey() >= nums[i]) {
+            long num = nums[i];
+            Long candidate = window.ceiling(num - t);
+            if (candidate != null && candidate <= num + t) {
                 return true;
             }
-            Map.Entry<Integer, Integer> lower = map.higherEntry(lowerEntry);
-            if (lower != null && lower.getKey() <= nums[i]) {
-                return true;
+            window.add(num);
+            if (i >= k) {
+                window.remove((long) nums[i - k]);
             }
-            if (map.size() == k) {
-                map.compute(nums[i - k], (key, val) -> {
-                    if (val == 1) {
-                        return null;
-                    } else {
-                        return val - 1;
-                    }
-                });
-            }
-            map.compute(nums[i], (key, val) -> {
-                if (val == null) {
-                    return 1;
-                } else {
-                    return val + 1;
-                }
-            });
         }
         return false;
+    }
+
+    public static void main(String[] args) {
+        ContainsNumberWithinKDistance c = new ContainsNumberWithinKDistance();
+        System.out.println(c.containsNearbyAlmostDuplicate(new int[]{1, 5, 9, 1, 5, 9}, 2, 3));                    // false
+        System.out.println(c.containsNearbyAlmostDuplicate(new int[]{1, 2, 3, 1}, 3, 0));                          // true
+        System.out.println(c.containsNearbyAlmostDuplicate(new int[]{-1, Integer.MAX_VALUE}, 1, Integer.MAX_VALUE)); // false
     }
 }

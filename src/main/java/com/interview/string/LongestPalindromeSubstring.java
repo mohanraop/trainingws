@@ -4,7 +4,8 @@ package com.interview.string;
  * Date 07/29/2015
  * @author mohan rao
  *
- * Given a string find longest palindromic substring in this string.
+ * Given a string find the length of the longest palindromic substring in this string.
+ * Three approaches: expand around center O(n^2), dynamic programming O(n^2) and Manacher's algorithm O(n).
  *
  * References
  * http://www.geeksforgeeks.org/longest-palindrome-substring-set-1/
@@ -15,34 +16,24 @@ package com.interview.string;
  */
 public class LongestPalindromeSubstring {
 
-    public int longestPalindromeSubstringEasy(char arr[]) {
-
-        int longest_substring = 1;
+    /**
+     * Expand around every center (both odd and even length). Time O(n^2), space O(1).
+     */
+    public int longestPalindromeSubstringEasy(char[] arr) {
+        int longest = 0;
         for (int i = 0; i < arr.length; i++) {
-
-            int x, y;
-            int palindrome;
-            x = i;
-            y = i + 1;
-            palindrome = 0;
-            while (x >= 0 && y < arr.length && arr[x] == arr[y]) {
-                x--;
-                y++;
-                palindrome += 2;
-            }
-            longest_substring = Math.max(longest_substring, palindrome);
-            
-            x = i - 1;
-            y = i + 1;
-            palindrome = 1;
-            while (x >= 0 && y < arr.length && arr[x] == arr[y]) {
-                x--;
-                y++;
-                palindrome += 2;
-            }
-            longest_substring = Math.max(longest_substring, palindrome);
+            longest = Math.max(longest, expand(arr, i, i));     // odd length, centered at i
+            longest = Math.max(longest, expand(arr, i, i + 1)); // even length, centered between i and i + 1
         }
-        return longest_substring;
+        return longest;
+    }
+
+    private int expand(char[] arr, int x, int y) {
+        while (x >= 0 && y < arr.length && arr[x] == arr[y]) {
+            x--;
+            y++;
+        }
+        return y - x - 1;
     }
 
     /**
@@ -57,11 +48,11 @@ public class LongestPalindromeSubstring {
      *
      * To handle even size palindromes replace input string with one containing $ between every input character and in start and end.
      */
-    public int longestPalindromicSubstringLinear(char input[]) {
+    public int longestPalindromicSubstringLinear(char[] input) {
         int index = 0;
         //preprocess the input to convert it into type abc -> $a$b$c$ to handle even length case.
         //Total size will be 2*n + 1 of this new array.
-        char newInput[] = new char[2*input.length + 1];
+        char[] newInput = new char[2*input.length + 1];
         for(int i=0; i < newInput.length; i++) {
             if(i % 2 != 0) {
                 newInput[i] = input[index++];
@@ -71,7 +62,7 @@ public class LongestPalindromeSubstring {
         }
 
         //create temporary array for holding largest palindrome at every point. There are 2*n + 1 such points.
-        int T[] = new int[newInput.length];
+        int[] T = new int[newInput.length];
         int start = 0;
         int end = 0;
         //here i is the center.
@@ -109,56 +100,39 @@ public class LongestPalindromeSubstring {
             start = i - T[i]/2;
         }
 
-        //find the max palindrome in T and return it.
-        int max = Integer.MIN_VALUE;
-        for(int i = 0; i < T.length; i++) {
-            int val;
-      /*      if(i%2 == 0) {
-                val = (T[i] -1)/2;
-            } else {
-                val = T[i]/2;
-            }*/
-            val = T[i]/2;
-            if(max < val) {
-                max = val;
-            }
+        //find the max palindrome in T. T[i]/2 is the palindrome length in terms of the original input.
+        int max = 0;
+        for (int t : T) {
+            max = Math.max(max, t / 2);
         }
         return max;
     }
 
-    public int longestPalindromeDynamic(char []str){
-        boolean T[][] = new boolean[str.length][str.length];
-        
-        for(int i=0; i < T.length; i++){
+    /**
+     * Dynamic programming: T[i][j] is true if str[i..j] is a palindrome. Time O(n^2), space O(n^2).
+     */
+    public int longestPalindromeDynamic(char[] str) {
+        if (str.length == 0) {
+            return 0;
+        }
+        boolean[][] T = new boolean[str.length][str.length];
+        for (int i = 0; i < T.length; i++) {
             T[i][i] = true;
         }
-        
         int max = 1;
-        for(int l = 2; l <= str.length; l++){
-            int len = 0;
-            for(int i=0; i < str.length-l+1; i++){
-                int j = i + l-1;
-                len = 0;
-                if(l == 2){
-                    if(str[i] == str[j]){
-                        T[i][j] = true;
-                        len = 2;
-                    }
-                }else{
-                    if(str[i] == str[j] && T[i+1][j-1]){
-                        T[i][j] = true;
-                        len = j -i + 1;
-                    }
-                }
-                if(len > max){
-                    max = len;
+        for (int l = 2; l <= str.length; l++) {
+            for (int i = 0; i + l <= str.length; i++) {
+                int j = i + l - 1;
+                if (str[i] == str[j] && (l == 2 || T[i + 1][j - 1])) {
+                    T[i][j] = true;
+                    max = l;
                 }
             }
         }
         return max;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         LongestPalindromeSubstring lps = new LongestPalindromeSubstring();
         System.out.println(lps.longestPalindromicSubstringLinear("abba".toCharArray()));
         System.out.println(lps.longestPalindromicSubstringLinear("abbababba".toCharArray()));

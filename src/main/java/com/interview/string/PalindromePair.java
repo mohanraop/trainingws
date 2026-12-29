@@ -1,6 +1,9 @@
 package com.interview.string;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Given a list of unique words. Find all pairs of distinct indices (i, j) in the given list,
@@ -12,7 +15,7 @@ import java.util.*;
  * and reverse of second substring is in map means you can form a palindrome by combing this word with the word
  * in the map.
  *
- * Time complexity is O(n*k*k)
+ * Time complexity is O(n*k*k) where k is the maximum word length
  *
  * Reference
  * https://leetcode.com/problems/palindrome-pairs/
@@ -21,7 +24,7 @@ public class PalindromePair {
 
     public List<List<Integer>> palindromePairs(String[] words) {
         if (words == null || words.length < 2) {
-            return Collections.EMPTY_LIST;
+            return new ArrayList<>();
         }
         Map<String, Integer> wordMap = new HashMap<>();
         List<List<Integer>> result = new ArrayList<>();
@@ -35,25 +38,28 @@ public class PalindromePair {
                 String str1 = words[i].substring(0, j + 1);
                 String str2 = words[i].substring(j + 1, words[i].length());
                 if (isPalindrome(str2)) {
-                    String revStr1 = new StringBuilder(str1).reverse().toString();
-                    Integer index = wordMap.get(revStr1);
+                    Integer index = wordMap.get(reverse(str1));
                     if (index != null) {
-                        createList(i, wordMap.get(revStr1), result);
+                        createList(i, index, result);
                     }
                 }
                 if (isPalindrome(str1)) {
-                    String revStr2 = new StringBuilder(str2).reverse().toString();
-                    Integer index = wordMap.get(revStr2);
+                    Integer index = wordMap.get(reverse(str2));
                     if (index != null) {
-                        createList(wordMap.get(revStr2), i, result);
-                        if (revStr2.equals("")) {
-                            createList(i, wordMap.get(revStr2), result);
+                        createList(index, i, result);
+                        // an empty word pairs with a palindromic word in both orders
+                        if (str2.isEmpty()) {
+                            createList(i, index, result);
                         }
                     }
                 }
             }
         }
         return result;
+    }
+
+    private static String reverse(String str) {
+        return new StringBuilder(str).reverse().toString();
     }
 
     private boolean isPalindrome(String word) {
@@ -73,13 +79,10 @@ public class PalindromePair {
         if (i1 == i2) {
             return;
         }
-        List<Integer> r = new ArrayList<>();
-        r.add(i1);
-        r.add(i2);
-        result.add(r);
+        result.add(List.of(i1, i2));
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         PalindromePair palindromePair = new PalindromePair();
         String[] words = {"bat", "tab"};
         List<List<Integer>> result = palindromePair.palindromePairs(words);

@@ -7,10 +7,13 @@ package com.interview.number;
  * A strobogrammatic number is a number that looks the same when rotated 180 degrees (looked at upside down).
  * Write a function to count the total strobogrammatic numbers that exist in the range of low <= num <= high.
  *
+ * Solution: for every length between low and high, build all strobogrammatic numbers from the outside in and
+ * count those within range (only numbers with the same length as low or high need comparing).
+ *
  * https://leetcode.com/problems/strobogrammatic-number-iii/
  */
 public class AllStrobogrammaticNumber {
-    private static char[][] pairs = {{'6', '9'}, {'9', '6'}, {'0', '0'}, {'1', '1'}, {'8', '8'}};
+    private static final char[][] PAIRS = {{'6', '9'}, {'9', '6'}, {'0', '0'}, {'1', '1'}, {'8', '8'}};
 
     public int strobogrammaticInRange(String low, String high) {
         int count = 0;
@@ -32,7 +35,7 @@ public class AllStrobogrammaticNumber {
 
         int count = 0;
 
-        for (char[] pair : pairs) {
+        for (char[] pair : PAIRS) {
             result[left] = pair[0];
             result[right] = pair[1];
             //number should not start with 0 if its length is greater than 0

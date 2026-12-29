@@ -7,14 +7,19 @@ package com.interview.number;
  */
 public class NBy2PairSumToK {
 
-    //assuming input is from 1 to n. If input can contain 0 special logic will be needed
-    //to handle that.
-    public boolean pair(int input[],int k){
-        int count[] = new int[k];
-        for(int i=0; i < input.length; i++){
-            count[input[i]%k]++;
+    /**
+     * Count numbers by remainder mod k: remainder r must pair with remainder k - r, so their counts must be
+     * equal, and remainders 0 and k/2 must occur an even number of times. Time O(n + k), space O(k).
+     */
+    public boolean pair(int[] input,int k){
+        if (input.length % 2 != 0) {
+            return false;
         }
-        
+        int[] count = new int[k];
+        for (int value : input) {
+            count[Math.floorMod(value, k)]++; // floorMod keeps the remainder non-negative for negative values
+        }
+
         if(count[0]%2 != 0){
             return false;
         }
@@ -23,7 +28,7 @@ public class NBy2PairSumToK {
                 return false;
             }
         }
-        for(int i=1; i <= k/2; i++){
+        for(int i=1; i < k - i; i++){
             if(count[i] != count[k-i]){
                 return false;
             }
@@ -31,8 +36,8 @@ public class NBy2PairSumToK {
         return true;
     }
     
-    public static void main(String args[]){
-        int input[] = {5,7,6,8,2,6,10,4};
+    public static void main(String[] args){
+        int[] input = {5,7,6,8,2,6,10,4};
         NBy2PairSumToK nb = new NBy2PairSumToK();
         System.out.println(nb.pair(input, 6));
     }

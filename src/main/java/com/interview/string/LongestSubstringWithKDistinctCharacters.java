@@ -12,13 +12,17 @@ import java.util.Map;
  * T is "ece" which its length is 3.
  *
  * Time complexity O(n)
- * Space complexity O(n)
+ * Space complexity O(k) for the map version, O(256) for the array version
  *
  * https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/
  */
 public class LongestSubstringWithKDistinctCharacters {
+    /**
+     * Sliding window with a count array. Assumes characters are in the range 0..255 (extended ASCII);
+     * use {@link #lengthOfLongestSubstringKDistinctUsingMap(String, int)} for arbitrary characters.
+     */
     public int lengthOfLongestSubstringKDistinct(String s, int k) {
-        if (k == 0 || s.length() == 0) {
+        if (k <= 0 || s.isEmpty()) {
             return 0;
         }
         int[] ascii = new int[256];
@@ -46,37 +50,22 @@ public class LongestSubstringWithKDistinctCharacters {
         return max;
     }
 
+    /**
+     * Same sliding window, but works for any character set.
+     */
     public int lengthOfLongestSubstringKDistinctUsingMap(String s, int k) {
-        if (k == 0 || s.length() == 0) {
+        if (k <= 0 || s.isEmpty()) {
             return 0;
         }
         Map<Character, Integer> countMap = new HashMap<>();
         int max = 0;
         int start = 0;
         for (int i = 0; i < s.length(); i++) {
-            char ch = s.charAt(i);
-            if (!countMap.containsKey(ch) && countMap.size() >= k) {
-                while (start < i) {
-                    countMap.compute(s.charAt(start), (key, val) -> {
-                        if (val == 1) {
-                            return null;
-                        } else {
-                            return val - 1;
-                        }
-                    });
-                    start++;
-                    if (countMap.size() < k) {
-                        break;
-                    }
-                }
+            countMap.merge(s.charAt(i), 1, Integer::sum);
+            // shrink from the left until at most k distinct characters remain
+            while (countMap.size() > k) {
+                countMap.computeIfPresent(s.charAt(start++), (key, val) -> val == 1 ? null : val - 1);
             }
-            countMap.compute(ch, (key, val) -> {
-                if (val == null) {
-                    return 1;
-                } else {
-                    return val + 1;
-                }
-            });
             max = Math.max(max, i - start + 1);
         }
         return max;

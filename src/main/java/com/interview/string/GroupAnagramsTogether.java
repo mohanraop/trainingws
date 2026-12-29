@@ -1,35 +1,30 @@
 package com.interview.string;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
+ * Group anagrams together by using the sorted characters of each word as the group key.
+ * Groups are returned in order of first appearance.
+ * <p>
+ * Time complexity O(n * k log k) for n words of length at most k, space complexity O(n * k).
+ * <p>
  * https://leetcode.com/problems/anagrams/
  */
 public class GroupAnagramsTogether {
     public List<List<String>> groupAnagrams(String[] strs) {
-        if (strs == null || strs.length == 0)
-            return new ArrayList<List<String>>();
-        
-        int listIndex = 0;
-        List<List<String>> result = new ArrayList<>();
-        Map<String, Integer> anagramGroup = new HashMap<>();
-        
+        if (strs == null || strs.length == 0) {
+            return new ArrayList<>();
+        }
+        Map<String, List<String>> groups = new LinkedHashMap<>();
         for (String str : strs) {
             char[] chars = str.toCharArray();
             Arrays.sort(chars);
-            String sorted = new String(chars);
-            if (anagramGroup.containsKey(sorted)) {
-                int index = anagramGroup.get(sorted);
-                List<String> listResult = result.get(index);    
-                listResult.add(str);
-            } else {
-                List<String> resultList = new ArrayList<>();
-                resultList.add(str);
-                result.add(listIndex, resultList);
-                anagramGroup.put(sorted, listIndex);
-                listIndex++;
-            }
+            groups.computeIfAbsent(new String(chars), key -> new ArrayList<>()).add(str);
         }
-        return result;
+        return new ArrayList<>(groups.values());
     }
 }

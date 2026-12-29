@@ -9,46 +9,33 @@ import java.util.Set;
  * Date 04/15/2016
  * @author mohan rao
  *
- * Given a dictionary of words and a word tell if there is unique abbrreviation of this word in the dictionary.
+ * Given a dictionary of words, tell if the abbreviation of a word is unique: no <em>other</em> word in the
+ * dictionary has the same abbreviation. The abbreviation of a word is its first letter, the number of letters in
+ * between and its last letter (e.g. "internationalization" -> "i18n"); words of length up to 2 are their own
+ * abbreviation.
+ * <p>
+ * Time complexity O(total dictionary length) to build, O(word length) per query.
+ * <p>
+ * https://leetcode.com/problems/unique-word-abbreviation/
  */
 public class ValidWordAbbreviation {
-    private final Map<String, Map<Integer, Integer>> map = new HashMap<>();
+    private final Map<String, Set<String>> wordsByAbbreviation = new HashMap<>();
+
     public ValidWordAbbreviation(String[] dictionary) {
-        for (String str : dictionary) {
-            String key = "";
-            int len = 0;
-            if (str.length() > 0) {
-                key = str.charAt(0) + "" + str.charAt(str.length() - 1);
-                len = str.length() - 2;
-            }
-            Map<Integer, Integer> innerMap = map.get(key);
-            if (innerMap == null) {
-                innerMap = new HashMap<>();
-                map.put(key, innerMap);
-            }
-            Integer count = innerMap.get(len);
-            if (count == null) {
-                count = 0;
-            }
-            innerMap.put(len, count + 1);
+        for (String word : dictionary) {
+            wordsByAbbreviation.computeIfAbsent(abbreviate(word), key -> new HashSet<>()).add(word);
         }
     }
 
     public boolean isUnique(String word) {
-        if (word.length() == 0 || word.length() == 1) {
-            return true;
+        Set<String> words = wordsByAbbreviation.get(abbreviate(word));
+        return words == null || (words.size() == 1 && words.contains(word));
+    }
+
+    private static String abbreviate(String word) {
+        if (word.length() <= 2) {
+            return word;
         }
-        String key = "";
-        int len = 0;
-        if (word.length() > 0) {
-            key = word.charAt(0) + "" + word.charAt(word.length() - 1);
-            len = word.length() - 2;
-        }
-        Map<Integer, Integer> set = map.get(key);
-        if (set == null) {
-            return true;
-        }
-        Integer count = set.get(len);
-        return count == null || count == 1;
+        return word.charAt(0) + Integer.toString(word.length() - 2) + word.charAt(word.length() - 1);
     }
 }
