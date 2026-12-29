@@ -1,3 +1,63 @@
-/target/*
-/.idea/*
-/.idea/libraries/*
+# ---- Build output ----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+build/
+out/
+bin/
+*.class
+hs_err_pid*.log
+replay_pid*.log
+
+# ---- Packaged artifacts ----
+*.jar
+*.war
+*.ear
+*.nar
+!**/src/main/**/*.jar
+!**/src/test/**/*.jar
+
+# ---- IntelliJ IDEA ----
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ---- Eclipse / VS Code / NetBeans ----
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.vscode/
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+# ---- OS files ----
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# ---- Logs and temp files ----
+*.log
+logs/
+*.tmp
+*.swp
+*~
+
+# ---- Secrets and local config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+*private*.key
+application-local.properties
+application-local.yml
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
