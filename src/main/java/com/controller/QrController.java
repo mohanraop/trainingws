@@ -2,40 +2,35 @@ package com.controller;
 
 import com.model.QrGenerator;
 import com.model.QrRequest;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
-import org.springframework.web.bind.annotation.RestController;
-import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
+/** {@code POST /qr} with {@code {"urlToEmbed": "..."}} returns a 512x512 PNG QR code. */
 @RestController
 public class QrController {
 
     private static final Logger log = LoggerFactory.getLogger(QrController.class);
+    private static final int QR_SIZE = 512;
 
     @PostMapping("/qr")
-    public ResponseEntity handleRequest(@RequestBody QrRequest qrRequest) {
-        log.info("Received client request");
-        if(qrRequest.getUrlToEmbed() == null) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    public ResponseEntity<byte[]> handleRequest(@RequestBody QrRequest qrRequest) {
+        String urlToEmbed = qrRequest == null ? null : qrRequest.urlToEmbed();
+        if (urlToEmbed == null || urlToEmbed.isBlank()) {
+            log.warn("Rejected QR request without urlToEmbed");
+            return ResponseEntity.badRequest().build();
         }
-
+        log.info("Generating QR image for {}", urlToEmbed);
         try {
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.CONTENT_TYPE, "image/png");
-            String urlToEmbed = qrRequest.getUrlToEmbed();
-            log.info("Generating QR image for "+urlToEmbed);
-            return new ResponseEntity<byte[]>(
-                    QrGenerator.generateQR(urlToEmbed, 512, 512),
-                    httpHeaders,
-                    HttpStatus.OK);
+            byte[] png = QrGenerator.generateQR(urlToEmbed, QR_SIZE, QR_SIZE);
+            return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error("Failed to generate QR image for {}", urlToEmbed, e);
+            return ResponseEntity.internalServerError().build();
         }
     }
 }

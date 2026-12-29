@@ -1,7 +1,5 @@
 package com.corejava.creational;
 
-import java.io.Serializable;
-
 public class Singleton {
     public static void main(String[] args) {
         Pattern p = Pattern.getInstance();
@@ -9,4 +7,3 @@ public class Singleton {
         System.out.println(p.getName());
     }
 }
-

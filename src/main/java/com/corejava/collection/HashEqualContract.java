@@ -27,7 +27,7 @@ public class HashEqualContract {
         Map<Student,Integer> stdMap = new HashMap<>();
         stdMap.put(s,1);
         stdMap.forEach((k,v)-> System.out.println(v+"="+k));
-        System.out.println("equals override in Employee");
+        System.out.println("equals/hashCode over all fields in Student");
         Student s2 =new Student();
         s2.setName("test");
         System.out.println("hash code s1="+s.hashCode());

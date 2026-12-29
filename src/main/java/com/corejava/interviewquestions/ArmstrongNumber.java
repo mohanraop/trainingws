@@ -1,43 +1,33 @@
 package com.corejava.interviewquestions;
 
-import java.util.ArrayList;
-import java.util.function.BinaryOperator;
-
+/**
+ * An Armstrong (narcissistic) number equals the sum of its digits each raised to the number of digits,
+ * e.g. 153 = 1^3 + 5^3 + 3^3. O(d^2) for d digits.
+ */
 public class ArmstrongNumber {
     public static void main(String[] args) {
-        int i=153;
-        System.out.println(i +" is " + (isArmstrongNumber(i)?"a ":"not a ")+"Armstrong Number");
-
-        i=253;
-        System.out.println(i +" is " + (isArmstrongNumber(i)?"a ":"not a ")+"Armstrong Number");
+        for (int i : new int[]{153, 253, 9474, 0}) {
+            System.out.println(i + " is " + (isArmstrongNumber(i) ? "a " : "not a ") + "Armstrong Number");
+        }
     }
 
-    private static boolean isArmstrongNumber(int i) {
-        ArrayList<Integer> list = new ArrayList<>();
-        int temp = i ;
-        while(temp>0){
-            list.add(temp%10);
-            temp=temp/10;
+    static boolean isArmstrongNumber(int number) {
+        if (number < 0) {
+            return false;
         }
-        int length=list.size();
-        temp = list.stream().map(val-> {
-            int no=0;
-            int nval=1;
-            while(no<length){
-                nval *= val;
-                no++;
-            }
-            return nval;
-        }).reduce(Integer::sum).get();
-
-        int val = i,sum=0,j;
-        while(val>0){
-              j = val%10;
-            val = val/10;
-            sum += (j*j*j);
+        int digits = String.valueOf(number).length();
+        long sum = 0;
+        for (int rest = number; rest > 0; rest /= 10) {
+            sum += power(rest % 10, digits);
         }
-        System.out.println(sum);
+        return sum == number;
+    }
 
-        return temp==i;
+    private static long power(int base, int exponent) {
+        long result = 1;
+        for (int i = 0; i < exponent; i++) {
+            result *= base;
+        }
+        return result;
     }
 }

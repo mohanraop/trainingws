@@ -1,49 +1,35 @@
 package com.corejava.leetcode.easy;
 
-import java.util.Arrays;
-
+/** LeetCode 121: best single buy-then-sell profit. Brute force O(n^2) and one-pass O(n). */
 public class BestTimetoBuyandSellStock {
     public static void main(String[] args) {
-        int prices[]={7,1,5,3,6,4};
-        int val =2;
+        int[] prices = {7, 1, 5, 3, 6, 4};
         BestTimetoBuyandSellStock bbs = new BestTimetoBuyandSellStock();
-        int returnVal  = bbs.maxProfit(prices);
-        System.out.println(returnVal);
-        Arrays.stream(prices).forEach(System.out::println);
+        System.out.println(bbs.maxProfit(prices));          // 5
+        System.out.println(bbs.maxProfitEfficient(prices)); // 5
+        System.out.println(bbs.maxProfitEfficient(new int[]{7, 6, 4, 3, 1})); // 0
     }
 
+    /** Tries every buy/sell pair. O(n^2) time. */
     public int maxProfit(int[] prices) {
-
-      //  1 <= prices.length <= 105
-      //  0 <= prices[i] <= 104
         int profit = 0;
         for (int i = 0; i < prices.length; i++) {
             for (int j = i + 1; j < prices.length; j++) {
-                if (prices[j] > prices[i] && profit < (prices[j] - prices[i])) {
-                    profit = prices[j] - prices[i];
-                }
+                profit = Math.max(profit, prices[j] - prices[i]);
             }
         }
         return profit;
     }
+
+    /** Tracks the lowest price so far; selling today earns today - lowest. O(n) time, O(1) space. */
     public int maxProfitEfficient(int[] prices) {
-
-      //  1 <= prices.length <= 105
-      //  0 <= prices[i] <= 104
-        int lsf = Integer.MAX_VALUE;
-        int op = 0;
-        int pist = 0;
-
-        for(int i = 0; i < prices.length; i++){
-            if(prices[i] < lsf){
-                lsf = prices[i];
-            }
-            pist = prices[i] - lsf;
-            if(op < pist){
-                op = pist;
-            }
+        int lowestSoFar = Integer.MAX_VALUE;
+        int bestProfit = 0;
+        for (int price : prices) {
+            lowestSoFar = Math.min(lowestSoFar, price);
+            bestProfit = Math.max(bestProfit, price - lowestSoFar);
         }
-        return op;
+        return bestProfit;
     }
 }
 /*
@@ -70,7 +56,7 @@ Explanation: In this case, no transactions are done and the max profit = 0.
 
 Constraints:
 
-1 <= prices.length <= 105
-0 <= prices[i] <= 104
+1 <= prices.length <= 10^5
+0 <= prices[i] <= 10^4
 
  */

@@ -3,140 +3,76 @@ package com.corejava.interviewquestions;
 import com.corejava.ds.LinkedList;
 import com.corejava.ds.Node;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * Find / remove the n-th node from the end of a singly linked list in one pass with two pointers
+ * kept n nodes apart. O(L) time, O(1) space.
+ */
 public class NthNodeFromEndOfLinkedList {
     public static void main(String[] args) {
-        //LinkedList: 1->2->3->4->5->6->7->8->9
-        Node head = LinkedList.constructLinkedList();
-        System.out.println("Input : ");
-        LinkedList.printList(head);
-        System.out.println("removeNthFromEnd : "+2);
-        head = removeNthFromEnd_(head,2);
-        //removeNthFromEnd_(head,2);
-        System.out.println("Result : ");
-        LinkedList.printList(head);
+        demo(LinkedList.constructLinkedList(), 2); // 1..9 -> removes 8
+        demo(LinkedList.constructLinkedList(), 9); // removes head 1
+        demo(LinkedList.constructLinkedList(), 5); // removes 5
+        System.out.println("2 node from last is " + getNthFromLast(LinkedList.constructLinkedList(), 2)); // 8
 
-        System.out.println("Input : ");
-        head = LinkedList.constructLinkedList();
-        LinkedList.printList(head);
-        System.out.println("removeNthFromEnd : "+9);
-        head =removeNthFromEnd_(head,9);
-        System.out.println("Result : ");
-        LinkedList.printList(head);
+        demo(new Node(1), 1);                      // empty result
 
-        System.out.println("Input : ");
-        head = LinkedList.constructLinkedList();
-        LinkedList.printList(head);
-        System.out.println("removeNthFromEnd : "+5);
-        head =removeNthFromEnd_(head,5);
-        System.out.println("Result : ");
-        LinkedList.printList(head);
+        Node two = new Node(1);
+        LinkedList.addVal(two, 2);
+        demo(two, 1);                              // 1
 
-        //System.out.println("2 node from last is "+getNthFromLast(head,2));
-
-        head = new Node(1);
-        System.out.println("Input : ");
-        LinkedList.printList(head);
-        System.out.println("removeNthFromEnd : "+1);
-        head = removeNthFromEnd_(head,1);
-        System.out.println("Result : ");
-        LinkedList.printList(head);
-
-
-        head = new Node(1);
-        LinkedList.addVal(head,2);
-        System.out.println("Input : ");
-        LinkedList.printList(head);
-        System.out.println("removeNthFromEnd : "+1);
-        head = removeNthFromEnd_(head,1);
-        System.out.println("Result : ");
-        LinkedList.printList(head);
-
-        head = new Node(1);
-        LinkedList.addVal(head,2);
-        System.out.println("Input : ");
-        LinkedList.printList(head);
-        System.out.println("removeNthFromEnd : "+2);
-        head = removeNthFromEnd_(head,2);
-        System.out.println("Result : ");
-        LinkedList.printList(head);
+        two = new Node(1);
+        LinkedList.addVal(two, 2);
+        demo(two, 2);                              // 2
     }
 
-    static int  getNthFromLast(Node head, int n)
-    {
-        // Your code here
-        List<Integer> list = new ArrayList();
-        while(head!=null){
-            list.add(head.val);
-            head = head.right;
-        }
-        int index =  list.size() - n;
-        if (index>-1){
-            return list.get(index);
-        }
-        return -1;
+    private static void demo(Node head, int n) {
+        System.out.println("Input : ");
+        LinkedList.printList(head);
+        System.out.println("removeNthFromEnd : " + n);
+        System.out.println("Result : ");
+        LinkedList.printList(removeNthFromEnd(head, n));
     }
 
-
-    public static Node removeNthFromEnd(Node head, int n) {
-        Node slow = head;
+    /** Value of the n-th node from the end (1-based), or -1 if the list has fewer than n nodes or n < 1. */
+    static int getNthFromLast(Node head, int n) {
+        if (n < 1) {
+            return -1;
+        }
         Node fast = head;
         for (int i = 0; i < n; i++) {
-            if (fast.right == null) {
-                // If n is equal to the number of nodes, delete the head node
-                if (i == n - 1) {
-                    head = head.right;
-                }
-                return head;
+            if (fast == null) {
+                return -1;
             }
             fast = fast.right;
         }
+        Node slow = head;
+        while (fast != null) {
+            fast = fast.right;
+            slow = slow.right;
+        }
+        return slow.val;
+    }
+
+    /** Removes the n-th node from the end (1-based) and returns the new head; out-of-range n leaves the list unchanged. */
+    public static Node removeNthFromEnd(Node head, int n) {
+        if (n < 1) {
+            return head;
+        }
+        Node dummy = new Node(0);
+        dummy.right = head;
+        Node fast = dummy;
+        for (int i = 0; i < n; i++) {
+            if (fast.right == null) {
+                return head; // fewer than n nodes
+            }
+            fast = fast.right;
+        }
+        Node slow = dummy; // stops just before the node to delete
         while (fast.right != null) {
             fast = fast.right;
             slow = slow.right;
         }
-        if (slow.right != null) {
-            slow.right = slow.right.right;
-        }
-        return head;
-    }
-    public static Node removeNthFromEnd_(Node head, int n) {
-        // Two pointers - fast and slow
-        Node slow = head;
-        Node fast = head;
-        int counter =0 ;
-        // Move fast pointer n steps ahead
-
-        // Loop until we reach to the end.
-        // Now we will move both fast and slow pointers
-        while (fast!=null && fast.right != null) {
-            if (counter<n) {
-                if (fast.right == null) {
-                    // If n is equal to the number of nodes, delete the head node
-                    if (counter == n - 1) {
-                        head = head.right;
-                    }
-                    return head;
-                }
-
-                fast = fast.right;
-            }else {
-                slow = slow.right;
-                fast = fast.right;
-            }
-            counter++;
-        }
-        // Delink the nth node from last
-        if(counter<n){
-            slow = slow.right;
-            head = slow;
-        }else if (slow.right != null) {
-            slow.right = slow.right.right;
-        }else{
-            head =  null;
-        }
-        return head;
+        slow.right = slow.right.right;
+        return dummy.right;
     }
 }

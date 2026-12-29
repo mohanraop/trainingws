@@ -1,31 +1,22 @@
 package com.corejava.ds;
 
-import java.util.LinkedList;
-import java.util.Queue;
-
+/** Builds a small BST and prints it in several orders and views. */
 public class TressDisplay {
     public static void main(String[] args) {
         BSTree bt = new BSTree();
-        bt.addVal(10);
-        bt.addVal(5);
-        bt.addVal(15);
-        bt.addVal(4);
-        bt.addVal(6);
-        bt.addVal(14);
-        bt.addVal(16);
+        for (int v : new int[]{10, 5, 15, 4, 6, 14, 16}) {
+            bt.addVal(v);
+        }
+        System.out.println("pre-order:");
         bt.displayTree();
+        System.out.println("in-order:");
         bt.inOrder();
-
-         bt.postorderIterative();;
-
-        System.out.println();
-        Queue<Integer> qq = new LinkedList<>();
-        qq.offer(10);
-        qq.offer(20);
-        System.out.println(qq.poll());
-
-        // bt.displayLeftView();
-        //bt.displayRightView();
+        System.out.println("post-order:");
+        bt.postorderIterative();
+        System.out.println("height: " + bt.heightOftTree());
+        System.out.println("left view:");
+        bt.displayLeftView();
+        System.out.println("right view:");
+        bt.displayRightView();
     }
 }
-

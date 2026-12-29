@@ -1,36 +1,33 @@
 package com.corejava.ds.sorting;
 
-public class SelectionSort implements Sortting{
+import java.util.List;
+
+/**
+ * Selection sort: each pass selects the minimum of the unsorted suffix and swaps it into place.
+ * Always O(n^2) comparisons, at most n-1 swaps, O(1) space. Not stable.
+ */
+public class SelectionSort implements Sortting {
+
     public static void main(String[] args) {
-     new  SelectionSort().sort();
-        Sortting.print();
+        List<Integer> list = Sortting.sampleList();
+        new SelectionSort().sort(list);
+        Sortting.print(list);
     }
 
     @Override
-    public void sort() {
-        int min=0,index=0;
-        boolean isSwaped=false;
-        for(int i=0;i<iList.size();i++){
-            min=iList.get(i);
-            index=i;
-            isSwaped=false;
-            for(int j=i+1;j<iList.size();j++){
-                if(min>iList.get(j)){
-                    min=iList.get(j);
-                    index=j;
-                    isSwaped=true;
+    public void sort(List<Integer> list) {
+        for (int i = 0; i < list.size() - 1; i++) {
+            int minIndex = i;
+            for (int j = i + 1; j < list.size(); j++) {
+                if (list.get(j) < list.get(minIndex)) {
+                    minIndex = j;
                 }
             }
-            if(min<iList.get(i)){
-                iList.set(index,iList.get(i));
-                iList.set(i,min);
+            // No early exit here: the minimum already being in place says nothing about the rest of the list.
+            if (minIndex != i) {
+                list.set(i, list.set(minIndex, list.get(i))); // swap
             }
-            System.out.println();
-            System.out.println("round="+(i+1));
-            iList.stream().map(val->val+" ").forEach(System.out::print);
-            if(!isSwaped){
-                break;
-            }
+            Sortting.printRound("round=" + (i + 1), list);
         }
     }
 }

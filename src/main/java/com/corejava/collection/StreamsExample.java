@@ -1,17 +1,15 @@
 package com.corejava.collection;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.StringTokenizer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+/** Tour of common Stream API operations: map, filter, findFirst, reduce, min/max, joining, sorting. */
 public class StreamsExample {
 
     public void printCollection(List<String> names){
@@ -45,7 +43,7 @@ public class StreamsExample {
 
     public void filterNames(List<String> names){
         names.stream().filter(name -> name.startsWith("T")).forEach(System.out::println);
-        List<String> filteredNames = names.stream().filter(name -> name.length() > 4).collect(Collectors.toList());
+        List<String> filteredNames = names.stream().filter(name -> name.length() > 4).toList();
         filteredNames.forEach(System.out::println);
     }
 
@@ -59,13 +57,13 @@ public class StreamsExample {
 
         Predicate<String> predicate1 = name -> name.startsWith("T") || name.startsWith("A");
 
-        names.stream().filter(predicate).forEach(System.out::println);;
-        names.stream().filter(predicate1).forEach(System.out::println);;
+        names.stream().filter(predicate).forEach(System.out::println);
+        names.stream().filter(predicate1).forEach(System.out::println);
     }
 
     public void filterMultiplePredicate(List<String> names){
-        names.stream().filter(checkWithCharacter("T")).forEach(System.out::println);;
-        names.stream().filter(checkWithCharacter("A")).forEach(System.out::println);;
+        names.stream().filter(checkWithCharacter("T")).forEach(System.out::println);
+        names.stream().filter(checkWithCharacter("A")).forEach(System.out::println);
     }
 
     final Function<String, Predicate<String>> filterFunction = letter -> name -> name.startsWith(letter);
@@ -98,21 +96,10 @@ public class StreamsExample {
         max.ifPresent(System.out::println);
         min.ifPresent(System.out::println);
 
-        Optional<String> minLengthName = names.stream().min((name1, name2) -> {
-            if(name1.length() < name2.length()){
-                return -1;
-            }else{
-                return 1;
-            }
-        });
+        // A comparator must return 0 for ties; Comparator.comparingInt does that for us.
+        Optional<String> minLengthName = names.stream().min(Comparator.comparingInt(String::length));
         minLengthName.ifPresent(System.out::println);
-        Optional<String> maxLengthName = names.stream().min((name1, name2) -> {
-            if(name1.length() > name2.length()){
-                return -1;
-            }else{
-                return 1;
-            }
-        });
+        Optional<String> maxLengthName = names.stream().max(Comparator.comparingInt(String::length));
         maxLengthName.ifPresent(System.out::println);
     }
 
@@ -133,34 +120,24 @@ public class StreamsExample {
         names.forEach(name -> name.chars().forEach(ch -> System.out.print((char)ch)));
         System.out.println();
         names.forEach(name -> name.chars().mapToObj(val -> Character.valueOf((char)val)).forEach(System.out::print));
+        System.out.println();
     }
 
     public void useComparator(List<String> names){
+        // Descending order. A hand-written comparator must be consistent: negative, zero or positive,
+        // and sgn(compare(a, b)) == -sgn(compare(b, a)).
+        Comparator<String> descending = (name1, name2) -> name2.compareTo(name1);
         List<String> names1 = new ArrayList<>(names);
-        Comparator<String> comparator = (name1, name2) -> {
-            if(name1.compareTo(name2) >= 0){
-                return -1;
-            }else{
-                return 0;
-
-            }
-        };
-        Collections.sort(names1, ((name1, name2) -> {
-            if(name1.compareTo(name2) >= 0){
-                return -1;
-            }else{
-                return 1;
-            }
-        }));
+        names1.sort(descending);
         names1.forEach(System.out::println);
 
-        names1 = names.stream().sorted(comparator).collect(Collectors.toList());
+        names1 = names.stream().sorted(Comparator.reverseOrder()).toList();
         names1.forEach(System.out::println);
     }
 
-    public static void main(String args[]){
+    public static void main(String[] args){
         System.out.println("------PrintList-----");
-        List<String> names = Arrays.asList("Tush", "Ani", "Donner", "Jabber", "Tany");
+        List<String> names = List.of("Tush", "Ani", "Donner", "Jabber", "Tany");
         StreamsExample se = new StreamsExample();
         se.printCollection(names);
         System.out.println("----Upper case-----");
@@ -191,8 +168,5 @@ public class StreamsExample {
         se.printAllCharacters(names);
         System.out.println("----Use Comparator interface----");
         se.useComparator(names);
-
-
     }
-
 }

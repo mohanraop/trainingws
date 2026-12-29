@@ -1,21 +1,20 @@
 package com.corejava.threads;
 
+/** The JVM does not wait for daemon threads: "completed" is never printed because main exits first. */
 public class DemonThreadDemo {
     public static void main(String[] args) {
-        DemonThreadDemo dt = new DemonThreadDemo();
-        Thread t1 = new Thread(()->{
+        Thread t1 = new Thread(() -> {
             System.out.println("Started");
             try {
                 Thread.sleep(5000);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                Thread.currentThread().interrupt();
+                return;
             }
             System.out.println("completed");
         });
-        System.out.println();
         t1.setDaemon(true);
         t1.start();
         System.out.println("bye");
-
     }
 }

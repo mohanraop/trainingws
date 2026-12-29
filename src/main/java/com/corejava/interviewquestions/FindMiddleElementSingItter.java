@@ -1,66 +1,53 @@
 package com.corejava.interviewquestions;
 
+import com.corejava.ds.LinkedList;
 import com.corejava.ds.Node;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Middle of a singly linked list (the first middle for even lengths), once by copying to a list and once
+ * in a single pass with slow/fast pointers. Both O(n) time; the pointer version uses O(1) space.
+ */
 public class FindMiddleElementSingItter {
     public static void main(String[] args) {
-        LinkedList<Integer> li = new LinkedList<>();
-        li.add(1);
-        li.add(2);
-        li.add(3);
-        li.add(4);
-        li.add(5);
-
-        Node root , last ;
-        root = last = new Node(1);
-        Node next = new Node(2);
-        last.right = next;
-        last = next;
-        next = new Node(3);
-        last.right = next;
-        last = next;
-        next = new Node(4);
-        last.right = next;
-        last = next;
-        middleElementOld(root);
-        middleElementNew(root);
+        Node root = new Node(1);
+        for (int v = 2; v <= 4; v++) {
+            LinkedList.addVal(root, v);
+        }
+        middleElementOld(root); // 2
+        middleElementNew(root); // 2
         System.out.println();
-        next = new Node(5);
-        last.right = next;
-        last = next;
-        middleElementOld(root);
-        middleElementNew(root);
+        LinkedList.addVal(root, 5);
+        middleElementOld(root); // 3
+        middleElementNew(root); // 3
     }
-    public static void middleElementNew(Node fast){
-         Node slow =fast;
-        while (Objects.nonNull(fast.right)){
-            fast = fast.right;
-            if(Objects.nonNull(fast.right)){
-                fast = fast.right;
-                slow = slow.right;
-            }
+
+    public static void middleElementNew(Node head) {
+        if (head == null) {
+            System.out.println("List is empty");
+            return;
         }
-
-        System.out.println("Middle element is "+slow.val);
-
+        Node slow = head;
+        Node fast = head;
+        while (fast.right != null && fast.right.right != null) {
+            fast = fast.right.right;
+            slow = slow.right;
+        }
+        System.out.println("Middle element is " + slow.val);
     }
-    public static void middleElementOld(Node next){
-        int middle = 0;
+
+    public static void middleElementOld(Node next) {
         List<Integer> al = new ArrayList<>();
-        while (Objects.nonNull(next)){
+        while (next != null) {
             al.add(next.val);
-            next=next.right;
+            next = next.right;
         }
-        if(al.size()>0){
-            if(al.size()<3)
-                middle=al.get(0);
-            else{
-                middle = al.get(al.size()/2);
-            }
+        if (al.isEmpty()) {
+            System.out.println("List is empty");
+            return;
         }
-        System.out.println("Middle element is "+middle);
-
+        System.out.println("Middle element is " + al.get((al.size() - 1) / 2));
     }
 }

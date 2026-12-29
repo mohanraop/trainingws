@@ -1,31 +1,24 @@
 package com.corejava.basic;
 
-import java.io.File;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 
+/** Recursively prints every regular file under a directory. */
 public class FolderIttereater {
 
-   public static void printFolder(Path dirPath) throws IOException {
-       Files.list(dirPath).forEach(fp-> {
-           if(fp.toFile().isDirectory()){
-               try {
-                   printFolder(fp);
-               } catch (IOException e) {
-                   throw new RuntimeException(e);
-               }
-           }else{
-               System.out.println(fp.toAbsolutePath());
-           }
-       });
-   }
+    public static void printFolder(Path dirPath) throws IOException {
+        // Files.walk holds open directory handles, so the stream must be closed.
+        try (Stream<Path> paths = Files.walk(dirPath)) {
+            paths.filter(Files::isRegularFile)
+                    .map(Path::toAbsolutePath)
+                    .forEach(System.out::println);
+        }
+    }
 
     public static void main(String[] args) throws IOException {
-        String dirPath = "/opt/homebrew/opt/openjdk@11";
-        File f = new File(dirPath);
-        Path path = Path.of( f.toURI())  ;
+        Path path = Path.of(args.length > 0 ? args[0] : System.getProperty("java.home"));
         printFolder(path);
     }
 }

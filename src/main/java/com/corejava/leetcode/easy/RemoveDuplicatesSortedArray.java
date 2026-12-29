@@ -2,28 +2,23 @@ package com.corejava.leetcode.easy;
 
 import java.util.Arrays;
 
+/** LeetCode 26: compact a sorted array's distinct values to the front in place. O(n) time, O(1) space. */
 public class RemoveDuplicatesSortedArray {
     public static void main(String[] args) {
         RemoveDuplicatesSortedArray rrdsa = new RemoveDuplicatesSortedArray();
-        int[] nums = {1,1,2};
-        System.out.println("duplicate Values "+rrdsa.removeDuplicates(nums));
-        Arrays.stream(nums).forEach(System.out::println);
-
+        int[] nums = {0, 0, 1, 1, 1, 2, 2, 3, 3, 4};
+        int k = rrdsa.removeDuplicates(nums);
+        System.out.println("unique values " + k + ": " + Arrays.toString(Arrays.copyOf(nums, k))); // 5: [0, 1, 2, 3, 4]
     }
-    public int removeDuplicates(int[] nums) {
-        //0 <= nums.length <= 100
-        //0 <= nums[i] <= 50
-        //0 <= val <= 100
-        if(nums.length < 0 || nums.length > 3 * 104)
-            return 0;
 
+    public int removeDuplicates(int[] nums) {
+        if (nums.length == 0) {
+            return 0;
+        }
         int index = 1;
-        int val = nums[0];
         for (int i = 1; i < nums.length; i++) {
-            if (nums[i] != val) {
-                nums[index] = nums[i];
-                val = nums[i];
-                index++;
+            if (nums[i] != nums[index - 1]) {
+                nums[index++] = nums[i];
             }
         }
         return index;
@@ -72,7 +67,7 @@ It does not matter what you leave beyond the returned k (hence they are undersco
 
 Constraints:
 
-1 <= nums.length <= 3 * 104
+1 <= nums.length <= 3 * 10^4
 -100 <= nums[i] <= 100
 nums is sorted in non-decreasing order.
  */

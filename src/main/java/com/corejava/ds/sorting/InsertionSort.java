@@ -1,30 +1,30 @@
 package com.corejava.ds.sorting;
 
-public class InsertionSort implements  Sortting{
+import java.util.List;
+
+/**
+ * Insertion sort: grows a sorted prefix, shifting larger elements right to insert each new element.
+ * Worst/average O(n^2), best O(n). Stable, O(1) space.
+ */
+public class InsertionSort implements Sortting {
 
     @Override
-    public void sort() {
-        int temp;
-        for(int index=1;index<iList.size();index++){
-            int secondayIndex=index;
-            temp=iList.get(secondayIndex);
-            while (secondayIndex>0){
-                if(iList.get(secondayIndex)>temp){
-                    iList.set(secondayIndex+1,iList.get(secondayIndex));
-                    iList.set(secondayIndex,temp);
-                    break;
-                }
-                iList.set(secondayIndex+1,iList.get(secondayIndex));
-                secondayIndex--;
+    public void sort(List<Integer> list) {
+        for (int index = 1; index < list.size(); index++) {
+            int current = list.get(index);
+            int j = index - 1;
+            while (j >= 0 && list.get(j) > current) {
+                list.set(j + 1, list.get(j));
+                j--;
             }
-            System.out.println();
-            System.out.println(index+" round");
-            iList.stream().map(i->i+" ").forEach(System.out::print);
+            list.set(j + 1, current);
+            Sortting.printRound(index + " round", list);
         }
     }
 
     public static void main(String[] args) {
-        new  InsertionSort().sort();
-        Sortting.print();
+        List<Integer> list = Sortting.sampleList();
+        new InsertionSort().sort(list);
+        Sortting.print(list);
     }
 }

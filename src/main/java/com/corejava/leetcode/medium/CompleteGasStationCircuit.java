@@ -1,75 +1,60 @@
 package com.corejava.leetcode.medium;
 
+/** LeetCode 134: gas station circuit. Brute-force simulation O(n^2) and the one-pass greedy O(n). */
 public class CompleteGasStationCircuit {
 
     public static void main(String[] args) {
-       // int gas[] = {1,2,3,4,5}, cost[] = {3,4,5,1,2};
-        //int gas[] = {2,3,4}, cost[] = {3,4,3};
-        int gas[] = {5,1,2,3,4}, cost[] = {4,4,1,5,1};
-
-        CompleteGasStationCircuit stationCircuit =  new CompleteGasStationCircuit();
-        System.out.println( "CurrentStation = " +stationCircuit.canCompleteCircuit(gas,cost));
+        CompleteGasStationCircuit stationCircuit = new CompleteGasStationCircuit();
+        int[][][] cases = {
+                {{1, 2, 3, 4, 5}, {3, 4, 5, 1, 2}}, // 3
+                {{2, 3, 4}, {3, 4, 3}},             // -1
+                {{5, 1, 2, 3, 4}, {4, 4, 1, 5, 1}}, // 4
+        };
+        for (int[][] c : cases) {
+            System.out.println("Start station = " + stationCircuit.canCompleteCircuit(c[0], c[1])
+                    + " (greedy: " + stationCircuit.canCompleteCircuitAccepted(c[0], c[1]) + ")");
+        }
     }
+
+    /** Simulates the trip from every start station. O(n^2) time. */
     public int canCompleteCircuit(int[] gas, int[] cost) {
-        int numOfStations = gas.length;
-        boolean isComplete = false;
-        /*
-            n == gas.length == cost.length
-            1 <= n <= 105
-            0 <= gas[i], cost[i] <= 104
-         */
-        //
-        for(int currentStation = 0; currentStation < numOfStations; currentStation++) {
-            if(gas[currentStation] > cost[currentStation]) {
-                isComplete = false;
-                int gassInTank = gas[currentStation];
-                for (int nextStation = currentStation + 1, costToReach = currentStation; nextStation > -1; ) {
-                    if (nextStation >= numOfStations) {
-                        nextStation = 0;
-                    }
-                    if (costToReach >= numOfStations) {
-                        costToReach = 0;
-                    }
-                    if (gassInTank >= cost[costToReach]) {
-                        gassInTank = gassInTank - cost[costToReach++] + gas[nextStation++];
-                        if (nextStation == currentStation) {
-                            isComplete = true;
-                            break;
-                        }
-                    } else {
-                        break;
-                    }
+        int n = gas.length;
+        for (int start = 0; start < n; start++) {
+            long tank = 0;
+            int travelled = 0;
+            while (travelled < n) {
+                int station = (start + travelled) % n;
+                tank += gas[station] - cost[station];
+                if (tank < 0) {
+                    break;
                 }
-                if (isComplete) {
-                    int index = currentStation - 1;
-                    if (currentStation == 0) {
-                        index = numOfStations - 1;
-                    }
-                    if (gassInTank >= cost[index]) {
-                        return currentStation;
-                    }
-                }
+                travelled++;
+            }
+            if (travelled == n) {
+                return start;
             }
         }
         return -1;
     }
 
+    /**
+     * Greedy: if total gas >= total cost a solution exists, and it is the station right after the last point
+     * where the running tank went negative (no station inside a failed stretch can be a valid start). O(n).
+     */
     public int canCompleteCircuitAccepted(int[] gas, int[] cost) {
-        int sGas = 0, sCost = 0, res = 0, total = 0;
+        long totalSurplus = 0;
+        long tank = 0;
+        int start = 0;
         for (int i = 0; i < gas.length; i++) {
-            sGas += gas[i];
-            sCost += cost[i];
-        }
-        if (sGas < sCost) return -1;
-
-        for (int i = 0; i < gas.length; i++) {
-            total += gas[i] - cost[i];
-            if (total < 0) {
-                total = 0;
-                res = i + 1;
+            int diff = gas[i] - cost[i];
+            totalSurplus += diff;
+            tank += diff;
+            if (tank < 0) {
+                tank = 0;
+                start = i + 1;
             }
         }
-        return res;
+        return totalSurplus < 0 ? -1 : start;
     }
 }
 
@@ -108,6 +93,6 @@ Therefore, you can't travel around the circuit once no matter where you start.
 Constraints:
 
 n == gas.length == cost.length
-1 <= n <= 105
-0 <= gas[i], cost[i] <= 104
+1 <= n <= 10^5
+0 <= gas[i], cost[i] <= 10^4
  */

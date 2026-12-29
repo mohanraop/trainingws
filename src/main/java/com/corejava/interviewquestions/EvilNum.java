@@ -1,25 +1,25 @@
 package com.corejava.interviewquestions;
 
-public class EvilNum{
-    public static void main(String args[]){
-        int i = 16;
-        if(binary(i)%2==0){
-            System.out.println(i+" is evil number");
-        }else{
-            System.out.println(i+" is not evil number");
+/** An evil number is a non-negative integer with an even number of 1s in its binary form. O(log n). */
+public class EvilNum {
+    public static void main(String[] args) {
+        for (int i : new int[]{16, 15, 0, 3}) {
+            System.out.println(i + (isEvil(i) ? " is evil number" : " is not evil number"));
         }
     }
-    public static int binary(int i){
-        int count  = 0 ;
 
-        if(i==count)
-            return i;
+    static boolean isEvil(int i) {
+        if (i < 0) {
+            throw new IllegalArgumentException("evil numbers are defined for non-negative integers: " + i);
+        }
+        return binary(i) % 2 == 0;
+    }
 
-        for(int li=i;li>0;li=li/2){
-            if(li%2!=0){
-                System.out.println(li%2);
-                count++;
-            }
+    /** Number of 1 bits in {@code i}, counted one bit at a time. */
+    public static int binary(int i) {
+        int count = 0;
+        for (int bits = i; bits != 0; bits >>>= 1) {
+            count += bits & 1;
         }
         return count;
     }

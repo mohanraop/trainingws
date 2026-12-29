@@ -1,66 +1,71 @@
 package com.corejava.ds;
 
-import java.util.Arrays;
-
+/**
+ * Search in a sorted array of distinct values that was rotated at an unknown pivot: find the pivot (index of the
+ * maximum) with binary search, then binary search the correct sorted half. O(log n) time.
+ */
 public class PivotedBinarySearch {
-    public int  pivotedBinarySearch(int array[],int key,int low,int high){
 
-        if(high<low)
-            return  -1;
-
-        int pivot =  findPivot(array,0,high);
-        System.out.println("Pivot " + pivot);
-        if(array[pivot]==key)
+    /** Returns the index of {@code key} in {@code array[low..high]}, or -1. */
+    public int pivotedBinarySearch(int[] array, int key, int low, int high) {
+        if (high < low) {
+            return -1;
+        }
+        int pivot = findPivot(array, low, high);
+        if (pivot == -1) {
+            return binarySearch(array, key, low, high); // not rotated
+        }
+        if (array[pivot] == key) {
             return pivot;
-        else if (array[0] <= key)
-            pivot =  binarySearch(array,key,0,pivot-1);
-       else
-            pivot= binarySearch(array,key,pivot+1,high);
-        return pivot;
-
+        }
+        if (array[low] <= key) {
+            return binarySearch(array, key, low, pivot - 1);
+        }
+        return binarySearch(array, key, pivot + 1, high);
     }
 
-    public int findPivot(int arr[], int low, int high)
-    {
-        // base cases
-        if (high < low)
+    /** Index of the largest element (the one followed by the smallest), or -1 if the range is not rotated. */
+    public int findPivot(int[] arr, int low, int high) {
+        if (high < low) {
             return -1;
-        if (high == low)
+        }
+        if (high == low) {
             return low;
-
-        /* low + (high - low)/2; */
-        int mid = (low + high) / 2;
-        if (mid < high && arr[mid] > arr[mid + 1])
+        }
+        int mid = low + (high - low) / 2;
+        if (mid < high && arr[mid] > arr[mid + 1]) {
             return mid;
-        if (mid > low && arr[mid] < arr[mid - 1])
-            return (mid - 1);
-        if (arr[low] >= arr[mid])
+        }
+        if (mid > low && arr[mid] < arr[mid - 1]) {
+            return mid - 1;
+        }
+        if (arr[low] >= arr[mid]) {
             return findPivot(arr, low, mid - 1);
+        }
         return findPivot(arr, mid + 1, high);
     }
 
-    public int binarySearch(int array[],int key,int low,int high){
-        if(high<low)
-            return -1;
-
-        int mid =(high+low)/2;
-
-        if(array[mid] == key)
-            return mid;
-       if(key > array[mid])
-           return binarySearch(array,key,mid+1,high);
-       else
-           return binarySearch(array,key,low,mid-1);
+    public int binarySearch(int[] array, int key, int low, int high) {
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            if (array[mid] == key) {
+                return mid;
+            }
+            if (key > array[mid]) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return -1;
     }
-    public static void main(String args[])
-    {
-        // Let us search 3 in below array
-        int arr1[] = { 5, 6, 7, 8, 9, 10, 1, 2, 3 };
-        int n = arr1.length;
-        int key = 10;
-        PivotedBinarySearch pivotedBinarySearch = new PivotedBinarySearch();
-        System.out.println(
-                "Index of the element is : "
-                        + pivotedBinarySearch.pivotedBinarySearch(arr1,  key,0,n-1));
+
+    public static void main(String[] args) {
+        PivotedBinarySearch search = new PivotedBinarySearch();
+        int[] rotated = {5, 6, 7, 8, 9, 10, 1, 2, 3};
+        System.out.println("Index of 10 : " + search.pivotedBinarySearch(rotated, 10, 0, rotated.length - 1)); // 5
+        System.out.println("Index of 2  : " + search.pivotedBinarySearch(rotated, 2, 0, rotated.length - 1));  // 7
+        int[] sorted = {1, 2, 3, 4, 5};
+        System.out.println("Index of 4 in unrotated array : " + search.pivotedBinarySearch(sorted, 4, 0, sorted.length - 1)); // 3
     }
 }

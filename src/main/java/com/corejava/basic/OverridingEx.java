@@ -2,6 +2,7 @@ package com.corejava.basic;
 
 import java.io.IOException;
 
+/** Override rules: visibility can widen but not narrow, checked exceptions can narrow but not widen. */
 public class OverridingEx {
 }
 class A{
@@ -28,19 +29,21 @@ class A{
     }
 }
 class B extends A{
+    @Override
     public void m1(){
         System.out.println("public -A & B");
     }
+    @Override
     public void m2(){
         System.out.println("default - A & public B ");
     }
     /*private void m3(){
         System.out.println("protected -A & not Private -B");
     }*/
-    private void m4(){
+    private void m4(){ // not an override: private methods are not inherited
         System.out.println("private -A");
     }
-    public void m5(int i){
+    public void m5(int i){ // overload, not override: int vs Integer
         System.out.println("public + Integer - A & public + int - b ");
     }
    /*
@@ -50,7 +53,8 @@ class B extends A{
         System.out.println("public + Integer -A");
     }
     */
-   public void m7(Integer i) throws  IOException{
+   @Override
+   public void m7(Integer i) throws  IOException{ // may narrow the checked exception
        System.out.println("public + Integer -A");
    }
 }

@@ -1,19 +1,17 @@
 package com.model;
 
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** JSON payload describing a component registered through {@code /registery}. */
 @Data
 @NoArgsConstructor
 public class InputRequest {
 
-    String compName;
-    String service;
-
-    String ipAddress;
-    String dnsName;
-    String portNumber;
-    String desc;
-
+    private String compName;
+    private String service;
+    private String ipAddress;
+    private String dnsName;
+    private String portNumber;
+    private String desc;
 }

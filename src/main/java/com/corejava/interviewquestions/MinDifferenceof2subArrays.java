@@ -1,59 +1,43 @@
 package com.corejava.interviewquestions;
 
+/**
+ * Partition non-negative integers into two subsets with the minimum difference of sums.
+ * Subset-sum DP: reachable[s] says whether some subset sums to s; the best split uses the largest reachable
+ * s <= sum/2. O(n * sum) time, O(sum) space.
+ */
 class MinDifferenceof2subArrays {
 
-    static int minDifference(int arr[], int n)
-    {
+    static int minDifference(int[] arr, int n) {
         int sum = 0;
-        for (int i = 0; i < n; i++)
-            sum += arr[i];
-        int y = sum / 2 + 1;
-        // dp[i] gives whether is it possible to get i as
-        // sum of elements dd is helper variable we use dd
-        // to ignoring duplicates
-        boolean dp[] = new boolean[y], dd[]
-                = new boolean[y];
-
-        // Initialising dp and dd
-        for (int i = 0; i < y; i++) {
-            dp[i] = dd[i] = false;
-        }
-
-        // sum = 0 is possible
-        dd[0] = true;
         for (int i = 0; i < n; i++) {
-            // updating dd[k] as true if k can be formed
-            // using elements from 1 to i+1
-            for (int j = 0; j + arr[i] < y; j++) {
-                if (dp[j])
-                    dd[j + arr[i]] = true;
+            if (arr[i] < 0) {
+                throw new IllegalArgumentException("values must be non-negative");
             }
-            // updating dd
-            for (int j = 0; j < y; j++) {
-                if (dd[j])
-                    dp[j] = true;
-                dd[j] = false; // reset dd
+            sum += arr[i];
+        }
+        int half = sum / 2;
+        boolean[] reachable = new boolean[half + 1];
+        reachable[0] = true;
+        for (int i = 0; i < n; i++) {
+            // iterate downwards so each element is used at most once
+            for (int s = half; s >= arr[i]; s--) {
+                if (reachable[s - arr[i]]) {
+                    reachable[s] = true;
+                }
             }
         }
-        // checking the number from sum/2 to 1 which is
-        // possible to get as sum
-
-        for (int i = y - 1; i >= 0; i--) {
-            if (dp[i])
-                return (sum - 2 * i);
-            // since i is possible to form then another
-            // number is sum-i so mindifference is sum-i-i
+        for (int s = half; s >= 0; s--) {
+            if (reachable[s]) {
+                return sum - 2 * s; // the other subset sums to sum - s
+            }
         }
-        return 0;
+        return sum; // unreachable: reachable[0] is always true
     }
 
-    public static void main(String[] args)
-    {
-
-        int arr[] = { 1, 6, 11, 5 };
-        int n = arr.length;
-        System.out.print(
-                "The Minimum difference of 2 sets is "
-                        + minDifference(arr, n) + '\n');
+    public static void main(String[] args) {
+        int[] arr = {1, 6, 11, 5};
+        System.out.println("The Minimum difference of 2 sets is " + minDifference(arr, arr.length)); // 1
+        int[] arr2 = {2, 4};
+        System.out.println("The Minimum difference of 2 sets is " + minDifference(arr2, arr2.length)); // 2
     }
 }

@@ -1,44 +1,43 @@
 package com.corejava.leetcode.medium;
 
+/**
+ * LeetCode 76: minimum window of {@code s} containing every character of {@code t} (with multiplicity).
+ * Sliding window: grow the right edge until the window is valid, then shrink the left edge while it stays valid.
+ * O(m + n) time, O(1) space (fixed 128-entry ASCII count table).
+ */
 public class MinWindow {
     public static void main(String[] args) {
-       // String s = "ADOBECODEBANC", t = "ABC";
-        String s = "bdab", t = "ab";
-        System.out.println( minWindow(s, t));
+        System.out.println(minWindow("ADOBECODEBANC", "ABC")); // BANC
+        System.out.println(minWindow("bdab", "ab"));           // ab
+        System.out.println(minWindow("a", "aa"));              // ""
     }
+
     public static String minWindow(String s, String t) {
-
-        if(s.equals(t))
-            return t;
-        if(t.length()> s.length())
+        if (t.isEmpty() || t.length() > s.length()) {
             return "";
-
-        int startIndex=-1,length = Integer.MAX_VALUE;
-        String temp = t,retStr="";
-
-        for(int i=0;i<s.length();i++) {
-            startIndex = -1;
-            temp = t;
-            for (int index = i; index < s.length(); index++) {
-                String another = "" + s.charAt(index);
-                if (temp.contains(another)) {
-                    if (startIndex == -1) {
-                        startIndex = index;
-                    }
-                    temp = temp.replace(another, "");
-                    if (temp.isEmpty() && length > s.substring(startIndex, index).length()) {
-                        retStr = s.substring(startIndex, index + 1);
-                        length = retStr.length();
-                        temp = t;
-                        startIndex = -1;
-                        if (length == t.length()) {
-                            return retStr;
-                        }
-                    }
+        }
+        int[] need = new int[128];
+        for (int i = 0; i < t.length(); i++) {
+            need[t.charAt(i)]++;
+        }
+        int missing = t.length();
+        int bestStart = 0;
+        int bestLength = Integer.MAX_VALUE;
+        for (int left = 0, right = 0; right < s.length(); right++) {
+            if (need[s.charAt(right)]-- > 0) {
+                missing--;
+            }
+            while (missing == 0) {
+                if (right - left + 1 < bestLength) {
+                    bestStart = left;
+                    bestLength = right - left + 1;
+                }
+                if (++need[s.charAt(left++)] > 0) {
+                    missing++;
                 }
             }
         }
-        return retStr;
+        return bestLength == Integer.MAX_VALUE ? "" : s.substring(bestStart, bestStart + bestLength);
     }
 }
 
@@ -74,7 +73,7 @@ Constraints:
 
 m == s.length
 n == t.length
-1 <= m, n <= 105
+1 <= m, n <= 10^5
 s and t consist of uppercase and lowercase English letters.
 
 

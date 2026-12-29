@@ -2,74 +2,110 @@ package com.corejava.collection;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.StringJoiner;
 
-class LRU{
-    volatile int max_capcity;
+/**
+ * Least-recently-used cache of int values built from a {@link HashMap} plus a doubly linked list.
+ * The head is the least recently used entry, the tail the most recent. put/get are O(1).
+ */
+class LRU {
+    private final int maxCapacity;
+    private final Map<Integer, Node> cache;
     private Node header;
     private Node tail;
-    private Map<Integer,Node> cache;
 
-
-    public LRU(int max_capcity) {
-
-        this.max_capcity = max_capcity;
-        cache =  new HashMap<>(max_capcity);
-
-    }
-
-    public void put(int val){
-        if(cache.containsKey(val)){
-            Node node =  cache.get(val);
-            remove(node);
-            add(val);
-        }else if(cache.size()==max_capcity){
-            remove(header);
-            add(val);
-            cache.put(val, new Node(val));
+    LRU(int maxCapacity) {
+        if (maxCapacity <= 0) {
+            throw new IllegalArgumentException("capacity must be positive: " + maxCapacity);
         }
-
+        this.maxCapacity = maxCapacity;
+        this.cache = new HashMap<>();
     }
 
-    public void get(){
-
+    /** Inserts {@code val} as most recently used, evicting the least recently used value when full. */
+    public void put(int val) {
+        Node node = cache.get(val);
+        if (node != null) {
+            unlink(node);
+            linkLast(node);
+            return;
+        }
+        if (cache.size() == maxCapacity) {
+            cache.remove(header.val);
+            unlink(header);
+        }
+        node = new Node(val);
+        linkLast(node);
+        cache.put(val, node);
     }
 
-    public void add(int val){
-        Node node =  new Node(val);
-        if(header==null){
+    /** Returns whether {@code val} is cached, marking it most recently used if so. */
+    public boolean get(int val) {
+        Node node = cache.get(val);
+        if (node == null) {
+            return false;
+        }
+        unlink(node);
+        linkLast(node);
+        return true;
+    }
+
+    private void linkLast(Node node) {
+        node.previous = tail;
+        node.next = null;
+        if (tail == null) {
             header = node;
-            tail = header;
-        }else{
+        } else {
             tail.next = node;
-            node.previous = tail;
-            tail = node;
         }
+        tail = node;
     }
 
-    public void remove(Node node){
-        if(header ==  tail){
-            header=tail=node=null;
-        }else{
-            Node tnode=node.previous;
-            tnode.next = node.next;
-            tnode.next.previous=tnode;
-            node=null;
+    private void unlink(Node node) {
+        if (node.previous == null) {
+            header = node.next;
+        } else {
+            node.previous.next = node.next;
         }
+        if (node.next == null) {
+            tail = node.previous;
+        } else {
+            node.next.previous = node.previous;
+        }
+        node.previous = node.next = null;
     }
 
+    @Override
+    public String toString() {
+        StringJoiner sj = new StringJoiner(", ", "[", "]");
+        for (Node n = header; n != null; n = n.next) {
+            sj.add(String.valueOf(n.val));
+        }
+        return sj.toString();
+    }
 }
 
-class Node{
-    Integer val;
-    Node next=null;
-    Node previous=null;
-    Node(int val){
-        this.val =val;
+class Node {
+    final int val;
+    Node next;
+    Node previous;
+
+    Node(int val) {
+        this.val = val;
     }
 }
 
 public class LRUImplimentation {
     public static void main(String[] args) {
-
+        LRU lru = new LRU(3);
+        lru.put(1);
+        lru.put(2);
+        lru.put(3);
+        System.out.println(lru);           // [1, 2, 3]
+        lru.get(1);
+        System.out.println(lru);           // [2, 3, 1]
+        lru.put(4);                        // evicts 2
+        System.out.println(lru);           // [3, 1, 4]
+        System.out.println(lru.get(2));    // false
     }
 }

@@ -1,55 +1,31 @@
 package com.corejava.ds;
 
-/*input
-GoodMorning Morning Morning.
-Today I have have a party.
-I and my friend sam sam is going to to dance.
-Are you you coming??
+import java.util.Scanner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-Output
-
-GoodMorning Morning.
-Today I have a party.
-I and my friend sam is going to dance.
-Are you coming?.
-*/
-
-
-
-import java.util.*;
-import java.util.regex.*;
-
+/**
+ * Removes consecutively repeated words (case-insensitive) from each input line using a regex back-reference.
+ * <pre>
+ * input:  Today I have have a party.        output: Today I have a party.
+ *         I and my friend sam sam is going to to dance.   I and my friend sam is going to dance.
+ *         Are you you coming??                            Are you coming??
+ * </pre>
+ */
 public class PatternString {
-    static String DOT = ".";
-    static String QMARK = "?";
-    static Pattern pt = Pattern.compile("\\b");
+    // a word, followed by one or more repetitions of whitespace + the same word
+    private static final Pattern REPEATED_WORD = Pattern.compile("\\b(\\w+)(?:\\s+\\1\\b)+", Pattern.CASE_INSENSITIVE);
 
-    static String SPACE = " ";
-    static void addToList(String line,List<String> lines) {
-        String arr[] = pt.split(line);
-        StringBuilder sb = new StringBuilder();
-        Map<String,Integer> map = new HashMap<>();
-        for(String val: arr){
-            if(!SPACE.equals(val) && !map.containsKey(val)){
-                sb.append(val).append(SPACE);
-                map.put(val, 0);
-            }
-        }
-        lines.add(sb.toString());
+    static String removeRepeatedWords(String line) {
+        Matcher m = REPEATED_WORD.matcher(line);
+        return m.replaceAll(r -> Matcher.quoteReplacement(r.group(1)));
     }
 
     public static void main(String[] args) {
-        List<String> lines = new ArrayList<>();
-        Scanner in = new Scanner(System.in);
-        String line = in.nextLine();
-        addToList(line,lines);
-        line = in.nextLine();
-        addToList(line,lines);
-        line = in.nextLine();
-        addToList(line,lines);
-        line = in.nextLine();
-        addToList(line,lines);
-        lines.forEach(System.out::println);
+        try (Scanner in = new Scanner(System.in)) {
+            while (in.hasNextLine()) {
+                System.out.println(removeRepeatedWords(in.nextLine()));
+            }
+        }
     }
 }
-

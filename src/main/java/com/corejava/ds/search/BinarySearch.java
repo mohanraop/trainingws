@@ -1,55 +1,56 @@
 package com.corejava.ds.search;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Stream;
 
+/** Iterative and recursive binary search over a sorted list. O(log n) time. */
 public class BinarySearch {
-    List<Integer> li = Arrays.asList(5,1,6,2,7,3,8,4,9);
-    public boolean search(int input){
-        int left=0,mid=li.size()/2,right=li.size()-1;
-        while(left<=right){
-            if (li.get(mid) == input) {
+    // binary search needs sorted input
+    final List<Integer> li = Stream.of(5, 1, 6, 2, 7, 3, 8, 4, 9).sorted().toList();
+
+    public boolean search(int input) {
+        int left = 0;
+        int right = li.size() - 1;
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            int value = li.get(mid);
+            if (value == input) {
                 return true;
             }
-            if(li.get(mid)>input) {
-                right=mid-1;
-            }else{
-                left = mid+1;
+            if (value > input) {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
             }
-            mid =(left+right)/2;
         }
         return false;
     }
 
-    public boolean recursiveSearch(int left,int mid,int right,int input){
-        if(li.get(mid)==input){
+    public boolean recursiveSearch(int left, int right, int input) {
+        if (left > right) {
+            return false;
+        }
+        int mid = left + (right - left) / 2;
+        int value = li.get(mid);
+        if (value == input) {
             return true;
         }
-        if(left<=right){
-            if(li.get(mid)<input){
-                return recursiveSearch(mid+1,(mid+1+right)/2,right,input);
-            }else{
-                return recursiveSearch(left,(mid-1+left)/2,mid-1,input);
-            }
-        }
-        return false;
+        return value < input
+                ? recursiveSearch(mid + 1, right, input)
+                : recursiveSearch(left, mid - 1, input);
     }
+
     public static void main(String[] args) {
-        Scanner s = new Scanner(System.in);
         BinarySearch bs = new BinarySearch();
         bs.li.forEach(System.out::println);
         System.out.println("enter element to search:");
-        Collections.sort(bs.li);
-        int input =s.nextInt();
-        boolean isFound = false;
-        isFound = bs.search(input);
-        isFound= bs.recursiveSearch(0,(bs.li.size())/2,bs.li.size()-1,input);
-        if(isFound){
-            System.out.println("input element found");
-        }else{
-            System.out.println("input element not found");
+        try (Scanner s = new Scanner(System.in)) {
+            int input = s.nextInt();
+            boolean iterative = bs.search(input);
+            boolean recursive = bs.recursiveSearch(0, bs.li.size() - 1, input);
+            System.out.println("iterative: " + (iterative ? "input element found" : "input element not found"));
+            System.out.println("recursive: " + (recursive ? "input element found" : "input element not found"));
         }
     }
 }

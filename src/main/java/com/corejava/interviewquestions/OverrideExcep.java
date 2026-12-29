@@ -7,7 +7,9 @@ class Parent {
         System.out.println("test Parent");
     }
 }
+/** An overriding method may declare a narrower checked exception than the method it overrides. */
 public class OverrideExcep extends Parent{
+    @Override
     public void metd()throws IOException{
         System.out.println("test Child");
     }

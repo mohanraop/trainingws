@@ -1,18 +1,23 @@
 package com.corejava.creational;
 
+import java.io.Serial;
 import java.io.Serializable;
 
+/** Eagerly initialised singleton that also defends against cloning and deserialisation. */
 class Pattern implements Cloneable, Serializable {
 
-    static final Pattern pattern = new Pattern();
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-    private String name;
+    private static final Pattern INSTANCE = new Pattern();
+
+    private volatile String name;
 
     private Pattern() {
     }
 
     public static Pattern getInstance() {
-        return pattern;
+        return INSTANCE;
     }
 
     public String getName() {
@@ -24,8 +29,13 @@ class Pattern implements Cloneable, Serializable {
     }
 
     @Override
-    public Object clone() {
-        throw new RuntimeException("Cloning is not supported");
+    public Object clone() throws CloneNotSupportedException {
+        throw new CloneNotSupportedException("Cloning a singleton is not supported");
     }
 
+    /** Without this, deserialisation would create a second instance. */
+    @Serial
+    private Object readResolve() {
+        return INSTANCE;
+    }
 }

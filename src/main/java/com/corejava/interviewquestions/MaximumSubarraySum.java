@@ -1,6 +1,7 @@
 package com.corejava.interviewquestions;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 /*
 Problem Statement: Given an integer array arr, find the contiguous subarray (containing at least one number) which
@@ -27,58 +28,51 @@ Explanation: Array has only one element and which is giving positive sum of 1.
 public class MaximumSubarraySum {
 
     public static void main(String[] args) {
-        int[] array = {-2,1,-3,4,-1,2,1,-5,4};
-        System.out.println(maxArray(array));
-        int[] array_ = {1};
-        System.out.println(maxArray(array_));
-        System.out.println(subArray(new int[]{1,2,3}));
+        int[] array = {-2, 1, -3, 4, -1, 2, 1, -5, 4};
+        System.out.println(maxArray(array));        // 6, prints [4, -1, 2, 1]
+        System.out.println(maxArray(new int[]{1}));  // 1
+        System.out.println(maxArray(new int[]{-3, -1, -2})); // -1
+        System.out.println(subArray(new int[]{1, 2, 3}));
     }
-    public static int maxArray(int[] nums){
-        if(nums.length==0)
+
+    /**
+     * Kadane's algorithm: the best sum ending at i is either nums[i] alone or nums[i] appended to the best sum
+     * ending at i-1. O(n) time, O(1) space. Prints the winning sub-array; returns 0 for an empty array.
+     */
+    public static int maxArray(int[] nums) {
+        if (nums.length == 0) {
             return 0;
-        if (nums.length==1){
-            return nums[0];
         }
-        int maxVal =  Integer.MIN_VALUE;
-        for(int oIndex=0; oIndex<nums.length;oIndex++){
-            int sum = 0;
-            for (int iIndex = oIndex ; iIndex<nums.length;iIndex++){
-                sum += nums[iIndex];
-                if(sum>maxVal){
-                    maxVal = sum;
-                }
+        int best = nums[0];
+        int current = nums[0];
+        int start = 0, bestStart = 0, bestEnd = 0;
+        for (int i = 1; i < nums.length; i++) {
+            if (current < 0) {
+                current = nums[i];
+                start = i;
+            } else {
+                current += nums[i];
+            }
+            if (current > best) {
+                best = current;
+                bestStart = start;
+                bestEnd = i;
             }
         }
-        //System.out.println("nums = " + re);
-        return maxVal;
+        System.out.println("max sub-array = " + Arrays.toString(Arrays.copyOfRange(nums, bestStart, bestEnd + 1)));
+        return best;
     }
 
-    public static List<List<Integer>> subArray(int[] nums){
-        List<List<Integer>> result =  new ArrayList<>();
-        if(nums.length==0)
-            return result;
-        result.add(new ArrayList<>());
-        List<Integer> empList =  new ArrayList<>();
-        if (nums.length==1){
-            empList.add(nums[0]);
-            result.add(empList);
-            return result;
-        }
-
-        for(int index=0 ; index<nums.length;index++){
-            empList =  new ArrayList<>();
-            empList.add(nums[index]);
-            result.add(empList);
-            for(int iIndex = index+1; iIndex<nums.length;iIndex++ ){
-                empList =  new ArrayList<>();
-                empList.add(nums[index]);
-                empList.add(nums[iIndex]);
-                result.add(empList);
+    /** All non-empty contiguous sub-arrays, in order of start then end index. O(n^3) output size. */
+    public static List<List<Integer>> subArray(int[] nums) {
+        List<List<Integer>> result = new ArrayList<>();
+        for (int start = 0; start < nums.length; start++) {
+            List<Integer> current = new ArrayList<>();
+            for (int end = start; end < nums.length; end++) {
+                current.add(nums[end]);
+                result.add(List.copyOf(current));
             }
         }
-        //result.add(Arrays.asList(nums).)
-      //  System.out.println("nums = " + result);
         return result;
     }
-
 }

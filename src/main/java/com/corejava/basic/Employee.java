@@ -2,14 +2,12 @@ package com.corejava.basic;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-
+/** Lombok {@code @Data} bean: generates equals/hashCode on {@code name} (see HashEqualContract). */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode
 public class Employee {
-    String name;
+    private String name;
 }

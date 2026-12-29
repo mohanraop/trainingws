@@ -37,50 +37,35 @@ nums1.length == m + n
 nums2.length == n
 0 <= m, n <= 200
 1 <= m + n <= 200
--109 <= nums1[i], nums2[j] <= 109
+-10^9 <= nums1[i], nums2[j] <= 10^9
 
 
 Follow up: Can you come up with an algorithm that runs in O(m + n) time?
  */
+/** LeetCode 88: merge from the back so nums1's unmerged elements are never overwritten. O(m + n) time, O(1) space. */
 public class MergingOfArrays {
     public static void main(String[] args) {
         Solution s = new Solution();
-       int[] nums1 ={1,2,3,0,0,0};
-        int[] nums2 ={4,5,6};
-/*      int[] nums1 ={4,5,6,0,0,0};
-        int[] nums2 ={1,2,3};*/
-        /*int[] nums1 = {1, 2, 5, 0, 0, 0};
-        int[] nums2 = {2, 3, 4};*/
+        int[] nums1 = {1, 2, 3, 0, 0, 0};
+        int[] nums2 = {2, 5, 6};
         s.merge(nums1, 3, nums2, 3);
-        Arrays.stream(nums1).forEach(System.out::println);
+        System.out.println(Arrays.toString(nums1)); // [1, 2, 2, 3, 5, 6]
     }
 }
 
 class Solution {
     public void merge(int[] nums1, int m, int[] nums2, int n) {
-        int temp = m + n;
-        if (nums1.length != temp) {
-            return;
-        } else if (nums2.length != n) {
-            return;
-        } else if (m < 0 || n < 0 || m > 200 || n > 200) {
-            return;
-        } else {
-            if (temp < 1 || temp > 200) {
-                return;
-            } else if (n == 0) {
-                return;
-            }
-            int i = 0, j = 0, k = 0;
-            i = m - 1;
-            j = n - 1;
-            k = temp - 1;
-            while (j >= 0) {
-                if (i >= 0 && nums1[i] > nums2[j]) {
-                    nums1[k--] = nums1[i--];
-                } else {
-                    nums1[k--] = nums2[j--];
-                }
+        if (m < 0 || n < 0 || nums1.length != m + n || nums2.length != n) {
+            throw new IllegalArgumentException("expected nums1.length == m + n and nums2.length == n");
+        }
+        int i = m - 1;
+        int j = n - 1;
+        int k = m + n - 1;
+        while (j >= 0) {
+            if (i >= 0 && nums1[i] > nums2[j]) {
+                nums1[k--] = nums1[i--];
+            } else {
+                nums1[k--] = nums2[j--];
             }
         }
     }
