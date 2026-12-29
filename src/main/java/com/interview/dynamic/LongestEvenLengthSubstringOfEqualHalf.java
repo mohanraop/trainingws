@@ -1,6 +1,11 @@
 package com.interview.dynamic;
 
 /**
+ * Length of the longest even length subarray whose first half sums to the same as its second half.
+ * <p>
+ * Uses prefix sums (sum[i] = input[0] + ... + input[i-1]) so the sum of any range is O(1).
+ * Time O(n^2), space O(n) (instead of the O(n^2) table of range sums).
+ * <p>
  * http://www.geeksforgeeks.org/longest-even-length-substring-sum-first-second-half/
  * Test cases
  * Even length string
@@ -8,38 +13,31 @@ package com.interview.dynamic;
  * 0 length string
  */
 public class LongestEvenLengthSubstringOfEqualHalf {
-    
-    public int findMaxLength(int input[]){
-        assert input != null;
-        int T[][] = new int[input.length][input.length];
-        
-        for(int i=0; i < T.length; i++){
-            T[i][i] = input[i];
+
+    public int findMaxLength(int[] input) {
+        int n = input.length;
+        long[] prefix = new long[n + 1];
+        for (int i = 0; i < n; i++) {
+            prefix[i + 1] = prefix[i] + input[i];
         }
-        int max = 0;
-        for(int len = 2; len <= input.length; len++){
-            for(int i=0; i < input.length - len+1; i++){
-                int j = i + len-1;
-                //updating sum for each lenght
-                T[i][j] = T[i][j-1] + input[j];
-                
-                if(len % 2 == 0){
-                    int k = (i + j)/2;
-                    if(T[i][k] == T[k+1][j]){
-                        if(max < len){
-                            max = len;
-                        }
-                    }
+
+        //try longest lengths first so we can stop at the first match
+        for (int len = n - n % 2; len >= 2; len -= 2) {
+            int half = len / 2;
+            for (int i = 0; i + len <= n; i++) {
+                long firstHalf = prefix[i + half] - prefix[i];
+                long secondHalf = prefix[i + len] - prefix[i + half];
+                if (firstHalf == secondHalf) {
+                    return len;
                 }
             }
         }
-        return max;
+        return 0;
     }
-    
-    public static void main(String args[]){
-        int input[] = {1,5,3,8,0,2,14,9};
+
+    public static void main(String[] args) {
+        int[] input = {1, 5, 3, 8, 0, 2, 14, 9};
         LongestEvenLengthSubstringOfEqualHalf lel = new LongestEvenLengthSubstringOfEqualHalf();
         System.out.println(lel.findMaxLength(input));
-        
     }
 }

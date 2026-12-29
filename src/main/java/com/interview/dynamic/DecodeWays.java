@@ -11,12 +11,14 @@ import java.util.Map;
  * 26-> Z
  * Given an encoded message containing digits, determine the total number of ways to decode it.
  *
+ * Top down memoized DP: time O(n), space O(n).
+ *
  * https://leetcode.com/problems/decode-ways/
  */
 public class DecodeWays {
 
     public int numDecodings(String s) {
-        if (s.length() == 0) {
+        if (s.isEmpty()) {
             return 0;
         }
         Map<Integer, Integer> count = new HashMap<>();
@@ -27,25 +29,32 @@ public class DecodeWays {
         if (s.length() == start) {
             return 1;
         }
-        if (count.containsKey(start)) {
-            return count.get(start);
+        Integer cached = count.get(start);
+        if (cached != null) {
+            return cached;
         }
-        String s1 = s.substring(start, start + 1);
-        if (s1.equals("0")) {
+        //a code can never start with 0
+        if (s.charAt(start) == '0') {
             count.put(start, 0);
             return 0;
         }
-        int c1 = numDecodingsUtil(s, start + 1, count);
+        //decode one digit
+        int ways = numDecodingsUtil(s, start + 1, count);
 
-        int c2 = 0;
+        //decode two digits if they form a number <= 26 (10..26 since first digit is not 0)
         if (start < s.length() - 1) {
-            s1 = s.substring(start, start + 2);
-            if (Integer.valueOf(s1) <= 26) {
-                c2 = numDecodingsUtil(s, start + 2, count);
+            int twoDigits = (s.charAt(start) - '0') * 10 + (s.charAt(start + 1) - '0');
+            if (twoDigits <= 26) {
+                ways += numDecodingsUtil(s, start + 2, count);
             }
         }
-        count.put(start, c1 + c2);
-        return c1 + c2;
+        count.put(start, ways);
+        return ways;
+    }
+
+    public static void main(String[] args) {
+        DecodeWays decodeWays = new DecodeWays();
+        System.out.println(decodeWays.numDecodings("226"));
+        System.out.println(decodeWays.numDecodings("20320"));
     }
 }
-

@@ -1,5 +1,7 @@
 package com.interview.dynamic;
 
+import java.util.Arrays;
+
 /**
  * Date 07/20/2015
  * @author mohan rao
@@ -10,75 +12,52 @@ package com.interview.dynamic;
  * Solve is using top down dynamic programming. Memoize minimum cost of cutting between marking
  * start to end. To calculate the value try all markings b/w start to end.
  *
+ * The memo table is indexed by marking positions (with the two rod ends added as sentinels),
+ * so with m markings: time O(m^3), space O(m^2), independent of the rod length.
  */
 public class CutRodToMinimizeCost {
 
+    public int cutRodToMinimizeCost(int[] markings, int total) {
+        //points[0] = 0 and points[last] = total are the rod ends; the rest are the sorted markings.
+        int[] sorted = markings.clone();
+        Arrays.sort(sorted);
+        int[] points = new int[sorted.length + 2];
+        System.arraycopy(sorted, 0, points, 1, sorted.length);
+        points[points.length - 1] = total;
 
-    public int cutRodToMinimizeCost(int [] markings, int total) {
-        int T[][] = new int[total+1][total+1];
-        for(int i = 0 ; i < T.length; i++) {
-            for(int j=0; j < T[i].length ; j++) {
-                T[i][j] = -1;
-            }
+        int[][] T = new int[points.length][points.length];
+        for (int[] row : T) {
+            Arrays.fill(row, -1);
         }
-        return cutRodToMinimizeCost(markings, 0, total, T);
+        return cutRodToMinimizeCost(points, 0, points.length - 1, T);
     }
 
-    private int cutRodToMinimizeCost(int[] markings, int start, int end, int T[][]){
-
-        if(T[start][end] != -1) {
+    /**
+     * Minimum cost to make every cut strictly between points[start] and points[end].
+     */
+    private int cutRodToMinimizeCost(int[] points, int start, int end, int[][] T) {
+        //no marking between start and end means nothing to cut.
+        if (end - start <= 1) {
+            return 0;
+        }
+        if (T[start][end] != -1) {
             return T[start][end];
         }
 
-        int i;
-        for(i=0; i < markings.length; i++){
-            if(start < markings[i]) {
-                break;
-            }
-        }
-        if(i == markings.length) {
-            T[start][end] = 0;
-            return 0;
-        }
-        
-        int j;
-        for(j=markings.length -1; j >= 0; j--){
-            if(end > markings[j]) {
-                break;
-            }
-        }
-        if(j == -1) {
-            T[start][end] = 0;
-            return 0;
-        }
-        if(i == j){
-            T[start][end] = end - start;
-            return end - start;
-        }
-        int cost = end - start;
         int minCost = Integer.MAX_VALUE;
-        for(int k=i; k <= j; k++) {
-            int c1 = cutRodToMinimizeCost(markings, start, markings[k], T);
-            int c2 = cutRodToMinimizeCost(markings, markings[k], end, T);
-            if(c1 == Integer.MAX_VALUE || c2 == Integer.MAX_VALUE) {
-                continue;
-            }
-            if(minCost > c1 + c2){
-                minCost = c1 + c2;
-            }
+        for (int k = start + 1; k < end; k++) {
+            int cost = cutRodToMinimizeCost(points, start, k, T) + cutRodToMinimizeCost(points, k, end, T);
+            minCost = Math.min(minCost, cost);
         }
-        if(minCost == Integer.MAX_VALUE) {
-            T[start][end] = Integer.MAX_VALUE;
-            return Integer.MAX_VALUE;
-        }
-        T[start][end] = cost + minCost;
-        return cost + minCost;
+        //cutting the piece start..end costs its length, plus the best way to cut both halves.
+        T[start][end] = (points[end] - points[start]) + minCost;
+        return T[start][end];
     }
-    
-    public static void main(String args[]) {
-        int markings[] = {2,3,6,7};
+
+    public static void main(String[] args) {
+        int[] markings = {2, 3, 6, 7};
         CutRodToMinimizeCost cr = new CutRodToMinimizeCost();
         int cost = cr.cutRodToMinimizeCost(markings, 8);
-        System.out.println(cost);       
+        System.out.println(cost);
     }
 }

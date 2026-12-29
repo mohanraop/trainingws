@@ -1,37 +1,46 @@
 package com.interview.dynamic;
 
 /**
+ * Count paths from the top left to the bottom right of an n x m grid moving only right or down.
+ * <p>
+ * T[i][j] = T[i-1][j] + T[i][j-1]. DP: time O(n*m), space O(n*m). The recursive version is exponential.
+ * <p>
  * http://www.geeksforgeeks.org/count-possible-paths-top-left-bottom-right-nxm-matrix/
  */
 public class NumberOfPathsInMxNMatrix {
 
-    public int countPathsRecursive(int n, int m){
-        if(n == 1 || m == 1){
+    public int countPathsRecursive(int n, int m) {
+        if (n <= 0 || m <= 0) {
+            return 0;
+        }
+        if (n == 1 || m == 1) {
             return 1;
         }
-        return countPathsRecursive(n-1, m) + countPathsRecursive(n, m-1);
+        return countPathsRecursive(n - 1, m) + countPathsRecursive(n, m - 1);
     }
-    
-    public int countPaths(int n,int m){
-        int T[][] = new int[n][m];
-        for(int i=0; i < n; i++){
+
+    public int countPaths(int n, int m) {
+        if (n <= 0 || m <= 0) {
+            return 0;
+        }
+        int[][] T = new int[n][m];
+        for (int i = 0; i < n; i++) {
             T[i][0] = 1;
         }
-        
-        for(int i=0; i < m; i++){
-            T[0][i] = 1;
+        for (int j = 0; j < m; j++) {
+            T[0][j] = 1;
         }
-        for(int i=1; i < n; i++){
-            for(int j=1; j < m; j++){
-                T[i][j] = T[i-1][j] + T[i][j-1];
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j < m; j++) {
+                T[i][j] = T[i - 1][j] + T[i][j - 1];
             }
         }
-        return T[n-1][m-1];
+        return T[n - 1][m - 1];
     }
-    
-    public static void main(String args[]){
+
+    public static void main(String[] args) {
         NumberOfPathsInMxNMatrix nop = new NumberOfPathsInMxNMatrix();
-        System.out.print(nop.countPathsRecursive(3,3));
+        System.out.println(nop.countPathsRecursive(3, 3));
+        System.out.println(nop.countPaths(3, 3));
     }
-    
 }

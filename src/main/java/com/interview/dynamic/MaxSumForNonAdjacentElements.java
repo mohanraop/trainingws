@@ -17,9 +17,12 @@ package com.interview.dynamic;
 public class MaxSumForNonAdjacentElements {
 
     /**
-     * Fast DP solution.
+     * Fast DP solution. incl is the best sum so far, excl the best sum excluding the previous element.
      */
-    public int maxSum(int arr[]) {
+    public int maxSum(int[] arr) {
+        if (arr.length == 0) {
+            return 0;
+        }
         int excl = 0;
         int incl = arr[0];
         for (int i = 1; i < arr.length; i++) {
@@ -31,9 +34,9 @@ public class MaxSumForNonAdjacentElements {
     }
 
     /**
-     * Recursive slow solution.
+     * Recursive slow solution considering arr[0..index].
      */
-    public int maxSum(int arr[], int index) {
+    public int maxSum(int[] arr, int index) {
         if (index == 0) {
             return arr[0];
         } else if (index == 1) {
@@ -73,11 +76,11 @@ public class MaxSumForNonAdjacentElements {
         return Math.max(with, with1);
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         MaxSumForNonAdjacentElements msn = new MaxSumForNonAdjacentElements();
-        int arr[] = { 2, 10, 13, 4, 2, 15, 10 };
+        int[] arr = {2, 10, 13, 4, 2, 15, 10};
         System.out.println(msn.maxSum(arr));
-        System.out.println(msn.maxSum(arr, arr.length-1));
-
+        System.out.println(msn.maxSum(arr, arr.length - 1));
+        System.out.println(msn.maxSumCircularArray(arr));
     }
 }

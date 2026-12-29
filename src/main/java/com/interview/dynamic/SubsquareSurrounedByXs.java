@@ -3,122 +3,102 @@ package com.interview.dynamic;
 /**
  * Date 09/15/2014
  * @author tusrao
- * 
+ *
  * Find maximum subsquare in a matrix made up of Xs and Os such that all four sides of subsquare are Xs. It does not matter what is inside
  * the subsquare. All 4 sides should be made up entirely of Xs
- * 
- * e.g 
+ *
+ * e.g
  * 0 0 0 0 0 X         0,0  0,0  0,0  0,0  0,0  1,1
- * 0 X 0 X X X         0,0  1,1  0,0  1,1  1,2  2,3 
+ * 0 X 0 X X X         0,0  1,1  0,0  1,1  1,2  2,3
  * 0 X 0 X 0 X         0,0  2,1  0,0  2,1  0,0  3,1
  * 0 X X X X X         0,0  3,1  1,2  3,3  1,4  4,5
- * 0 0 0 0 0 0         0,0  0,0  0,0  0,0  0,0  0,0   
- * 
+ * 0 0 0 0 0 0         0,0  0,0  0,0  0,0  0,0  0,0
+ *
  * Output of above program should be 3
- * 
+ *
  * Solution
- * Have another matrix which is capable of holding 2 values hori and ver. 
- * Ver stores how far vertically you can see Xs. Hori stores how far horizontally you can see Xs.
- * Once this matrix is build look for biggest subsquare by getting min of hori and ver at each point and checking
+ * Have 2 more matrices, hori and ver.
+ * Ver stores how far vertically (upwards) you can see Xs. Hori stores how far horizontally (leftwards) you can see Xs.
+ * Once these are built look for biggest subsquare by getting min of hori and ver at each point and checking
  * if subsquare can be formed from value min to 1.
- * 
+ *
+ * Time O(n^3) in the worst case, space O(n^2).
+ *
  * Test cases:
  * Matrix entirely made up of Xs
- * Matrix entirely made up of Os
+ * Matrix entirely made up of Os (answer 0)
  * Matrix with Xs and Os but maximum subsquare is length 1
  */
 public class SubsquareSurrounedByXs {
 
-    class Cell{
-        int ver;
-        int hori;
-    }
-    public int findSubSquare(char input[][]){
-        Cell T[][] = new Cell[input.length][input[0].length];
-        for(int i=0; i < T.length; i++){
-            for(int j=0; j < T[0].length; j++){
-                T[i][j] = new Cell();
-            }
+    public int findSubSquare(char[][] input) {
+        if (input.length == 0 || input[0].length == 0) {
+            return 0;
         }
-    
-        for(int i=0; i < input.length; i++){
-            for(int j=0; j < input[0].length; j++){
-                if(input[i][j] == 'X'){
-                    if(i == 0 && j == 0){
-                        T[i][j].hori = 1;
-                        T[i][j].ver = 1;
-                    }
-                    else if(i == 0){
-                        T[i][j].hori = T[i][j-1].hori + 1;
-                        T[i][j].ver = 1;
-                    }else if(j == 0){
-                        T[i][j].ver = T[i-1][j].ver +1;
-                        T[i][j].hori = 1;
-                    }else{
-                        T[i][j].hori = T[i][j-1].hori +1;
-                        T[i][j].ver = T[i-1][j].ver + 1;
-                    }
+        int rows = input.length;
+        int cols = input[0].length;
+        int[][] ver = new int[rows][cols];
+        int[][] hori = new int[rows][cols];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (input[i][j] == 'X') {
+                    ver[i][j] = (i == 0 ? 0 : ver[i - 1][j]) + 1;
+                    hori[i][j] = (j == 0 ? 0 : hori[i][j - 1]) + 1;
                 }
             }
         }
-        for(int i=0; i < T.length; i++){
-            for(int j=0; j < T[0].length; j++){
-                System.out.print(T[i][j].ver + "," + T[i][j].hori+ "  ");
-            }
-            System.out.println();
-        }
-        
+
         //start iterating from bottom right corner and find min of hori or ver at every cell.
-        //If this is greater than 1 then see if you can find a number between this min and 1
-        //such that on left's ver and top's hori is greater greater than or equal to k.
-        int max = 1;
-        for(int i=T.length -1; i >=0 ; i--){
-            for(int j= T[0].length-1 ; j >=0; j--){
-                if(T[i][j].ver == 0 || T[i][j].ver == 1 || T[i][j].hori ==1 ){
-                    continue;
+        //If this is greater than 1 then see if you can find a number k between this min and 1
+        //such that the left side's ver and the top side's hori are both greater than or equal to k.
+        int max = 0;
+        for (int i = rows - 1; i >= 0; i--) {
+            for (int j = cols - 1; j >= 0; j--) {
+                if (ver[i][j] == 0) {
+                    continue; //not an X
                 }
-                int min = Math.min(T[i][j].ver, T[i][j].hori);
-                int k = 0;
-                for(k=min; k > 1; k--){
-                    if(T[i][j-k+1].ver >= k && T[i-k+1][j].hori >= k){
+                int k = Math.min(ver[i][j], hori[i][j]);
+                //k == 1 is always valid since (i, j) itself is an X
+                while (k > max && k > 1) {
+                    if (ver[i][j - k + 1] >= k && hori[i - k + 1][j] >= k) {
                         break;
                     }
+                    k--;
                 }
-                if(max < k){
-                    max = k;
-                }
+                max = Math.max(max, k);
             }
         }
-        
+
         return max;
     }
-    
-    public static void main(String args[]){
-        char[][] input = {{'X','O','O','O','O','O'},
-                          {'O','O','O','O','O','O'},
-                          {'X','X','X','X','O','O'},
-                          {'X','X','X','X','X','O'},
-                          {'X','O','O','X','X','O'},
-                          {'X','O','X','X','X','O'}};
-        
-        char [][] input1 = {{'O', 'O', 'O', 'O', 'O', 'X'},
-                            {'O', 'X', 'O', 'X', 'X', 'X'},
-                            {'O', 'X', 'O', 'X', 'O', 'X'},
-                            {'O', 'X', 'X', 'X', 'X', 'X'},
-                            {'O', 'O', 'O', 'O', 'O', 'O'},
+
+    public static void main(String[] args) {
+        char[][] input = {{'X', 'O', 'O', 'O', 'O', 'O'},
+                          {'O', 'O', 'O', 'O', 'O', 'O'},
+                          {'X', 'X', 'X', 'X', 'O', 'O'},
+                          {'X', 'X', 'X', 'X', 'X', 'O'},
+                          {'X', 'O', 'O', 'X', 'X', 'O'},
+                          {'X', 'O', 'X', 'X', 'X', 'O'}};
+
+        char[][] input1 = {{'O', 'O', 'O', 'O', 'O', 'X'},
+                           {'O', 'X', 'O', 'X', 'X', 'X'},
+                           {'O', 'X', 'O', 'X', 'O', 'X'},
+                           {'O', 'X', 'X', 'X', 'X', 'X'},
+                           {'O', 'O', 'O', 'O', 'O', 'O'},
         };
-        
-        char [][] input2 = {{'O', 'O', 'X', 'O', 'X'},
-                            {'O', 'X', 'X', 'O', 'X'},
-                            {'O', 'X', 'O', 'X', 'X'},
-                            {'X', 'X', 'X', 'X', 'X'},
-                            {'O', 'X', 'X', 'X', 'O'},
-                           };
+
+        char[][] input2 = {{'O', 'O', 'X', 'O', 'X'},
+                           {'O', 'X', 'X', 'O', 'X'},
+                           {'O', 'X', 'O', 'X', 'X'},
+                           {'X', 'X', 'X', 'X', 'X'},
+                           {'O', 'X', 'X', 'X', 'O'},
+        };
 
         SubsquareSurrounedByXs ss = new SubsquareSurrounedByXs();
         System.out.println(ss.findSubSquare(input));
         System.out.println(ss.findSubSquare(input1));
         System.out.println(ss.findSubSquare(input2));
+        System.out.println(ss.findSubSquare(new char[][]{{'O', 'O'}, {'O', 'O'}}));
     }
-    
 }
