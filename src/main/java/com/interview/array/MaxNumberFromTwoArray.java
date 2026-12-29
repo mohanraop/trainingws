@@ -1,15 +1,20 @@
 package com.interview.array;
 
 import java.util.Arrays;
-import java.util.Deque;
-import java.util.LinkedList;
 
 /**
  * Date 03/01/2016
  * @author mohan rao
  *
  * Given two arrays of length m and n with digits 0-9 representing two numbers.
- * Create the maximum number of length k <= m + n from digits of the two
+ * Create the maximum number of length k <= m + n from digits of the two.
+ * The relative order of the digits from the same array must be preserved.
+ *
+ * For every split i + (k - i) take the largest subsequence of length i from nums1 and k - i from nums2
+ * (monotonic stack), merge them greedily, and keep the best result.
+ *
+ * Time complexity O(k * (m + n + k^2)) in the worst case
+ * Space complexity O(m + n + k)
  *
  * e.g
  * nums1 = [3, 4, 6, 5]
@@ -89,14 +94,14 @@ public class MaxNumberFromTwoArray {
         return result;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         MaxNumberFromTwoArray max = new MaxNumberFromTwoArray();
-        int[] input1 = {9,1,2,5,8,3};
-        int[] input2 = {3,4,6,5};
+        int[] input1 = {3, 4, 6, 5};
+        int[] input2 = {9, 1, 2, 5, 8, 3};
+        System.out.println(Arrays.toString(max.maxNumber(input1, input2, 5)));
 
-        int[] input3 = {2,5,6,4,4,0};
-        int[] input4 = {7,3,8,0,6,5,7,6,2};
-        int[] result = max.maxNumber(input3, input4, 15);
-        System.out.print(Arrays.toString(result));
+        int[] input3 = {2, 5, 6, 4, 4, 0};
+        int[] input4 = {7, 3, 8, 0, 6, 5, 7, 6, 2};
+        System.out.println(Arrays.toString(max.maxNumber(input3, input4, 15)));
     }
 }

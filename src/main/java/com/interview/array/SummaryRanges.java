@@ -1,7 +1,6 @@
 package com.interview.array;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -12,33 +11,24 @@ import java.util.List;
  * For example, given [0,1,2,4,5,7], return ["0->2","4->5","7"].
  *
  * Solution -
- * Just check if num[i] + 1 != num[i + 1]. If its not equal means you need to add previous range to result
- * and start a new range.
- * 
+ * A range ends at i when i is the last index or nums[i] + 1 != nums[i + 1]. Then add the range to the result
+ * and start a new range at i + 1.
+ *
  * Time complexity O(n)
  *
  * https://leetcode.com/problems/summary-ranges/
  */
 public class SummaryRanges {
     public List<String> summaryRanges(int[] nums) {
-        if (nums.length == 0) {
-            return Collections.EMPTY_LIST;
-        }
-        if (nums.length == 1) {
-            return Collections.singletonList(String.valueOf(nums[0]));
-        }
-        int start = 0;
         List<String> result = new ArrayList<>();
-        for (int i = 0; i < nums.length - 1; i++) {
-            if ((nums[i] + 1) != nums[i + 1]) {
+        int start = 0;
+        for (int i = 0; i < nums.length; i++) {
+            //compare as long so nums[i] == Integer.MAX_VALUE cannot overflow.
+            if (i == nums.length - 1 || (long) nums[i] + 1 != nums[i + 1]) {
                 result.add(makeRange(nums[start], nums[i]));
                 start = i + 1;
             }
         }
-        if ((nums[nums.length - 2] + 1) != nums[nums.length - 1]) {
-            start = nums.length - 1;
-        }
-        result.add(makeRange(nums[start], nums[nums.length - 1]));
         return result;
     }
 
@@ -47,5 +37,10 @@ public class SummaryRanges {
             return String.valueOf(a);
         }
         return a + "->" + b;
+    }
+
+    public static void main(String[] args) {
+        SummaryRanges summaryRanges = new SummaryRanges();
+        System.out.println(summaryRanges.summaryRanges(new int[]{0, 1, 2, 4, 5, 7}));
     }
 }

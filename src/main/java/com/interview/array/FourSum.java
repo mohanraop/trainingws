@@ -2,7 +2,6 @@ package com.interview.array;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -12,8 +11,11 @@ import java.util.List;
  * Given an array S of n integers, are there elements a, b, c, and d in S such that a + b + c + d = target?
  * Find all unique quadruplets in the array which gives the sum of target.
  *
+ * Sort, fix the first two numbers and find the remaining pair with two pointers. Sums are computed as long
+ * so large inputs cannot overflow into false matches.
+ *
  * Time complexity O(n^3)
- * Space complexity O(1)
+ * Space complexity O(1) besides the output (the input array is sorted in place)
  *
  * Reference
  * https://leetcode.com/problems/4sum/
@@ -22,52 +24,45 @@ public class FourSum {
 
     public List<List<Integer>> fourSum(int[] nums, int target) {
         if (nums.length < 4) {
-            return Collections.EMPTY_LIST;
+            return List.of();
         }
         Arrays.sort(nums);
+        int n = nums.length;
         List<List<Integer>> result = new ArrayList<>();
-        for (int i = 0; i < nums.length - 3; i++) {
+        for (int i = 0; i < n - 3; i++) {
             if (i != 0 && nums[i] == nums[i - 1]) {
                 continue;
             }
-            if(nums[i] + nums[i+1] + nums[i+2] + nums[i+3] > target) {
+            if ((long) nums[i] + nums[i + 1] + nums[i + 2] + nums[i + 3] > target) {
                 break;
             }
-            if(nums[i] + nums[nums.length - 3] + nums[nums.length - 2] + nums[nums.length - 1] < target) {
+            if ((long) nums[i] + nums[n - 3] + nums[n - 2] + nums[n - 1] < target) {
                 continue;
             }
-            for (int j = i + 1; j < nums.length - 2; j++) {
+            for (int j = i + 1; j < n - 2; j++) {
                 if (j != i + 1 && nums[j] == nums[j - 1]) {
                     continue;
                 }
-                if (nums[i] + nums[j] + nums[j + 1] + nums[j + 2] > target) {
+                if ((long) nums[i] + nums[j] + nums[j + 1] + nums[j + 2] > target) {
                     break;
                 }
-                if (nums[i] + nums[j] + nums[nums.length - 1] + nums[nums.length - 1] < target) {
+                if ((long) nums[i] + nums[j] + nums[n - 2] + nums[n - 1] < target) {
                     continue;
                 }
                 int low = j + 1;
-                int high = nums.length - 1;
+                int high = n - 1;
                 while (low < high) {
-                    if (low != j + 1 && nums[low] == nums[low - 1]) {
-                        low++;
-                        continue;
-                    }
-                    if (high != nums.length - 1 && nums[high] == nums[high + 1]) {
-                        high--;
-                        continue;
-                    }
-
-                    int sum = nums[i] + nums[j] + nums[low] + nums[high];
+                    long sum = (long) nums[i] + nums[j] + nums[low] + nums[high];
                     if (sum == target) {
-                        List<Integer> r = new ArrayList<>();
-                        r.add(nums[i]);
-                        r.add(nums[j]);
-                        r.add(nums[low]);
-                        r.add(nums[high]);
-                        result.add(r);
+                        result.add(List.of(nums[i], nums[j], nums[low], nums[high]));
                         low++;
                         high--;
+                        while (low < high && nums[low] == nums[low - 1]) {
+                            low++;
+                        }
+                        while (low < high && nums[high] == nums[high + 1]) {
+                            high--;
+                        }
                     } else if (sum < target) {
                         low++;
                     } else {
@@ -79,12 +74,11 @@ public class FourSum {
         return result;
     }
 
-    public static void main(String args[]) {
-        int[] nums = {1, 1, 4, 5, 9, 11};
+    public static void main(String[] args) {
         int[] nums1 = {1, 0, -1, 0, -2, 2};
-        int target = 0;
         FourSum fourSum = new FourSum();
-        List<List<Integer>> result = fourSum.fourSum(nums1, target);
-        result.forEach(System.out::print);
+        System.out.println(fourSum.fourSum(nums1, 0));
+        int[] big = {1_000_000_000, 1_000_000_000, 1_000_000_000, 1_000_000_000};
+        System.out.println(fourSum.fourSum(big, -294_967_296));
     }
 }

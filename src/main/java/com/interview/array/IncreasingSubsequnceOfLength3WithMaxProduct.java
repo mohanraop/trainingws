@@ -1,68 +1,69 @@
 package com.interview.array;
 
+import java.util.TreeSet;
+
 /**
+ * Find the maximum product of an increasing subsequence of length three (a[i] &lt; a[j] &lt; a[k], i &lt; j &lt; k).
+ *
+ * For every middle element a[j] find
+ * - LGN[j]: the largest element on its left that is smaller than a[j] (a balanced BST / {@link TreeSet#lower}
+ *   gives this in O(log n)), and
+ * - RGN[j]: the largest element on its right, if it is greater than a[j] (a running maximum from the right).
+ * Every middle element with both neighbours forms a candidate triplet.
+ *
+ * Note: maximising each neighbour independently is only optimal when the product grows with them, i.e. for
+ * positive numbers, which is the setting of the original problem.
+ *
+ * Time complexity O(n log n)
+ * Space complexity O(n)
+ *
  * http://www.geeksforgeeks.org/increasing-subsequence-of-length-three-with-maximum-product/
- * Keep two arrays which keeps max from current position to right side
- * Other array keeps max on left size which is smaller than current element
- * Once you have these two arrays from 2nd to 2nd last position keep multiplying
- * elements at 3 arrays index position to get max product
  * Test cases
  * Negative numbers
  * 0 in the input
+ * No increasing triplet
  */
 public class IncreasingSubsequnceOfLength3WithMaxProduct {
 
-    public int maxProduct(int arr[]){
-        int RGN[] = new int[arr.length];
-        int LGN[] = new int[arr.length];
-        RGN[arr.length-1] = arr[arr.length-1];
-        int max = arr[arr.length-1];
-        for(int i=arr.length-2; i>=0; i--){
-            if(max < arr[i]){
-                max = arr[i];
-            }
-            if(max > arr[i]){
-                RGN[i] = max;
-            }
-            else{
-                RGN[i] = 0;
-            }
+    /**
+     * @return the maximum product, or {@link Long#MIN_VALUE} if there is no increasing triplet.
+     */
+    public long maxProduct(int[] arr) {
+        int n = arr.length;
+        if (n < 3) {
+            return Long.MIN_VALUE;
         }
-        LGN[0] = 0;
-        //This can be implemented using an AVL tree instead of this way which will
-        //make it O(nLogn) operation insteado ofO(n2).
-        for(int i=1; i < arr.length; i++){
-            getLGN(arr,i,LGN);
+        //null means "no such element", so 0 and negative values are handled correctly.
+        Integer[] rgn = new Integer[n];
+        int max = arr[n - 1];
+        for (int i = n - 2; i >= 0; i--) {
+            if (max > arr[i]) {
+                rgn[i] = max;
+            }
+            max = Math.max(max, arr[i]);
         }
-        int maxProduct = 0;
-        for(int i=1; i < arr.length-1; i++){
-            int product = arr[i]*LGN[i]*RGN[i];
-            if(maxProduct < product){
-                maxProduct = product;
+
+        Integer[] lgn = new Integer[n];
+        TreeSet<Integer> seen = new TreeSet<>();
+        seen.add(arr[0]);
+        for (int i = 1; i < n; i++) {
+            lgn[i] = seen.lower(arr[i]);
+            seen.add(arr[i]);
+        }
+
+        long maxProduct = Long.MIN_VALUE;
+        for (int i = 1; i < n - 1; i++) {
+            if (lgn[i] != null && rgn[i] != null) {
+                maxProduct = Math.max(maxProduct, (long) lgn[i] * arr[i] * rgn[i]);
             }
         }
         return maxProduct;
     }
-    
-    private void getLGN(int arr[],int pos,int LGN[]){
-        int max = 0;
-        int i =0;
-        while(i < pos){
-            if(arr[i] < arr[pos]){
-                if(arr[i] > max){
-                    max = arr[i];
-                }
-            }
-            i++;
-        }
-        LGN[pos] = max;
-    }
-    
-    public static void main(String args[]){
-        int arr[] = {6, 7, 8, 1, 2, 3, 9, 10};
+
+    public static void main(String[] args) {
         IncreasingSubsequnceOfLength3WithMaxProduct iss = new IncreasingSubsequnceOfLength3WithMaxProduct();
-        System.out.println(iss.maxProduct(arr));
-        int arr1[] = {1, 5, 10, 8, 9};
-        System.out.println(iss.maxProduct(arr1));
+        System.out.println(iss.maxProduct(new int[]{6, 7, 8, 1, 2, 3, 9, 10}));
+        System.out.println(iss.maxProduct(new int[]{1, 5, 10, 8, 9}));
+        System.out.println(iss.maxProduct(new int[]{0, 1, 2}));
     }
 }

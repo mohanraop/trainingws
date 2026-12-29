@@ -1,65 +1,75 @@
 package com.interview.array;
 
 import java.util.Arrays;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Kth largest element in an array.
- * Use quickselect of quicksort to find the solution in hopefully O(nlogn) time.
+ * Finds the element that would be at (0-based) index k if the array were sorted, i.e. the (k+1)th smallest.
+ * Uses quickselect (the partition step of quicksort). As a side effect the array is partitioned so that
+ * everything left of index k is &lt;= arr[k] and everything right of it is &gt;= arr[k].
+ *
+ * A random pivot is used so sorted / reverse sorted input does not hit the O(n^2) worst case.
+ *
+ * Time complexity O(n) expected, O(n^2) worst case
+ * Space complexity O(1)
+ *
  * Test cases
  * Sorted array
  * Reverse sorted array
  */
 public class KthElementInArray {
-    
-    public int kthElement(int arr[],int k){
+
+    public int kthElement(int[] arr, int k) {
+        if (k < 0 || k >= arr.length) {
+            throw new IllegalArgumentException("k must be in [0, " + arr.length + ") but was " + k);
+        }
         int low = 0;
-        int high = arr.length-1;
-        int pos =0;
-        while(true){
-            pos = quickSelect(arr,low,high);
-            if(pos == (k+low)){
+        int high = arr.length - 1;
+        while (true) {
+            int pos = quickSelect(arr, low, high);
+            if (pos == k) {
                 return arr[pos];
             }
-            if(pos > k + low){
-                high = pos-1;
-            }else{
-                k = k - (pos - low + 1);
-                low = pos+1;
+            if (pos > k) {
+                high = pos - 1;
+            } else {
+                low = pos + 1;
             }
         }
     }
-    
-    private int quickSelect(int arr[],int low,int high){
+
+    /**
+     * Partitions arr[low..high] around a random pivot and returns the pivot's final index.
+     */
+    private int quickSelect(int[] arr, int low, int high) {
+        swap(arr, low, ThreadLocalRandom.current().nextInt(low, high + 1));
         int pivot = low;
         low++;
-        while(low <= high){
-            if(arr[pivot] > arr[low]){
+        while (low <= high) {
+            if (arr[pivot] > arr[low]) {
                 low++;
                 continue;
             }
-            if(arr[pivot] <= arr[high]){
+            if (arr[pivot] <= arr[high]) {
                 high--;
                 continue;
             }
-            swap(arr,low,high);
+            swap(arr, low, high);
         }
-        if(arr[high] < arr[pivot]){
-            swap(arr,pivot,high);
-        }
+        swap(arr, pivot, high);
         return high;
     }
-    
-    private void swap(int arr[],int low,int high){
+
+    private void swap(int[] arr, int low, int high) {
         int temp = arr[low];
         arr[low] = arr[high];
         arr[high] = temp;
     }
-    
-    public static void main(String args[]){
-        int arr[] = {6, 2, 1, 6, 8, 9, 6};
+
+    public static void main(String[] args) {
+        int[] arr = {6, 2, 1, 6, 8, 9, 6};
         KthElementInArray kthElement = new KthElementInArray();
-        System.out.print(kthElement.kthElement(arr, arr.length/2));
-        System.out.print(Arrays.toString(arr));
+        System.out.println(kthElement.kthElement(arr, arr.length / 2));
+        System.out.println(Arrays.toString(arr));
     }
-    
 }

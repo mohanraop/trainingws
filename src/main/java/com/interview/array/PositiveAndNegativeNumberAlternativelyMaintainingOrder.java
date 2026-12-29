@@ -9,7 +9,10 @@ import java.util.Arrays;
  * Given an array of positive and negative integers arrange them alternatively maintaining initial order.
  * If there are more +ve or -ve integer then push them to the end together.
  *
- * Time complexity is O(n)
+ * Whenever a position holds the wrong sign, the next element of the right sign is rotated into it, which keeps
+ * the relative order of everything else.
+ *
+ * Time complexity is O(n^2) in the worst case (each rotation is O(n))
  * Space complexity is O(1)
  *
  * http://www.geeksforgeeks.org/rearrange-array-alternating-positive-negative-items-o1-extra-space/

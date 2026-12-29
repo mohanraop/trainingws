@@ -6,6 +6,10 @@ package com.interview.array;
  *
  * Given an unsorted array find maximum gap between consecutive element in sorted array.
  *
+ * Bucket sort / pigeonhole: with n values in [min, max] the maximum gap is at least ceil((max - min) / (n - 1)).
+ * Using n - 1 buckets of that width, the maximum gap can never be inside a bucket, so only each bucket's low and
+ * high values are needed. Range computations use long so values near Integer.MIN_VALUE/MAX_VALUE do not overflow.
+ *
  * Time complexity O(n)
  * Space complexity O(n)
  *
@@ -14,10 +18,10 @@ package com.interview.array;
  */
 public class MaximumGap {
 
-    class Bucket {
-        int low ;
+    private static class Bucket {
+        int low;
         int high;
-        boolean isSet = false;
+        boolean isSet;
         void update(int val) {
             if (!isSet) {
                 low = val;
@@ -37,12 +41,16 @@ public class MaximumGap {
         int min = Integer.MAX_VALUE;
         int max = Integer.MIN_VALUE;
 
-        for (int i = 0; i < input.length; i++) {
-            min = Math.min(min, input[i]);
-            max = Math.max(max, input[i]);
+        for (int value : input) {
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+        }
+        if (min == max) {
+            return 0;
         }
 
-        int gap = (int) Math.ceil((double) (max - min) / (input.length - 1));
+        long range = (long) max - min;
+        long gap = (range + input.length - 2) / (input.length - 1);
 
         Bucket[] buckets = new Bucket[input.length - 1];
 
@@ -50,27 +58,27 @@ public class MaximumGap {
             buckets[i] = new Bucket();
         }
 
-        for (int i = 0; i < input.length; i++) {
-            if (input[i] == max || input[i] == min) {
+        for (int value : input) {
+            if (value == max || value == min) {
                 continue;
             }
-            buckets[(input[i] - min) / gap].update(input[i]);
+            buckets[(int) (((long) value - min) / gap)].update(value);
         }
 
-        int prev = min;
-        int maxGap = 0;
-        for (int i = 0; i < buckets.length; i++) {
-            if (!buckets[i].isSet) {
+        long prev = min;
+        long maxGap = 0;
+        for (Bucket bucket : buckets) {
+            if (!bucket.isSet) {
                 continue;
             }
-            maxGap = Math.max(maxGap, buckets[i].low - prev);
-            prev = buckets[i].high;
+            maxGap = Math.max(maxGap, bucket.low - prev);
+            prev = bucket.high;
         }
 
-        return Math.max(maxGap, max - prev);
+        return (int) Math.max(maxGap, max - prev);
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         int[] input = {4, 3, 13, 2, 9, 7};
         MaximumGap mg = new MaximumGap();
         System.out.println(mg.maximumGap(input));

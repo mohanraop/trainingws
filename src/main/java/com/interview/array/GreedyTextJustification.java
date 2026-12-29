@@ -11,8 +11,8 @@ import java.util.List;
  * (left and right) justified.
  * You should pack your words in a greedy approach; that is, pack as many words as you can in each line.
  *
- * Time complexity - O(n) where n is the number of words
- * Space complexity - O(1)
+ * Time complexity - O(n * maxWidth) where n is the number of words (every output character is written once)
+ * Space complexity - O(maxWidth) besides the output
  *
  * https://leetcode.com/problems/text-justification/
  */
@@ -22,7 +22,7 @@ public class GreedyTextJustification {
         for (int i = 0; i < words.length; ) {
             int total = words[i].length();
             int j = i + 1;
-            StringBuffer buff = new StringBuffer();
+            StringBuilder buff = new StringBuilder();
             buff.append(words[i]);
             while(j < words.length && total + words[j].length() + 1 <= maxWidth) {
                 total += words[j].length() + 1;
@@ -58,27 +58,25 @@ public class GreedyTextJustification {
         return result;
     }
 
-    private void padSpace(StringBuffer buff, int count) {
-        for (int i = 0; i < count; i++) {
-            buff.append(" ");
-        }
+    private void padSpace(StringBuilder buff, int count) {
+        buff.append(" ".repeat(Math.max(0, count)));
     }
 
     public List<String> fullJustify1(String[] words, int maxWidth) {
-       int currentLength = 0;
+        int currentLength = 0;
         int prevIndex = 0;
         List<String> result = new ArrayList<>();
 
         for (int i = 0; i < words.length; i++) {
             //keep track of length for currentLine. For first word only use length while for remaining words use
-            //lenght + 1 since there will be a space b/w them.
+            //length + 1 since there will be a space b/w them.
             currentLength += (words[i].length() + (i == prevIndex ? 0 : 1));
 
             //if currentLength exceeds maxWidth it means currentWord cannot in same line.
             if (currentLength > maxWidth) {
                 //subtract current word's length from currentLength
                 currentLength -= words[i].length() + 1;
-                StringBuffer builder = new StringBuffer();
+                StringBuilder builder = new StringBuilder();
 
                 //find number of words which will find in the line.
                 int gaps = i - 1 - prevIndex;
@@ -100,7 +98,7 @@ public class GreedyTextJustification {
                         }
                     }
                     builder.append(words[i - 1]);
-                } else { //if only one word can fit in a one line then left specify it.
+                } else { //if only one word can fit in a one line then left justify it.
                     builder.append(words[i - 1]);
                     padSpace(builder, maxWidth - words[i - 1].length());
                 }
@@ -111,7 +109,7 @@ public class GreedyTextJustification {
         }
         //handle the last line. Left justify the remaining words
         if (prevIndex < words.length) {
-            StringBuffer builder = new StringBuffer();
+            StringBuilder builder = new StringBuilder();
             int count = 0;
             while (prevIndex < words.length) {
                 builder.append(words[prevIndex]).append(" ");
@@ -119,19 +117,20 @@ public class GreedyTextJustification {
                 prevIndex++;
             }
             count--;
-            //delete extra space added by above for looop.
+            //delete extra space added by above for loop.
             builder.deleteCharAt(builder.length() - 1);
-            //whatever spae is left just put it at the end.
+            //whatever space is left just put it at the end.
             padSpace(builder, maxWidth - count);
             result.add(builder.toString());
         }
         return result;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         String[] input = {"What","must","be","shall","be."};
         GreedyTextJustification gtj = new GreedyTextJustification();
         List<String> result = gtj.fullJustify(input, 12);
-        System.out.print(result);
+        System.out.println(result);
+        System.out.println(gtj.fullJustify1(input, 12));
     }
 }

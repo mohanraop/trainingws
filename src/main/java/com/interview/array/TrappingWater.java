@@ -1,5 +1,14 @@
 package com.interview.array;
+
 /**
+ * Given heights of bars, compute how much rain water can be trapped between them.
+ *
+ * The water above bar i is min(highest bar on its left, highest bar on its right) - height[i]; both maxima are
+ * precomputed into arrays.
+ *
+ * Time complexity O(n)
+ * Space complexity O(n)
+ *
  * References
  * https://oj.leetcode.com/problems/trapping-rain-water/
  * https://leetcode.com/problems/trapping-rain-water/
@@ -7,21 +16,18 @@ package com.interview.array;
 public class TrappingWater {
 
     public int trap(int[] height) {
-       if(height == null || height.length == 0) {
+        if (height == null || height.length == 0) {
             return 0;
         }
         int len = height.length;
-        int left[] = new int[len];
-        int right[] = new int[len];
+        int[] left = new int[len];
+        int[] right = new int[len];
         left[0] = height[0];
         right[len-1] = height[len -1];
         for (int i = 1; i < len; i++) {
             left[i] = Math.max(height[i], left[i-1]);
             right[len - i - 1] = Math.max(height[len- i - 1], right[len-i]);
         }
-        //left{0,1,1,2,2,2,2,3,3,3,3,3};
-        //right{1,2,2,2,3,3,3,3,3,3,3,3};
-
         int maxWaterTrapped = 0;
         for (int i = 1; i < len - 1; i++) {
             int min = Math.min(left[i], right[i]);
@@ -32,8 +38,8 @@ public class TrappingWater {
         return maxWaterTrapped;
     }
 
-    public static void main(String args[]){
-        int input[] = {0,1,0,2,1,0,1,3,2,1,2,1};
+    public static void main(String[] args){
+        int[] input = {0,1,0,2,1,0,1,3,2,1,2,1};
         TrappingWater tw = new TrappingWater();
         System.out.println(tw.trap(input));
     }

@@ -4,28 +4,35 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Write a function that determines whether a array contains duplicate 
- * characters within k indices of each other
+ * Determines whether an array contains two equal elements whose indices differ by at most k.
+ *
+ * Sliding window: keep the last k elements in a set.
+ *
+ * Time complexity O(n)
+ * Space complexity O(k)
  */
 public class DuplicateWithinkIndices {
 
-    public boolean duplicate(int arr[],int k){
-        Set<Integer> visited = new HashSet<Integer>();
-        for(int i=0; i < arr.length; i++){
-            if(visited.contains(arr[i])){
+    public boolean duplicate(int[] arr, int k) {
+        if (k <= 0) {
+            return false;
+        }
+        Set<Integer> window = new HashSet<>();
+        for (int i = 0; i < arr.length; i++) {
+            if (!window.add(arr[i])) {
                 return true;
             }
-            if(i >= k){
-                visited.remove(arr[i-k]);
+            if (i >= k) {
+                window.remove(arr[i - k]);
             }
-            visited.add(arr[i]);
         }
         return false;
     }
-    
-    public static void main(String args[]){
-        int arr[] = {1,2,3,11,2,5,6};
+
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 3, 11, 2, 5, 6};
         DuplicateWithinkIndices dk = new DuplicateWithinkIndices();
         System.out.println(dk.duplicate(arr, 3));
+        System.out.println(dk.duplicate(arr, 2));
     }
 }
